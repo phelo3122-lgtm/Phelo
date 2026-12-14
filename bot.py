@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""
+Bot de recherche de produits gagnants (dropshipping).
+
+1. Récupère les produits les plus vendus sur AliExpress via l'API officielle
+   AliExpress Affiliate (méthode aliexpress.affiliate.hotproduct.query).
+2. Calcule un prix de revente rentable (coût + livraison + frais + pub + marge).
+3. Donne un score à chaque produit et sort un classement :
+   - resultats.csv           (tableau complet)
+   - rapport.html            (rapport visuel avec images)
+   - shopify_import.csv      (fichier prêt à importer dans Shopify)
+
+Usage :
+    python3 bot.py --demo                       # test sans clé API
+    python3 bot.py --mots-cles "gadget cuisine" --pages 3
+    python3 bot.py --categories 15,44 --pays FR --devise EUR
+"""
+
+import argparse
+import csv
+import hashlib
+import hmac
+import html
+import json
+import math
+import os
+import sys
+import time
+import unicodedata
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass, asdict, field
+
+API_URL = "https://api-sg.aliexpress.com/sync"
+DOSSIER = os.path.dirname(os.path.abspath(__file__))
+
+
+# --------------------------------------------------------------------------
+# Configuration
+# --------------------------------------------------------------------------
+
+def charger_config(chemin):
+    config = {
+        "app_key": os.environ.get("ALI_APP_KEY", ""),
+        "app_secret": os.environ.get("ALI_APP_SECRET", ""),
+        "tracking_id": os.environ.get("ALI_TRACKING_ID", ""),
+        # Paramètres de prix (modifiables dans config.json)
+        "livraison_par_defaut": 2.50,   # coût livraison estimé si inconnu
+        "frais_paiement_pct": 0.03,     # Stripe/PayPal/Shopify Payments ~3 %
+        "frais_fixe_commande": 0.30,    # frais fixe par transaction
+        "cout_pub_par_vente": 6.00,     # coût d'acquisition (Facebook/TikTok Ads)
+        "marge_nette_cible_pct": 0.25,  # 25 % de bénéfice net sur le prix de vente
+        "multiplicateur_min": 2.5,      # prix de vente >= 2,5 x coût produit
+        "prix_achat_min": 2.0,          # ignore les produits trop bon marché
+        "prix_achat_max": 40.0,         # ignore les produits trop chers
+        "note_min_pct": 90.0,           # avis positifs minimum
+        "ventes_min": 100,              # ventes minimum (30 derniers jours)
+    }
+    if os.path.exists(chemin):
+        with open(chemin, encoding="utf-8") as f:
+            config.update({k: v for k, v in json.load(f).items() if v not in ("", None)})
+    return config
+
+
+# --------------------------------------------------------------------------
+# API AliExpress (Open Platform / Affiliate)
+# --------------------------------------------------------------------------
+
+def signer(params, secret):
+    """Signature HMAC-SHA256 des paramètres triés (format AliExpress Open Platform)."""
+    chaine = "".join(f"{k}{params[k]}" for k in sorted(params))
+    return hmac.new(secret.encode(), chaine.encode(), hashlib.sha256).hexdigest().upper()
+
+
+def appel_api(methode, params_metier, config):
+    params = {
+        "app_key": config["app_key"],
+        "method": methode,
+        "sign_method": "sha256",
+        "timestamp": str(int(time.time() * 1000)),
+        **{k: str(v) for k, v in params_metier.items() if v not in ("", None)},
+    }
+    params["sign"] = signer(params, config["app_secret"])
+    donnees = urllib.parse.urlencode(params).encode()
+    req = urllib.request.Request(
+        API_URL, data=donnees,
+        headers={"Content-Type": "application/x-www-form-urlencoded;charset=utf-8"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as rep:
+        return json.loads(rep.read().decode())
+
+
+def produits_tendance(config, mots_cles="", categories="", pays="FR", devise="EUR",
+                      langue="FR", pages=1, par_page=50):
+    """Produits les plus vendus, triés par volume de ventes récent."""
+    resultats = []
+    for page in range(1, pages + 1):
+        rep = appel_api("aliexpress.affiliate.hotproduct.query", {
+            "keywords": mots_cles,
+            "category_ids": categories,
+            "sort": "LAST_VOLUME_DESC",
+            "page_no": page,
+            "page_size": par_page,
+            "target_currency": devise,
+            "target_language": langue,
+            "ship_to_country": pays,
+            "tracking_id": config.get("tracking_id", ""),
+        }, config)
+
+        if "error_response" in rep:
+            err = rep["error_response"]
+            sys.exit(f"Erreur API : {err.get('code')} — {err.get('msg')}")
+
+        corps = rep.get("aliexpress_affiliate_hotproduct_query_response", {})
+        resultat = corps.get("resp_result", {}).get("result", {}) or {}
+        produits = (resultat.get("products") or {}).get("product", [])
+        if not produits:
+            break
+        resultats.extend(produits)
+        print(f"  page {page} : {len(produits)} produits")
+        time.sleep(1)  # reste poli avec l'API
+    return resultats
+
+
+# --------------------------------------------------------------------------
+# Analyse : prix de revente + score
+# --------------------------------------------------------------------------
+
+@dataclass
+class Produit:
+    id: str
+    titre: str
+    categorie: str
+    prix_achat: float
+    livraison: float
+    ventes_30j: int
+    note_pct: float
+    image: str
+    lien_fournisseur: str
+    prix_vente: float = 0.0
+    prix_barre: float = 0.0
+    benefice_net: float = 0.0
+    marge_pct: float = 0.0
+    multiplicateur: float = 0.0
+    score: float = 0.0
+    alertes: list = field(default_factory=list)
+
+
+def nombre(val, defaut=0.0):
+    try:
+        return float(str(val).replace("%", "").replace(",", ".").strip())
+    except (TypeError, ValueError):
+        return defaut
+
+
+def arrondi_psychologique(prix):
+    """19.37 -> 19.99 ; 23.10 -> 24.99 ; arrondi au X,99 supérieur (ou X9,99 si > 50)."""
+    if prix >= 50:
+        return math.ceil((prix + 0.01) / 10) * 10 - 0.01
+    return math.ceil(prix + 0.01) - 0.01
+
+
+def calculer_prix(p: Produit, cfg):
+    cout = p.prix_achat + p.livraison
+    # Prix minimum pour couvrir : coût + pub + frais fixes, et garder la marge cible
+    denom = 1 - cfg["frais_paiement_pct"] - cfg["marge_nette_cible_pct"]
+    prix = (cout + cfg["cout_pub_par_vente"] + cfg["frais_fixe_commande"]) / denom
+    prix = max(prix, p.prix_achat * cfg["multiplicateur_min"])
+    p.prix_vente = round(arrondi_psychologique(prix), 2)
+    p.prix_barre = round(arrondi_psychologique(p.prix_vente * 1.6), 2)  # "ancien prix"
+    frais = p.prix_vente * cfg["frais_paiement_pct"] + cfg["frais_fixe_commande"]
+    p.benefice_net = round(p.prix_vente - cout - frais - cfg["cout_pub_par_vente"], 2)
+    p.marge_pct = round(100 * p.benefice_net / p.prix_vente, 1)
+    p.multiplicateur = round(p.prix_vente / cout, 2) if cout else 0
+
+
+def calculer_score(p: Produit):
+    """Score sur 100 : demande (ventes), confiance (avis), rentabilité, prix "impulsif"."""
+    demande = min(math.log10(max(p.ventes_30j, 1)) / 4, 1) * 40      # 10 000 ventes = max
+    confiance = max(min((p.note_pct - 85) / 15, 1), 0) * 20          # 85 % -> 0, 100 % -> max
+    rentab = max(min(p.benefice_net / 15, 1), 0) * 25                # 15 € net = max
+    # Les achats impulsifs marchent mieux entre 15 et 45 €
+    impulsif = 15 if 15 <= p.prix_vente <= 45 else (8 if p.prix_vente < 60 else 2)
+    p.score = round(demande + confiance + rentab + impulsif, 1)
+
+
+def analyser(bruts, cfg):
+    produits = []
+    for b in bruts:
+        p = Produit(
+            id=str(b.get("product_id", "")),
+            titre=b.get("product_title", "").strip(),
+            categorie=b.get("second_level_category_name") or b.get("first_level_category_name", ""),
+            prix_achat=nombre(b.get("target_sale_price") or b.get("sale_price")),
+            livraison=nombre(b.get("shipping_fee"), cfg["livraison_par_defaut"]),
+            ventes_30j=int(nombre(b.get("lastest_volume"))),
+            note_pct=nombre(b.get("evaluate_rate"), 0),
+            image=b.get("product_main_image_url", ""),
+            lien_fournisseur=b.get("promotion_link") or b.get("product_detail_url", ""),
+        )
+        if not (cfg["prix_achat_min"] <= p.prix_achat <= cfg["prix_achat_max"]):
+            continue
+        if p.ventes_30j < cfg["ventes_min"]:
+            continue
+        calculer_prix(p, cfg)
+        if p.note_pct and p.note_pct < cfg["note_min_pct"]:
+            p.alertes.append("avis moyens")
+        if p.benefice_net <= 0:
+            p.alertes.append("pas rentable")
+        titre_min = p.titre.lower()
+        if any(m in titre_min for m in MARQUES):
+            p.alertes.append("marque déposée ? risque contrefaçon")
+        calculer_score(p)
+        produits.append(p)
+    produits.sort(key=lambda x: x.score, reverse=True)
+    return produits
+
+
+MARQUES = ["nike", "adidas", "apple", "iphone", "airpods", "samsung", "disney", "marvel",
+           "pokemon", "gucci", "louis vuitton", "chanel", "dyson", "lego", "sony", "rolex"]
+
+
+# --------------------------------------------------------------------------
+# Exports
+# --------------------------------------------------------------------------
+
+def export_csv(produits, chemin):
+    with open(chemin, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Rang", "Score", "Titre", "Catégorie", "Prix achat", "Livraison",
+                    "Prix de vente", "Prix barré", "Bénéfice net", "Marge %", "x coût",
+                    "Ventes 30j", "Avis %", "Alertes", "Lien fournisseur", "Image"])
+        for i, p in enumerate(produits, 1):
+            w.writerow([i, p.score, p.titre, p.categorie, p.prix_achat, p.livraison,
+                        p.prix_vente, p.prix_barre, p.benefice_net, p.marge_pct,
+                        p.multiplicateur, p.ventes_30j, p.note_pct, ", ".join(p.alertes),
+                        p.lien_fournisseur, p.image])
+
+
+def export_shopify(produits, chemin, top=20):
+    """CSV au format d'import produits Shopify (en brouillon, à relire avant publication)."""
+    colonnes = ["Handle", "Title", "Body (HTML)", "Vendor", "Type", "Published",
+                "Variant Price", "Variant Compare At Price", "Variant Cost",
+                "Variant Inventory Policy", "Variant Fulfillment Service",
+                "Variant Requires Shipping", "Image Src", "Status"]
+    with open(chemin, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=colonnes)
+        w.writeheader()
+        for p in [x for x in produits if "pas rentable" not in x.alertes
+                  and not any("marque" in a for a in x.alertes)][:top]:
+            ascii_ = unicodedata.normalize("NFKD", p.titre.lower()).encode("ascii", "ignore").decode()
+            handle = "-".join("".join(c if c.isalnum() else " " for c in ascii_).split())[:60].strip("-")
+            w.writerow({
+                "Handle": f"{handle}-{p.id[-5:]}",
+                "Title": p.titre[:120],
+                "Body (HTML)": f"<p>{html.escape(p.titre)}</p>",
+                "Vendor": "Ma Boutique", "Type": p.categorie, "Published": "FALSE",
+                "Variant Price": f"{p.prix_vente:.2f}",
+                "Variant Compare At Price": f"{p.prix_barre:.2f}",
+                "Variant Cost": f"{p.prix_achat + p.livraison:.2f}",
+                "Variant Inventory Policy": "continue",
+                "Variant Fulfillment Service": "manual",
+                "Variant Requires Shipping": "TRUE",
+                "Image Src": p.image, "Status": "draft",
+            })
+
+
+def export_html(produits, chemin, devise):
+    s = "€" if devise == "EUR" else devise + " "
+    lignes = []
+    for i, p in enumerate(produits, 1):
+        alertes = "".join(f'<span class="alerte">{html.escape(a)}</span>' for a in p.alertes)
+        couleur = "#1a7f37" if p.score >= 70 else ("#9a6700" if p.score >= 50 else "#cf222e")
+        lignes.append(f"""
+        <tr>
+          <td class="rang">{i}</td>
+          <td>{f'<img src="{html.escape(p.image)}" loading="lazy" alt="">' if p.image else '<div class="noimg"></div>'}</td>
+          <td class="titre"><a href="{html.escape(p.lien_fournisseur)}" target="_blank" rel="noopener">{html.escape(p.titre[:90])}</a>
+              <div class="cat">{html.escape(p.categorie)}</div>{alertes}</td>
+          <td><b style="color:{couleur}">{p.score}</b></td>
+          <td>{p.ventes_30j:,}</td>
+          <td>{p.note_pct:g} %</td>
+          <td>{p.prix_achat + p.livraison:.2f} {s}</td>
+          <td><b>{p.prix_vente:.2f} {s}</b><div class="barre">{p.prix_barre:.2f} {s}</div></td>
+          <td style="color:{'#1a7f37' if p.benefice_net > 0 else '#cf222e'}">{p.benefice_net:+.2f} {s}<div class="cat">{p.marge_pct} %</div></td>
+        </tr>""")
+    page = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Produits gagnants — {time.strftime('%d/%m/%Y')}</title>
+<style>
+ body{{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#f6f8fa;color:#1f2328}}
+ h1{{margin:0 0 4px;font-size:22px}} p.sub{{margin:0 0 20px;color:#59636e}}
+ .wrap{{overflow-x:auto;background:#fff;border:1px solid #d1d9e0;border-radius:8px}}
+ table{{border-collapse:collapse;width:100%;font-size:14px}}
+ th,td{{padding:10px;border-bottom:1px solid #eef0f2;text-align:left;vertical-align:top}}
+ th{{background:#f6f8fa;font-weight:600;white-space:nowrap}}
+ .noimg{{width:64px;height:64px;border-radius:6px;background:#eef0f2}}
+ img{{width:64px;height:64px;object-fit:cover;border-radius:6px}}
+ .titre{{min-width:260px}} .titre a{{color:#0969da;text-decoration:none}}
+ .cat{{color:#59636e;font-size:12px;margin-top:2px}} .rang{{color:#59636e}}
+ .barre{{text-decoration:line-through;color:#59636e;font-size:12px}}
+ .alerte{{display:inline-block;margin:4px 4px 0 0;padding:1px 6px;border-radius:10px;
+          background:#fff1e5;color:#9a6700;font-size:11px}}
+</style></head><body>
+<h1>Produits gagnants</h1>
+<p class="sub">{len(produits)} produits analysés le {time.strftime('%d/%m/%Y à %H:%M')} — triés par score
+(demande, avis, rentabilité, prix d'achat impulsif). Coût = produit + livraison.</p>
+<div class="wrap"><table>
+<tr><th>#</th><th></th><th>Produit</th><th>Score</th><th>Ventes 30j</th><th>Avis</th>
+<th>Coût</th><th>Prix de vente</th><th>Bénéfice net</th></tr>
+{''.join(lignes)}
+</table></div></body></html>"""
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(page)
+
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
+
+def main():
+    ap = argparse.ArgumentParser(description="Bot de recherche de produits gagnants AliExpress")
+    ap.add_argument("--demo", action="store_true", help="utilise des données d'exemple (sans clé API)")
+    ap.add_argument("--mots-cles", default="", help='ex : "gadget cuisine"')
+    ap.add_argument("--categories", default="", help="IDs de catégories AliExpress, séparés par des virgules")
+    ap.add_argument("--pays", default="FR")
+    ap.add_argument("--devise", default="EUR")
+    ap.add_argument("--pages", type=int, default=2, help="pages de 50 produits")
+    ap.add_argument("--config", default=os.path.join(DOSSIER, "config.json"))
+    ap.add_argument("--sortie", default=os.path.join(DOSSIER, "resultats"))
+    args = ap.parse_args()
+
+    cfg = charger_config(args.config)
+    os.makedirs(args.sortie, exist_ok=True)
+
+    if args.demo:
+        print("Mode démo : données d'exemple")
+        with open(os.path.join(DOSSIER, "exemple_produits.json"), encoding="utf-8") as f:
+            bruts = json.load(f)
+    else:
+        if not cfg["app_key"] or not cfg["app_secret"]:
+            sys.exit("Il manque app_key / app_secret : remplis config.json (voir LISEZMOI.md) "
+                     "ou lance avec --demo pour tester.")
+        print("Recherche des produits les plus vendus sur AliExpress…")
+        bruts = produits_tendance(cfg, args.mots_cles, args.categories, args.pays,
+                                  args.devise, pages=args.pages)
+
+    produits = analyser(bruts, cfg)
+    if not produits:
+        sys.exit("Aucun produit ne passe les filtres : assouplis-les dans config.json.")
+
+    export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
+    export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
+    export_shopify(produits, os.path.join(args.sortie, "shopify_import.csv"))
+
+    print(f"\n{len(produits)} produits retenus sur {len(bruts)}. Top 10 :\n")
+    print(f"{'Score':>5}  {'Coût':>7}  {'Vente':>7}  {'Bénéf.':>7}  {'Ventes':>7}  Produit")
+    for p in produits[:10]:
+        print(f"{p.score:>5}  {p.prix_achat + p.livraison:>7.2f}  {p.prix_vente:>7.2f}  "
+              f"{p.benefice_net:>+7.2f}  {p.ventes_30j:>7}  {p.titre[:50]}")
+    print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv")
+
+
+if __name__ == "__main__":
+    main()
