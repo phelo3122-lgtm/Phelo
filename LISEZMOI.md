@@ -23,7 +23,11 @@ Il faut seulement Python 3.8 ou plus récent, sans rien à installer.
 1. Inscris-toi au programme **AliExpress Portals** (affiliation) : https://portals.aliexpress.com
 2. Va sur **https://openservice.aliexpress.com**, crée une application de type **Affiliates API**, puis note l'**App Key** et l'**App Secret**.
 3. Dans Portals, crée un **Tracking ID**. Avec lui, les liens générés te rapportent aussi une commission.
-4. Mets ces 3 valeurs dans `config.json`.
+4. Crée un fichier `config.local.json` à côté de `bot.py` avec ces 3 valeurs :
+   ```json
+   { "app_key": "...", "app_secret": "...", "tracking_id": "..." }
+   ```
+   Ce fichier n'est **jamais envoyé sur GitHub** (il est dans `.gitignore`), donc tes clés restent secrètes. Ne les mets pas dans `config.json`.
 5. Lance une recherche :
 
 ```bash

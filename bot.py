@@ -56,9 +56,11 @@ def charger_config(chemin):
         "note_min_pct": 90.0,           # avis positifs minimum
         "ventes_min": 100,              # ventes minimum (30 derniers jours)
     }
-    if os.path.exists(chemin):
-        with open(chemin, encoding="utf-8") as f:
-            config.update({k: v for k, v in json.load(f).items() if v not in ("", None)})
+    # config.local.json (ignoré par git) passe en dernier : mets-y tes clés secrètes
+    for fichier in (chemin, os.path.join(DOSSIER, "config.local.json")):
+        if os.path.exists(fichier):
+            with open(fichier, encoding="utf-8") as f:
+                config.update({k: v for k, v in json.load(f).items() if v not in ("", None)})
     return config
 
 
