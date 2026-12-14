@@ -8,7 +8,8 @@ Le bot :
 5. **crée 3 fichiers** dans `resultats/` :
    - `rapport.html` : le classement avec les liens fournisseurs, à ouvrir dans ton navigateur ;
    - `resultats.csv` : tout le tableau, à ouvrir dans Excel ou Google Sheets ;
-   - `shopify_import.csv` : les 20 meilleurs produits, prêts à importer dans Shopify **en brouillon**.
+   - `shopify_import.csv` : les 20 meilleurs produits, prêts à importer dans Shopify **en brouillon** ;
+   - `top.md` : le top 10 en résumé (sert à la notification quotidienne).
 
 ## 1. Tester tout de suite (sans compte)
 
@@ -52,13 +53,31 @@ python3 bot.py --pages 5          # meilleures ventes, toutes catégories
 Formule utilisée :
 `prix = (achat + livraison + pub + frais fixe) / (1 − frais % − marge %)`. Le prix est arrondi en X,99 et ne descend jamais sous 2,5 × le prix d'achat. Le « prix barré » vaut prix × 1,6.
 
-## 4. Le lancer automatiquement chaque jour (optionnel)
+## 4. Lancement automatique chaque matin (GitHub, sans ordinateur)
 
-Linux ou Mac (`crontab -e`), tous les jours à 8 h :
+Le dépôt contient `.github/workflows/bot-quotidien.yml`. Chaque matin vers 8 h, GitHub :
+1. lance le bot ;
+2. **crée une « issue » avec le top 10 des produits** : tu reçois une notification dans l'appli GitHub et par e-mail ;
+3. garde le rapport complet et le fichier `shopify_import.csv` à télécharger pendant 30 jours (onglet **Actions** → le lancement du jour → **Artifacts**).
+
+Sans clés AliExpress, il tourne en **mode démo** (produits d'exemple).
+
+**Ajouter tes clés (une seule fois)** : sur GitHub, dans ton dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Crée ces 3 secrets :
+
+| Name | Valeur |
+|---|---|
+| `ALI_APP_KEY` | ton App Key |
+| `ALI_APP_SECRET` | ton App Secret |
+| `ALI_TRACKING_ID` | ton Tracking ID |
+
+Personne ne peut relire ces secrets, même pas toi après les avoir enregistrés.
+
+**Le lancer à la main** : onglet **Actions** → **Produits gagnants du jour** → **Run workflow**. Tu peux y taper des mots-clés.
+
+**Sur un ordinateur**, tu peux aussi le lancer chaque jour avec cron (Linux, Mac) :
 ```
 0 8 * * * cd /chemin/vers/bot-dropshipping && python3 bot.py --pages 3
 ```
-Sous Windows, utilise le Planificateur de tâches.
 
 ## Temu
 

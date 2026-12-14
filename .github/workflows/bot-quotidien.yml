@@ -1,0 +1,60 @@
+name: Produits gagnants du jour
+
+on:
+  schedule:
+    - cron: "47 6 * * *"   # chaque jour vers 7h47 (heure de Paris en hiver, 8h47 en été)
+  workflow_dispatch:        # bouton "Run workflow" pour le lancer à la main
+    inputs:
+      mots_cles:
+        description: "Mots-clés (laisser vide = toutes catégories)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  recherche:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lancer le bot
+        env:
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          MOTS_CLES: ${{ github.event.inputs.mots_cles }}
+        run: |
+          if [ -z "$ALI_APP_KEY" ] || [ -z "$ALI_APP_SECRET" ]; then
+            echo "Pas de clés AliExpress : mode démo."
+            python bot.py --demo
+          else
+            python bot.py --pages 3 --mots-cles "$MOTS_CLES"
+          fi
+
+      - name: Garder le rapport (téléchargeable 30 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-${{ github.run_number }}
+          path: resultats/
+          retention-days: 30
+
+      - name: M'envoyer le top 10 (notification GitHub)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            cat resultats/top.md
+            echo
+            echo "📥 Rapport complet + fichier Shopify : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} (section *Artifacts*)"
+          } > corps.md
+          gh issue create --repo "${{ github.repository }}" \
+            --title "🛒 Produits gagnants du $(TZ=Europe/Paris date +%d/%m/%Y)" \
+            --body-file corps.md \
+            --assignee "${{ github.repository_owner }}"

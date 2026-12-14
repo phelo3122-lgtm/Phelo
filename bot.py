@@ -267,6 +267,27 @@ def export_shopify(produits, chemin, top=20):
             })
 
 
+def export_markdown(produits, chemin, devise, demo=False, top=10):
+    """Résumé du top produits en Markdown (utilisé pour la notification GitHub)."""
+    s = "€" if devise == "EUR" else " " + devise
+    lignes = []
+    if demo:
+        lignes.append("> ⚠️ **Mode démo** : produits d'exemple inventés. Ajoute tes clés AliExpress "
+                      "dans les secrets GitHub pour avoir les vrais produits.\n")
+    lignes.append(f"**{len(produits)} produits retenus.** Top {min(top, len(produits))} :\n")
+    lignes.append("| # | Produit | Coût | Prix de vente | Bénéfice net | Ventes 30j | Score |")
+    lignes.append("|---|---|---|---|---|---|---|")
+    for i, p in enumerate(produits[:top], 1):
+        titre = p.titre[:60].replace("|", "/").replace("[", "(").replace("]", ")")
+        alerte = " ⚠️ " + ", ".join(p.alertes) if p.alertes else ""
+        lignes.append(f"| {i} | [{titre}]({p.lien_fournisseur}){alerte} | "
+                      f"{p.prix_achat + p.livraison:.2f}{s} | **{p.prix_vente:.2f}{s}** | "
+                      f"{p.benefice_net:+.2f}{s} | {p.ventes_30j:,} | {p.score} |".replace(f"{p.ventes_30j:,}", f"{p.ventes_30j:,}".replace(",", " ")))
+    lignes.append("\nCoût = produit + livraison. Bénéfice net = après frais de paiement et pub.")
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write("\n".join(lignes) + "\n")
+
+
 def export_html(produits, chemin, devise):
     s = "€" if devise == "EUR" else devise + " "
     lignes = []
@@ -354,13 +375,14 @@ def main():
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
     export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
     export_shopify(produits, os.path.join(args.sortie, "shopify_import.csv"))
+    export_markdown(produits, os.path.join(args.sortie, "top.md"), args.devise, args.demo)
 
     print(f"\n{len(produits)} produits retenus sur {len(bruts)}. Top 10 :\n")
     print(f"{'Score':>5}  {'Coût':>7}  {'Vente':>7}  {'Bénéf.':>7}  {'Ventes':>7}  Produit")
     for p in produits[:10]:
         print(f"{p.score:>5}  {p.prix_achat + p.livraison:>7.2f}  {p.prix_vente:>7.2f}  "
               f"{p.benefice_net:>+7.2f}  {p.ventes_30j:>7}  {p.titre[:50]}")
-    print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv")
+    print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, top.md")
 
 
 if __name__ == "__main__":
