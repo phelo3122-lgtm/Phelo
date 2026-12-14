@@ -50,6 +50,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
+            echo "Bonjour @${{ github.repository_owner }} 👋 voici les produits du jour."
+            echo
             cat resultats/top.md
             echo
             echo "📥 Rapport complet + fichier Shopify : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} (section *Artifacts*)"
