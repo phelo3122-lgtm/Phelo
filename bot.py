@@ -275,15 +275,17 @@ def export_markdown(produits, chemin, devise, demo=False, top=10):
         lignes.append("> ⚠️ **Mode démo** : produits d'exemple inventés. Ajoute tes clés AliExpress "
                       "dans les secrets GitHub pour avoir les vrais produits.\n")
     lignes.append(f"**{len(produits)} produits retenus.** Top {min(top, len(produits))} :\n")
-    lignes.append("| # | Produit | Coût | Prix de vente | Bénéfice net | Ventes 30j | Score |")
-    lignes.append("|---|---|---|---|---|---|---|")
     for i, p in enumerate(produits[:top], 1):
-        titre = p.titre[:60].replace("|", "/").replace("[", "(").replace("]", ")")
-        alerte = " ⚠️ " + ", ".join(p.alertes) if p.alertes else ""
-        lignes.append(f"| {i} | [{titre}]({p.lien_fournisseur}){alerte} | "
-                      f"{p.prix_achat + p.livraison:.2f}{s} | **{p.prix_vente:.2f}{s}** | "
-                      f"{p.benefice_net:+.2f}{s} | {p.ventes_30j:,} | {p.score} |".replace(f"{p.ventes_30j:,}", f"{p.ventes_30j:,}".replace(",", " ")))
-    lignes.append("\nCoût = produit + livraison. Bénéfice net = après frais de paiement et pub.")
+        titre = p.titre[:70].replace("[", "(").replace("]", ")")
+        ventes = f"{p.ventes_30j:,}".replace(",", " ")
+        lignes.append(f"### {i}. [{titre}]({p.lien_fournisseur})")
+        lignes.append(f"💶 Achat **{p.prix_achat + p.livraison:.2f}{s}** → Vente **{p.prix_vente:.2f}{s}** "
+                      f"→ Bénéfice **{p.benefice_net:+.2f}{s}**  ")
+        lignes.append(f"📈 {ventes} ventes/30 j · ⭐ {p.note_pct:g} % d'avis positifs · Score **{p.score}**/100")
+        if p.alertes:
+            lignes.append(f"⚠️ {', '.join(p.alertes)}")
+        lignes.append("")
+    lignes.append("\nAchat = produit + livraison. Bénéfice net = après frais de paiement et pub.")
     with open(chemin, "w", encoding="utf-8") as f:
         f.write("\n".join(lignes) + "\n")
 
