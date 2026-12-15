@@ -1,0 +1,15 @@
+{
+  "sortie": "tiktok-2.mp4",
+  "accroches": [
+    ["Le cadeau qui", "*ne fane jamais*"],
+    ["POV : tu cherches", "*un cadeau original*"],
+    ["Saint-Valentin :", "*des fleurs qui durent*"]
+  ],
+  "scenes": [
+    {"image": "../1-roses-rouges.jpg", "titre": ["Le cadeau qui", "*ne fane jamais*"], "duree": 2.8},
+    {"image": "../2-pivoine-rose.jpg", "titre": ["À construire", "*soi-même*"], "etiquette": "Pivoine rose", "bruitage": "pop", "duree": 2.3},
+    {"image": "../3-fleurs-roses.jpg", "titre": ["Elle ne fane", "*jamais*"], "etiquette": "Fleurs roses", "bruitage": "pop", "duree": 2.3, "zoom": "arriere"},
+    {"image": "../4-le-trio.jpg", "titre": ["3 modèles", "*ou le trio*"], "etiquette": "Le trio : 39,99 €", "style_etiquette": "blanc", "bruitage": "whoosh", "duree": 2.6},
+    {"disposition": "texte", "titre": ["*Lien en bio*"], "sous_titre": "Livraison suivie · Paiement sécurisé", "etiquette": "Dès 19,99 €", "bruitage": "ding", "duree": 2.2}
+  ]
+}
