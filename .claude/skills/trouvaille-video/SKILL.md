@@ -1,6 +1,6 @@
 ---
 name: trouvaille-video
-description: Crée des vidéos verticales TikTok, Reels et Shorts pour vendre les produits de la boutique Shopify Trouvaille (dropshipping). Fait des diaporamas animés à partir des photos produit et monte les clips filmés à l'iPhone (accéléré, textes, coupes, écran final « lien en bio », conversion HDR). Ajoute musique et bruitages libres de droits, propose accroches, légendes et hashtags, et prépare le tournage et le plan de publication. Utilise ce skill dès que l'utilisateur parle de vidéo, TikTok, Reels, Shorts, montage, accroche, légende, hashtag, filmer ou publier un produit, envoie des clips, ou demande comment faire des vues, percer sur les réseaux ou faire connaître la boutique, même sans dire « vidéo ».
+description: Crée des vidéos verticales TikTok, Reels et Shorts pour vendre les produits de la boutique Shopify Trouvaille (dropshipping). Fait des diaporamas animés à partir des photos produit et monte les clips filmés à l'iPhone (accéléré, textes, coupes, écran final « lien en bio », conversion HDR). Ajoute musique et bruitages libres de droits, propose accroches, légendes et hashtags, et prépare le tournage et le plan de publication. Analyse aussi les TikToks envoyés (lien, vidéo ou captures) pour s'en inspirer ou améliorer les résultats. Utilise ce skill dès que l'utilisateur parle de vidéo, TikTok, Reels, Shorts, montage, accroche, légende, hashtag, filmer ou publier un produit, envoie des clips ou un lien TikTok, ou demande comment faire des vues, percer sur les réseaux ou faire connaître la boutique, même sans dire « vidéo ».
 ---
 
 # Vidéos Trouvaille
@@ -29,6 +29,7 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
 | Impossible d'envoyer les clips | plan de montage à faire dans TikTok (`references/tournage.md`, partie 7) |
 | Vidéo finie, il manque le son | `audio.py` |
 | Rien n'est filmé | liste de plans et réglages iPhone (`references/tournage.md`) |
+| Un TikTok à analyser (le sien ou un modèle) | `tiktok_infos.py` + `apercu.py` (voir « Analyser un TikTok ») |
 
 ## Déroulé
 1. **Trouver l'angle.** Pour qui est le produit ? Pour quelle occasion ? Quel est
@@ -77,6 +78,34 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
    `boutique/produits/<produit>/videos/`. Ne mets jamais les clips bruts
    personnels dans le dépôt public.
 
+## Analyser un TikTok (pour s'améliorer)
+Ce que l'utilisateur peut envoyer, du plus utile au moins utile :
+1. **Le lien** (dans TikTok : **Partager** → **Copier le lien**).
+   `python3 scripts/tiktok_infos.py LIEN` donne la légende, le son, la durée et
+   les chiffres : vues, j'aime, partages, enregistrements, en % des vues.
+2. **La vidéo elle-même**, envoyée en pièce jointe. Dans TikTok : **Partager** →
+   **Enregistrer la vidéo**. Si c'est bloqué, il fait un enregistrement de
+   l'écran. Ensuite, `apercu.py VIDEO --images 16` montre chaque plan.
+3. **Des captures** : 1re image (avec le texte), milieu, fin, puis la légende avec
+   les chiffres.
+
+Pour ses propres vidéos, demande aussi la capture des **statistiques** de la
+vidéo (durée moyenne de visionnage, % regardé en entier, sources du trafic). Le
+lien public ne les donne pas.
+
+Réponds en 5 lignes au plus, une par point :
+- **Accroche** : ce qu'on voit et ce qu'on lit dans les 2 premières secondes.
+- **Rythme** : durée, nombre de plans, moment où le produit apparaît.
+- **Texte et son** : style du texte, voix, son tendance ou son original.
+- **Appel à l'action** : légende, commentaire demandé, lien.
+- **Chiffres** : beaucoup de partages et d'enregistrements = un contenu qui donne
+  vraiment envie. Ça sert à comparer les vidéos entre elles.
+
+Termine par ce que Trouvaille peut **reprendre** : la structure, l'angle, le
+rythme. Jamais la vidéo, la voix ou le texte mot pour mot d'un autre créateur.
+Note chaque leçon en une ligne dans `references/ce-qui-marche.md` : les
+prochaines vidéos partent de là.
+
 ## Styles disponibles
 - Disposition des scènes de diaporama :
   - `carte` : photo arrondie sur fond flou, pour les photos larges ou carrées ;
@@ -115,6 +144,8 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
 - `references/accroches-legendes.md` : accroches par angle, texte à l'écran,
   légende et hashtags, son, rythme de publication, lecture des statistiques,
   interdits.
+- `references/ce-qui-marche.md` : journal des leçons tirées des TikToks analysés.
+  Lis-le avant de choisir les accroches d'une nouvelle vidéo.
 - Fiche produit et photos : skill `trouvaille-produit`. Vendre plus : skill
   `trouvaille-ventes`.
 

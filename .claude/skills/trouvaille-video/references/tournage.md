@@ -94,6 +94,13 @@ Garde sa réponse (capture d'écran).
   bords de la barre en bas. Le fichier est plus léger et l'envoi plus rapide.
 - Envoie les clips en pièce jointe dans la conversation, si l'app le permet.
   Sinon, Claude peut écrire le plan de montage complet pour TikTok (voir 7).
+- Pour un **TikTok à analyser** :
+  - le lien suffit pour les chiffres et la légende (`tiktok_infos.py`) ;
+  - pour les images, **Partager** → **Enregistrer la vidéo**, puis l'envoyer ;
+  - si l'enregistrement est bloqué par le créateur, utiliser
+    **l'enregistrement de l'écran**. Pour l'ajouter : Réglages → Centre de
+    contrôle. Puis le lancer depuis le Centre de contrôle pendant que la vidéo
+    passe.
 - Ne mets **pas** de vidéos brutes (rushes) avec des visages, l'intérieur de la
   maison ou des voix dans un dépôt GitHub public. Seule la vidéo finale peut y
   aller, et seulement si l'utilisateur est d'accord.
