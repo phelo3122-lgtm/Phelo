@@ -2,15 +2,18 @@
   "app_key": "",
   "app_secret": "",
   "tracking_id": "",
-
-  "livraison_par_defaut": 2.50,
+  "livraison_par_defaut": 2.5,
   "frais_paiement_pct": 0.03,
-  "frais_fixe_commande": 0.30,
-  "cout_pub_par_vente": 6.00,
+  "frais_fixe_commande": 0.3,
+  "cout_pub_par_vente": 6.0,
   "marge_nette_cible_pct": 0.25,
   "multiplicateur_min": 2.5,
   "prix_achat_min": 2.0,
   "prix_achat_max": 40.0,
   "note_min_pct": 90.0,
-  "ventes_min": 100
+  "ventes_min": 100,
+  "recherches_supplementaires": [
+    "building blocks"
+  ],
+  "prix_barre_shopify": false
 }

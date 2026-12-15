@@ -49,9 +49,13 @@ python3 bot.py --pages 5          # meilleures ventes, toutes catégories
 | `prix_achat_min` / `max` | 2 € – 40 € | fourchette de prix d'achat retenue |
 | `ventes_min` | 100 | ventes minimum sur 30 jours |
 | `note_min_pct` | 90 | pourcentage d'avis positifs minimum |
+| `recherches_supplementaires` | `["building blocks"]` | recherches lancées en plus chaque jour (mots-clés en anglais) |
+| `prix_barre_shopify` | `false` | mettre le prix barré dans l'export Shopify |
 
 Formule utilisée :
-`prix = (achat + livraison + pub + frais fixe) / (1 − frais % − marge %)`. Le prix est arrondi en X,99 et ne descend jamais sous 2,5 × le prix d'achat. Le « prix barré » vaut prix × 1,6.
+`prix = (achat + livraison + pub + frais fixe) / (1 − frais % − marge %)`. Le prix est arrondi en X,99 et ne descend jamais sous 2,5 × le prix d'achat. Le « prix barré » vaut prix × 1,6. Il n'est **pas** mis dans l'export Shopify par défaut : en France, un prix barré doit être le prix le plus bas pratiqué dans les 30 jours avant la promo, sinon c'est une pratique commerciale trompeuse.
+
+Les produits qui citent une marque déposée (LEGO, Apple, Nike, Bugatti, Disney…) sont signalés « marque déposée » et retirés de l'export Shopify : ce sont presque toujours des contrefaçons.
 
 ## 4. Lancement automatique chaque matin (GitHub, sans ordinateur)
 

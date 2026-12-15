@@ -24,6 +24,7 @@ import html
 import json
 import math
 import os
+import re
 import sys
 import time
 import unicodedata
@@ -55,6 +56,11 @@ def charger_config(chemin):
         "prix_achat_max": 40.0,         # ignore les produits trop chers
         "note_min_pct": 90.0,           # avis positifs minimum
         "ventes_min": 100,              # ventes minimum (30 derniers jours)
+        # Recherches lancées en plus de la recherche principale (mots-clés en anglais)
+        "recherches_supplementaires": ["building blocks"],
+        # Prix barré dans l'export Shopify : interdit s'il n'a jamais été pratiqué
+        # (en France, il doit être le prix le plus bas des 30 jours avant la promo)
+        "prix_barre_shopify": False,
     }
     # config.local.json (ignoré par git) passe en dernier : mets-y tes clés secrètes
     for fichier in (chemin, os.path.join(DOSSIER, "config.local.json")):
@@ -209,17 +215,47 @@ def analyser(bruts, cfg):
             p.alertes.append("avis moyens")
         if p.benefice_net <= 0:
             p.alertes.append("pas rentable")
-        titre_min = p.titre.lower()
-        if any(m in titre_min for m in MARQUES):
-            p.alertes.append("marque déposée ? risque contrefaçon")
+        marque = marque_detectee(p.titre)
+        if marque:
+            p.alertes.append(f"marque déposée ({marque}) : risque contrefaçon")
         calculer_score(p)
         produits.append(p)
     produits.sort(key=lambda x: x.score, reverse=True)
     return produits
 
 
-MARQUES = ["nike", "adidas", "apple", "iphone", "airpods", "samsung", "disney", "marvel",
-           "pokemon", "gucci", "louis vuitton", "chanel", "dyson", "lego", "sony", "rolex"]
+# Marques déposées : un produit qui les cite est très probablement une copie.
+MARQUES = [
+    # High-tech
+    "apple", "iphone", "airpods", "ipad", "samsung", "sony", "playstation", "xbox",
+    "nintendo", "dyson", "bose", "jbl", "beats", "gopro",
+    # Mode et luxe
+    "nike", "adidas", "jordan", "yeezy", "puma", "new balance", "lacoste",
+    "ralph lauren", "the north face", "moncler", "gucci", "louis vuitton", "chanel",
+    "dior", "hermes", "prada", "balenciaga", "rolex", "cartier", "stanley",
+    # Jouets, licences et personnages
+    "lego", "lepin", "playmobil", "barbie", "hot wheels", "disney", "marvel",
+    "star wars", "harry potter", "pokemon", "minecraft", "hello kitty", "labubu",
+    "pop mart", "sanrio", "super mario",
+    # Voitures (les maquettes et sets "voiture de sport" copient souvent ces marques)
+    "bugatti", "ferrari", "lamborghini", "porsche", "mercedes", "bmw", "audi",
+    "tesla", "mclaren", "bentley", "rolls royce",
+]
+
+
+def sans_accents(texte):
+    return "".join(c for c in unicodedata.normalize("NFD", texte)
+                   if unicodedata.category(c) != "Mn").lower()
+
+
+_MOTIF_MARQUES = re.compile(
+    r"\b(" + "|".join(re.escape(m).replace(r"\ ", r"[\s-]?") for m in MARQUES) + r")s?\b")
+
+
+def marque_detectee(titre):
+    """Renvoie la marque trouvée dans le titre (mot entier, sans accents), sinon ''."""
+    trouve = _MOTIF_MARQUES.search(sans_accents(titre))
+    return trouve.group(1) if trouve else ""
 
 
 # --------------------------------------------------------------------------
@@ -239,7 +275,7 @@ def export_csv(produits, chemin):
                         p.lien_fournisseur, p.image])
 
 
-def export_shopify(produits, chemin, top=20):
+def export_shopify(produits, chemin, top=20, prix_barre=False):
     """CSV au format d'import produits Shopify (en brouillon, à relire avant publication)."""
     colonnes = ["Handle", "Title", "Body (HTML)", "Vendor", "Type", "Published",
                 "Variant Price", "Variant Compare At Price", "Variant Cost",
@@ -258,7 +294,7 @@ def export_shopify(produits, chemin, top=20):
                 "Body (HTML)": f"<p>{html.escape(p.titre)}</p>",
                 "Vendor": "Ma Boutique", "Type": p.categorie, "Published": "FALSE",
                 "Variant Price": f"{p.prix_vente:.2f}",
-                "Variant Compare At Price": f"{p.prix_barre:.2f}",
+                "Variant Compare At Price": f"{p.prix_barre:.2f}" if prix_barre else "",
                 "Variant Cost": f"{p.prix_achat + p.livraison:.2f}",
                 "Variant Inventory Policy": "continue",
                 "Variant Fulfillment Service": "manual",
@@ -366,9 +402,17 @@ def main():
         if not cfg["app_key"] or not cfg["app_secret"]:
             sys.exit("Il manque app_key / app_secret : remplis config.json (voir LISEZMOI.md) "
                      "ou lance avec --demo pour tester.")
-        print("Recherche des produits les plus vendus sur AliExpress…")
-        bruts = produits_tendance(cfg, args.mots_cles, args.categories, args.pays,
-                                  args.devise, pages=args.pages)
+        recherches = [args.mots_cles] + [m for m in cfg["recherches_supplementaires"]
+                                         if m and m != args.mots_cles]
+        bruts, vus = [], set()
+        for mots in recherches:
+            print(f"Recherche des produits les plus vendus sur AliExpress : "
+                  f"{mots or 'toutes catégories'}…")
+            for b in produits_tendance(cfg, mots, args.categories, args.pays,
+                                       args.devise, pages=args.pages):
+                if b.get("product_id") not in vus:
+                    vus.add(b.get("product_id"))
+                    bruts.append(b)
 
     produits = analyser(bruts, cfg)
     if not produits:
@@ -376,7 +420,8 @@ def main():
 
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
     export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
-    export_shopify(produits, os.path.join(args.sortie, "shopify_import.csv"))
+    export_shopify(produits, os.path.join(args.sortie, "shopify_import.csv"),
+                   prix_barre=cfg["prix_barre_shopify"])
     export_markdown(produits, os.path.join(args.sortie, "top.md"), args.devise, args.demo)
 
     print(f"\n{len(produits)} produits retenus sur {len(bruts)}. Top 10 :\n")
