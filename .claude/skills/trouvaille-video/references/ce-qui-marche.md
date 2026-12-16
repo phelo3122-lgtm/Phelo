@@ -7,6 +7,7 @@ abonnés ») sans les nommer.
 
 | Date | Vidéo | Type | Accroche / angle | Chiffres clés | Leçon pour Trouvaille |
 |---|---|---|---|---|---|
+| 16/12/2026 | Court métrage animé fait par IA avec des personnages Pokémon (compte divertissement, 4,4 k abonnés, 3 min 49, format horizontal, musique épique) | inspiration | gros plan dramatique sur un regard dès la 1re image, puis montée de la musique | 370 k vues ; partages 2,9 % ; enregistrements 2,4 % | L'effet « cinéma » accroche : gros plan sur un détail, musique qui monte, révélation lente. Pour Trouvaille : gros plan sur un pétale, puis dézoom jusqu'à la fleur sous sa cloche, en 10–15 s vertical. Rien d'autre n'est reprenable : personnages sous licence, images IA, 4 min sans produit. |
 | 16/12/2026 | « Pourquoi ta boutique ne vend pas : le panier » (compte e-commerce, 2,3 k abonnés, 7 min face caméra, filtre visage drôle) | inspiration | « 80 % des débutants font ça » + démonstration à l'écran | 11 k vues ; enregistrements 4,6 % | Les conseils concrets montrés à l'écran se font enregistrer, même longs. Pour Trouvaille : format « 3 erreurs à éviter » court (30–45 s), on montre au lieu de dire. |
 | 16/12/2026 | « Claude publie 1 vidéo par jour » (compte tech, 84 k) | inspiration | « Voici comment faire » + 3 étapes, écran partagé logo / face caméra | 140 k vues ; enregistrements 6,8 % | Le format « 3 étapes » avec une promesse de temps gagné se fait enregistrer. Réutilisable : « Monter ta fleur en 3 étapes ». |
 | 16/12/2026 | Site 3D fait avec Claude (compte web design, 131 k, en anglais) | inspiration | résultat spectaculaire dès l'image 1 + un chiffre en autocollant | 45 k vues ; enregistrements 1,8 % | Ouvrir sur le résultat final le plus beau. Pour Trouvaille : la fleur finie sous sa cloche dès la 1re seconde, pas la boîte. |
@@ -19,4 +20,6 @@ abonnés ») sans les nommer.
 - Les formats « 3 étapes » et « erreurs à éviter » se font beaucoup enregistrer.
 - Attention aux conseils des « coachs » : certains montrent des pratiques illégales en
   France (faux compte à rebours, faux nombre de clients). On garde l'idée, pas la triche.
+- Une vidéo très partagée qui ne montre aucun produit fait des vues, pas des ventes : on garde
+  la mise en scène, jamais les personnages ou les marques des autres.
 - (À compléter après les premières vidéos publiées par Trouvaille.)
