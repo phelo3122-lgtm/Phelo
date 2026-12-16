@@ -1,0 +1,41 @@
+# Journal des modifications de la boutique
+
+| Date | Thème | Ce qui a changé | Statut |
+|---|---|---|---|
+| 16/12/2026 | « Trouvaille optimisé » (copie non publiée du thème Horizon) | Voir le détail ci-dessous (`scripts/optimiser.py`). | En attente de validation par l'utilisateur |
+
+## 16/12/2026 : première optimisation
+
+- **Tout en français** :
+  - pied de page (newsletter) ;
+  - panier (« Panier », « Vous aimerez aussi », « Tout voir ») ;
+  - page 404 ;
+  - bouton du formulaire de contact (« Envoyer ») ;
+  - page d'attente ;
+  - titre « Informations de sécurité » des mentions produit (GPSR).
+- **Bandeau d'annonce**, deux messages :
+  - « Livraison suivie offerte en France 🚚 » ;
+  - « 14 jours pour changer d'avis · Paiement sécurisé 🔒 ».
+- **En-tête** : sélecteurs de pays et de langue masqués (boutique 100 % France, 100 % français).
+- **Accueil** :
+  - titre de la bannière en `<h1>` (référencement) ;
+  - sous-titre « Idées cadeaux et déco originales · Livraison suivie offerte » ;
+  - liste de produits renommée « Nos trouvailles », avec le bouton « Tout voir » ;
+  - nouvelle section de réassurance à 3 icônes (livraison, paiement, 14 jours) ;
+  - nouvelle FAQ de 5 questions.
+- **Fiche produit** :
+  - sous les boutons d'achat : les 3 garanties avec icônes, puis les logos des moyens de paiement actifs ;
+  - sous la description : un accordéon Livraison / Retours et remboursement / Paiement sécurisé / Une question ?
+- **Panier** : dans `locales/fr.json`, « Réductions et frais d'expédition calculés à l'étape du paiement » devient « Livraison suivie offerte. Réductions calculées à l'étape du paiement ».
+- **Pied de page** :
+  - liens réseaux sociaux génériques retirés (ils menaient à l'accueil de Facebook, TikTok…) : à remettre avec les vrais comptes Trouvaille ;
+  - « Powered by Shopify » masqué.
+- **Contrôle** : `theme check` donne 49 avertissements, tous déjà présents dans l'original, et aucune nouvelle remarque. Les fichiers renvoyés par Shopify sont identiques à la copie locale.
+
+À vérifier par l'utilisateur : le tarif d'expédition France doit être à 0 € (Paramètres → Expédition et livraison), puisque le thème annonce la livraison offerte.
+
+Idées pour la suite, avec un accès menus et pages (connecteur Shopify ou `store auth`) :
+- menu principal : Accueil, Fleurs éternelles, FAQ, Contact ;
+- collection « Idées cadeaux » ;
+- liens légaux dans le menu du pied de page ;
+- remettre les réseaux sociaux quand les comptes existeront.

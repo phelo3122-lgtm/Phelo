@@ -1,0 +1,244 @@
+{
+ "name": "t:names.icons_with_text",
+ "category": "t:categories.text",
+ "blocks": {
+  "group_1": {
+   "type": "group",
+   "settings": {
+    "content_direction": "column",
+    "vertical_on_mobile": true,
+    "horizontal_alignment": "flex-start",
+    "vertical_alignment": "center",
+    "horizontal_alignment_flex_direction_column": "center",
+    "vertical_alignment_flex_direction_column": "center",
+    "gap": 16,
+    "height": "fit"
+   },
+   "blocks": {
+    "icon": {
+     "type": "icon",
+     "settings": {
+      "icon": "eye",
+      "width": 32,
+      "link": ""
+     }
+    },
+    "group": {
+     "type": "group",
+     "settings": {
+      "gap": 4
+     },
+     "blocks": {
+      "heading": {
+       "type": "text",
+       "settings": {
+        "text": "t:html_defaults.intentional_design",
+        "type_preset": "h3",
+        "font": "var(--font-body--family)",
+        "font_size": "",
+        "line_height": "normal",
+        "letter_spacing": "normal",
+        "case": "none",
+        "wrap": "pretty",
+        "width": "100%",
+        "max_width": "normal",
+        "alignment": "center",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+       }
+      },
+      "text": {
+       "type": "text",
+       "settings": {
+        "text": "t:html_defaults.everythings_starts_with_why",
+        "type_preset": "rte",
+        "font": "var(--font-body--family)",
+        "font_size": "",
+        "line_height": "normal",
+        "letter_spacing": "normal",
+        "case": "none",
+        "wrap": "pretty",
+        "width": "100%",
+        "max_width": "normal",
+        "alignment": "center",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+       }
+      }
+     },
+     "block_order": [
+      "heading",
+      "text"
+     ]
+    }
+   },
+   "block_order": [
+    "icon",
+    "group"
+   ]
+  },
+  "group_2": {
+   "type": "group",
+   "settings": {
+    "content_direction": "column",
+    "vertical_on_mobile": true,
+    "horizontal_alignment": "flex-start",
+    "vertical_alignment": "center",
+    "horizontal_alignment_flex_direction_column": "center",
+    "vertical_alignment_flex_direction_column": "center",
+    "gap": 16,
+    "height": "fit"
+   },
+   "blocks": {
+    "icon": {
+     "type": "icon",
+     "settings": {
+      "icon": "heart",
+      "width": 32,
+      "link": ""
+     }
+    },
+    "group": {
+     "type": "group",
+     "settings": {
+      "gap": 4
+     },
+     "blocks": {
+      "heading": {
+       "type": "text",
+       "settings": {
+        "text": "t:html_defaults.made_with_care_h2",
+        "type_preset": "h3",
+        "font": "var(--font-body--family)",
+        "font_size": "",
+        "line_height": "normal",
+        "letter_spacing": "normal",
+        "case": "none",
+        "wrap": "pretty",
+        "width": "100%",
+        "max_width": "normal",
+        "alignment": "center",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+       }
+      },
+      "text": {
+       "type": "text",
+       "settings": {
+        "text": "t:html_defaults.build_better",
+        "type_preset": "rte",
+        "font": "var(--font-body--family)",
+        "font_size": "",
+        "line_height": "normal",
+        "letter_spacing": "normal",
+        "case": "none",
+        "wrap": "pretty",
+        "width": "100%",
+        "max_width": "normal",
+        "alignment": "center",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+       }
+      }
+     },
+     "block_order": [
+      "heading",
+      "text"
+     ]
+    }
+   },
+   "block_order": [
+    "icon",
+    "group"
+   ]
+  },
+  "group_3": {
+   "type": "group",
+   "settings": {
+    "content_direction": "column",
+    "vertical_on_mobile": true,
+    "horizontal_alignment": "flex-start",
+    "vertical_alignment": "center",
+    "horizontal_alignment_flex_direction_column": "center",
+    "vertical_alignment_flex_direction_column": "center",
+    "gap": 16,
+    "height": "fit"
+   },
+   "blocks": {
+    "icon": {
+     "type": "icon",
+     "settings": {
+      "icon": "silhouette",
+      "width": 32,
+      "link": ""
+     }
+    },
+    "group": {
+     "type": "group",
+     "settings": {
+      "gap": 4
+     },
+     "blocks": {
+      "heading": {
+       "type": "text",
+       "settings": {
+        "text": "t:html_defaults.team_with_goal",
+        "type_preset": "h3",
+        "font": "var(--font-body--family)",
+        "font_size": "",
+        "line_height": "normal",
+        "letter_spacing": "normal",
+        "case": "none",
+        "wrap": "pretty",
+        "width": "100%",
+        "max_width": "normal",
+        "alignment": "center",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+       }
+      },
+      "text": {
+       "type": "text",
+       "settings": {
+        "text": "t:html_defaults.real_people",
+        "type_preset": "rte",
+        "font": "var(--font-body--family)",
+        "font_size": "",
+        "line_height": "normal",
+        "letter_spacing": "normal",
+        "case": "none",
+        "wrap": "pretty",
+        "width": "100%",
+        "max_width": "normal",
+        "alignment": "center",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+       }
+      }
+     },
+     "block_order": [
+      "heading",
+      "text"
+     ]
+    }
+   },
+   "block_order": [
+    "icon",
+    "group"
+   ]
+  }
+ },
+ "block_order": [
+  "group_1",
+  "group_2",
+  "group_3"
+ ],
+ "settings": {
+  "content_direction": "row",
+  "vertical_on_mobile": true,
+  "gap": 16,
+  "section_width": "page-width",
+  "padding-block-start": 48,
+  "padding-block-end": 48
+ }
+}
