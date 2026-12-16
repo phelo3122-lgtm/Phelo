@@ -22,16 +22,28 @@ Scène :
   image          photo (jpg, png…) ; inutile pour "texte"
   disposition    carte (photo arrondie sur fond flou, idéal pour photos larges ou
                  carrées) | plein (photo plein écran, idéal pour photos verticales) |
+                 cinema (photo en bande pleine largeur entre deux bandes noires,
+                 titre sur le noir au-dessus : effet film, et une photo large y est
+                 moins agrandie qu'en plein écran) |
                  texte (écran uni : accroche ou écran final)
   titre          lignes ; mots entre *astérisques* en orange
   style_titre    ombre (défaut) | bandeau (cases blanches façon TikTok)
   etiquette      petite pastille sous la photo (nom du modèle, prix, « lien en bio »)
   style_etiquette orange | blanc | marine
   duree          secondes (défaut 2,5)
-  zoom           avant (défaut) | arriere | aucun
+  zoom           avant (défaut) | arriere | aucun | [départ, fin] entre 1 et 3, par
+                 ex. [2.2, 1] : gros plan puis recul lent (mouvement adouci au début
+                 et à la fin)
+  foyer          [x, y] entre 0 et 1 : point de la photo visé au zoom le plus fort
+                 (le pétale du gros plan) ; la caméra glisse vers le cadrage normal
   centre         [x, y] entre 0 et 1 : partie de la photo à garder au recadrage
+  centre_fin     [x, y] : le cadrage glisse de "centre" à "centre_fin" pendant la
+                 scène (travelling, par ex. de [0, 0.5] à [1, 0.5] sur une photo large)
   fond, sous_titre, logo   pour "texte" (fond marine | creme | orange ; logo vrai/faux)
   bruitage       pop | clic | ding | whoosh | fichier audio, joué au début de la scène
+
+Un fort agrandissement rend la photo floue : au-delà d'environ 2,5 fois la taille
+d'origine, préfère "cinema" ou un zoom de départ plus faible.
 
 "accroches" : variantes du titre de la 1re scène -> une vidéo par variante
 (-a, -b, -c…) pour tester quelle accroche retient le mieux.
@@ -57,8 +69,41 @@ from video_outils import (BAS_LIBRE, ENC_AUDIO, ENC_VIDEO, FPS, HAUT_LIBRE, RVB_
                           entrees_audio, hauteur_etiquette, verifier_ffmpeg)
 
 ZOOMS = {"avant": (1.0, 1.07), "arriere": (1.07, 1.0), "aucun": (1.0, 1.0)}
+ZOOM_MAX = 3.0
 LARGEUR_CARTE = 1000
 RAYON_CARTE = 44
+BANDE_CINEMA = (HAUT_LIBRE + 330, BAS_LIBRE)  # haut et bas de la photo en disposition cinema
+NOIR = (0, 0, 0)
+
+
+def adoucir(u):
+    """0 -> 1 avec départ et arrivée en douceur, comme un mouvement de caméra."""
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def paire(sc, cle):
+    """[x, y] entre 0 et 1 (ou None si absent)."""
+    v = sc.get(cle)
+    if v is None:
+        return None
+    if not (isinstance(v, (list, tuple)) and len(v) == 2
+            and all(type(n) in (int, float) and 0 <= n <= 1 for n in v)):
+        raise SystemExit(f"« {cle} » : [x, y] entre 0 et 1, par exemple [0.3, 0.4]")
+    return float(v[0]), float(v[1])
+
+
+def vignette(taille, force=0.5):
+    """Masque qui assombrit doucement les bords et les coins (look film)."""
+    petit = Image.new("L", (64, 64))
+    px = petit.load()
+    for j in range(64):
+        for i in range(64):
+            dx, dy = (i + 0.5) / 32 - 1, (j + 0.5) / 32 - 1
+            r = min(1.0, (dx * dx + dy * dy) ** 0.5 / 2 ** 0.5)
+            v = max(0.0, (r - 0.4) / 0.6)
+            px[i, j] = int(255 * force * v * v)
+    return petit.resize((int(taille[0]), int(taille[1])), Image.BICUBIC)
 
 
 def boite_couvrir(w, h, rapport, centre):
@@ -90,16 +135,27 @@ class Scene:
         self.duree = float(sc.get("duree", 2.5))
         self.disposition = sc.get("disposition") or ("carte" if sc.get("image") else "texte")
         zoom = sc.get("zoom", "aucun" if self.disposition == "texte" else "avant")
-        if zoom not in ZOOMS:
-            raise SystemExit(f"zoom inconnu : {zoom} (avant, arriere ou aucun)")
-        self.z0, self.z1 = ZOOMS[zoom]
+        # zoom [départ, fin] : mouvement de caméra adouci ; zooms nommés : mouvement régulier
+        self.doux = isinstance(zoom, list)
+        if self.doux:
+            if len(zoom) != 2 or not all(type(z) in (int, float) and 1 <= z <= ZOOM_MAX for z in zoom):
+                raise SystemExit(f"zoom : [départ, fin] entre 1 et {ZOOM_MAX:g}, par exemple [2.2, 1]")
+            self.z0, self.z1 = float(zoom[0]), float(zoom[1])
+        elif zoom in ZOOMS:
+            self.z0, self.z1 = ZOOMS[zoom]
+        else:
+            raise SystemExit(f"zoom inconnu : {zoom} (avant, arriere, aucun ou [départ, fin])")
         self.bruitage = sc.get("bruitage")
         self.volume_bruitage = float(sc.get("volume_bruitage", 0.7))
         style = sc.get("style_titre", style_defaut)
         titre = sc.get("titre")
         etiquette = sc.get("etiquette")
         style_et = sc.get("style_etiquette", "orange")
-        centre = tuple(sc.get("centre", (0.5, 0.5)))
+        centres = [paire(sc, "centre") or (0.5, 0.5)]
+        if paire(sc, "centre_fin"):
+            centres.append(paire(sc, "centre_fin"))
+        foyer = paire(sc, "foyer")
+        self.vignette = None
 
         if self.disposition == "texte":
             self.fond, self.calque = ecran_texte(titre, sc.get("sous_titre"), etiquette,
@@ -114,25 +170,57 @@ class Scene:
                 raise SystemExit(f"Image introuvable : {chemin}")
             img = ouvrir(chemin)
             if self.disposition == "plein":
-                self._plein(img, titre, style, etiquette, style_et, centre)
+                self._plein(img, titre, style, etiquette, style_et, centres)
             elif self.disposition == "carte":
-                self._carte(img, titre, style, etiquette, style_et, centre)
+                self._carte(img, titre, style, etiquette, style_et, centres)
+            elif self.disposition == "cinema":
+                self._cinema(img, titre, style, etiquette, style_et, centres)
             else:
-                raise SystemExit(f"disposition inconnue : {self.disposition}")
+                raise SystemExit(f"disposition inconnue : {self.disposition} (carte, plein, cinema ou texte)")
+            # foyer en pixels de la photo réduite
+            self.foyer = (foyer[0] * self.img.width, foyer[1] * self.img.height) if foyer else None
+            self._prevenir_flou(chemin.name)
         self.alpha = self.calque.getchannel("A")
         self.rvb = self.calque.convert("RGB")
 
     # -- préparation (une fois par scène)
-    def _reduire(self, img, boite, largeur_utile):
-        """Réduit la photo une fois pour toutes : chaque image du film va plus vite."""
-        x0, y0, bw, bh = boite
-        k = min(1.0, largeur_utile * 1.12 / bw)
+    def _reduire(self, img, boites, largeur_utile):
+        """Réduit la photo une fois pour toutes (chaque image du film va plus vite), en
+        gardant assez de détails pour le zoom le plus fort."""
+        marge = max(1.12, max(self.z0, self.z1) * 1.04)
+        k = min(1.0, largeur_utile * marge / boites[0][2])
         if k < 1.0:
             img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
-            boite = (x0 * k, y0 * k, bw * k, bh * k)
-        return img, boite
+            boites = [tuple(v * k for v in b) for b in boites]
+        return img, boites
 
-    def _carte(self, img, titre, style, etiquette, style_et, centre):
+    def _prevenir_flou(self, nom):
+        """Prévient si la photo doit être trop agrandie (image floue sur le téléphone)."""
+        agrandi = self.taille[0] * max(self.z0, self.z1) / self.boites[0][2]
+        if agrandi > 2.8:
+            print(f"⚠️  {nom} : photo agrandie {virgule(agrandi)} fois, elle sera floue. "
+                  "Baisse le zoom, ou prends la disposition « cinema » ou « carte ».", file=sys.stderr)
+
+    def _cinema(self, img, titre, style, etiquette, style_et, centres):
+        """Photo en bande pleine largeur entre deux bandes noires, titre sur le noir."""
+        haut, bas = BANDE_CINEMA
+        self.pos, self.taille, self.masque = (0, haut), (L, bas - haut), None
+        self.calque = calque_vide()
+        if titre:
+            essai = calque_vide()
+            h_titre = dessiner_lignes(essai, titre, L // 2, 0, "bandeau" if style == "bandeau" else "blanc")
+            y = max(HAUT_LIBRE + 10, min((HAUT_LIBRE + haut) // 2 - h_titre // 2, haut - 30 - h_titre))
+            if y + h_titre > haut:
+                print("⚠️  titre trop haut pour la bande noire : 2 lignes au plus.", file=sys.stderr)
+            self.calque.alpha_composite(essai.crop((0, 0, L, H - y)), (0, y))
+        if etiquette:
+            dessiner_etiquette(self.calque, etiquette, L // 2, bas - hauteur_etiquette() - 40, style_et)
+        boites = [boite_couvrir(img.width, img.height, L / (bas - haut), c) for c in centres]
+        self.img, self.boites = self._reduire(img, boites, L)
+        self.vignette = vignette(self.taille)
+        self.fond = Image.new("RGB", (L, H), NOIR)
+
+    def _carte(self, img, titre, style, etiquette, style_et, centres):
         essai = calque_vide()
         h_titre = dessiner_lignes(essai, titre, L // 2, 0, style) if titre else 0
         h_et = hauteur_etiquette() if etiquette else 0
@@ -151,17 +239,17 @@ class Scene:
         self.taille = (cw, ch)
         if etiquette:
             dessiner_etiquette(self.calque, etiquette, L // 2, y + ch + ecart, style_et)
-        boite = boite_couvrir(img.width, img.height, cw / ch, centre)
-        self.img, self.boite = self._reduire(img, boite, cw)
+        boites = [boite_couvrir(img.width, img.height, cw / ch, c) for c in centres]
+        self.img, self.boites = self._reduire(img, boites, cw)
         self.masque = masque_arrondi(self.taille, RAYON_CARTE)
         fond = fond_flou(img).convert("RGBA")
         x0, y0 = self.pos
         ombre(fond, (x0, y0, x0 + cw, y0 + ch), RAYON_CARTE, flou=30, decalage=18, opacite=120)
         self.fond = fond.convert("RGB")
 
-    def _plein(self, img, titre, style, etiquette, style_et, centre):
-        boite = boite_couvrir(img.width, img.height, L / H, centre)
-        self.img, self.boite = self._reduire(img, boite, L)
+    def _plein(self, img, titre, style, etiquette, style_et, centres):
+        boites = [boite_couvrir(img.width, img.height, L / H, c) for c in centres]
+        self.img, self.boites = self._reduire(img, boites, L)
         self.pos, self.taille, self.masque = (0, 0), (L, H), None
         self.calque = calque_vide()
         # voile sombre en haut (sous le titre) et en bas (sous l'étiquette) pour la lisibilité
@@ -183,18 +271,35 @@ class Scene:
             cadre = self.fond.copy()
         else:
             u = t / self.duree
-            z = max(1.0, self.z0 + (self.z1 - self.z0) * u)
-            x0, y0, bw, bh = self.boite
+            if self.doux:  # vitesse de zoom régulière à l'œil, départ et arrivée en douceur
+                z = self.z0 * (self.z1 / self.z0) ** adoucir(u)
+            else:
+                z = max(1.0, self.z0 + (self.z1 - self.z0) * u)
+            if len(self.boites) == 2:  # travelling de "centre" à "centre_fin"
+                e = adoucir(u)
+                (xa, ya, bw, bh), (xb, yb, _, _) = self.boites
+                x0, y0 = xa + (xb - xa) * e, ya + (yb - ya) * e
+            else:
+                x0, y0, bw, bh = self.boites[0]
             nw, nh = bw / z, bh / z
             cx, cy = x0 + bw / 2, y0 + bh / 2
+            zmax = max(self.z0, self.z1)
+            if self.foyer and zmax > 1:  # au zoom le plus fort, la caméra vise le foyer
+                w = (z - 1) / (zmax - 1)
+                cx += (self.foyer[0] - cx) * w
+                cy += (self.foyer[1] - cy) * w
             iw, ih = self.img.size
             bx, by = min(max(0.0, cx - nw / 2), iw - nw), min(max(0.0, cy - nh / 2), ih - nh)
             boite = (max(0.0, bx), max(0.0, by), min(float(iw), bx + nw), min(float(ih), by + nh))
             contenu = self.img.resize(self.taille, Image.BICUBIC, box=boite)
-            if self.masque is None:
+            if self.taille[0] / (boite[2] - boite[0]) > 1.25:  # photo agrandie : un peu de netteté
+                contenu = contenu.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+            if self.disposition == "plein":
                 cadre = contenu
                 cadre.paste((0, 0, 0), (0, 0, L, H), self.voile)
             else:
+                if self.vignette is not None:
+                    contenu.paste(NOIR, (0, 0, *self.taille), self.vignette)
                 cadre = self.fond.copy()
                 cadre.paste(contenu, self.pos, self.masque)
         if not animer or t >= 0.4:

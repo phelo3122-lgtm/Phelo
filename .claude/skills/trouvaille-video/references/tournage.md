@@ -81,6 +81,11 @@ Réglages → **Appareil photo** :
 lent, textes). C'est utile pour démarrer, mais une vraie vidéo filmée vend souvent
 mieux. Reprends la vraie vidéo dès que l'échantillon est arrivé.
 
+Pour un effet « film » sans tournage, prends la disposition `cinema` : gros plan
+sur un détail, recul lent jusqu'au produit entier, puis travelling sur les
+modèles. Une photo de fournisseur supporte un agrandissement d'environ 2,5 fois.
+Au-delà, elle devient floue et le script prévient.
+
 Les photos du fournisseur peuvent être protégées par le droit d'auteur. Avant de
 les utiliser en publicité, demande l'accord du vendeur par la messagerie
 AliExpress :

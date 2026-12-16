@@ -1,0 +1,16 @@
+{
+  "sortie": "tiktok-3-cinema.mp4",
+  "fondu": 0.5,
+  "scenes": [
+    {"image": "../1-roses-rouges.jpg", "disposition": "cinema", "titre": ["Le cadeau qui", "*ne fane jamais*"], "zoom": [2.2, 1], "foyer": [0.24, 0.42], "centre": [0, 0.5], "duree": 4.2},
+    {"image": "../2-pivoine-rose.jpg", "disposition": "cinema", "titre": ["Elle se construit", "*pièce par pièce*"], "zoom": [1, 1.18], "foyer": [0.29, 0.2], "centre": [0, 0.5], "duree": 2.5, "bruitage": "whoosh"},
+    {"image": "../3-fleurs-roses.jpg", "disposition": "cinema", "titre": ["Pas d'eau,", "*pas d'entretien*"], "zoom": [1.18, 1], "foyer": [0.36, 0.26], "centre": [0, 0.5], "duree": 2.5},
+    {"image": "../4-le-trio.jpg", "disposition": "cinema", "titre": ["Les 3 modèles :", "*39,99 €* le trio"], "zoom": "aucun", "centre": [0, 0.5], "centre_fin": [1, 0.5], "duree": 3.0, "bruitage": "whoosh"},
+    {"disposition": "texte", "titre": ["*Lien en bio*"], "sous_titre": "Livraison suivie · Paiement sécurisé", "etiquette": "Dès 19,99 €", "duree": 2.6, "bruitage": "ding"}
+  ],
+  "accroches": [
+    ["Le cadeau qui", "*ne fane jamais*"],
+    ["Tes fleurs fanent ?", "*Pas celles-ci*"],
+    ["Saint-Valentin :", "*la rose qui reste*"]
+  ]
+}

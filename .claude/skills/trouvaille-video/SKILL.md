@@ -110,6 +110,11 @@ prochaines vidéos partent de là.
 - Disposition des scènes de diaporama :
   - `carte` : photo arrondie sur fond flou, pour les photos larges ou carrées ;
   - `plein` : photo plein écran, pour les photos verticales ;
+  - `cinema` : photo en bande entre deux bandes noires, titre sur le noir (effet
+    film). Une photo large y est moins agrandie, donc plus nette, qu'en plein
+    écran. `"zoom": [2.2, 1]` avec `"foyer"` fait un gros plan sur un détail puis
+    un recul lent. `"centre_fin"` fait un travelling sur une photo large (le
+    trio par exemple). Exemple : `boutique/produits/fleur-eternelle/videos/tiktok-3-accroches.json` ;
   - `texte` : écran uni marine, crème ou orange, pour une accroche ou l'écran
     final.
 - Texte :
