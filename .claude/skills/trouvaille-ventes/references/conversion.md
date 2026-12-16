@@ -3,6 +3,7 @@
 ## Sommaire
 1. Lire l'entonnoir Shopify
 2. Page produit : la liste de contrôle
+   2 bis. Panier et paiement
 3. Confiance
 4. Panier moyen : lots, livraison offerte, ventes additionnelles
 5. Paniers abandonnés et e-mails
@@ -36,6 +37,29 @@ Il faut d'abord plus de visiteurs (vidéos).
       Retours, Contenu de la boîte, Entretien.
 - [ ] Vérifiée sur iPhone (**⋯** → **Aperçu**) : tout se lit sans zoomer, le
       bouton d'achat se voit sans descendre trop bas.
+
+## 2 bis. Panier et paiement
+Le panier est la dernière étape. Un doute à ce moment fait perdre une vente
+presque gagnée : le client a déjà choisi.
+- [ ] Délai de livraison rappelé dans le panier (« Livraison estimée : 7 à 12
+      jours ouvrés »). Une date précise, calculée par une appli, seulement si
+      elle est fiable.
+- [ ] Boutons de paiement express : Apple Pay, Google Pay, Shop Pay (avec Shopify
+      Payments, après le SIRET) et PayPal. Dans le thème, active les boutons de
+      paiement accéléré dans le panier et sur la page produit.
+- [ ] 3 phrases rassurantes et vraies sous le bouton : livraison (offerte si
+      c'est vrai), retours sous 14 jours, paiement sécurisé avec les icônes.
+- [ ] L'économie réelle affichée, par exemple pour un lot : « 3 pour 39,99 € au
+      lieu de 59,97 € ».
+- [ ] Plus tard, avec plusieurs produits : un petit article à ajouter dans le
+      panier (« produits complémentaires » de l'app gratuite Search & Discovery).
+- [ ] Logo de la boutique sur la page de paiement (Paramètres → Paiement →
+      personnaliser).
+
+Ne copie pas ce que montrent certains « coachs » e-commerce : faux compte à
+rebours (« panier réservé 10 minutes »), « stock limité » ou « offre qui se
+termine » si c'est faux, « +20 000 clients satisfaits » inventé. Ce sont des
+pratiques commerciales trompeuses en France.
 
 ## 3. Confiance
 - Pages légales complètes : mentions légales, CGV, confidentialité,

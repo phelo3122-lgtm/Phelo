@@ -7,9 +7,16 @@ abonnés ») sans les nommer.
 
 | Date | Vidéo | Type | Accroche / angle | Chiffres clés | Leçon pour Trouvaille |
 |---|---|---|---|---|---|
+| 16/12/2026 | « Pourquoi ta boutique ne vend pas : le panier » (compte e-commerce, 2,3 k abonnés, 7 min face caméra, filtre visage drôle) | inspiration | « 80 % des débutants font ça » + démonstration à l'écran | 11 k vues ; enregistrements 4,6 % | Les conseils concrets montrés à l'écran se font enregistrer, même longs. Pour Trouvaille : format « 3 erreurs à éviter » court (30–45 s), on montre au lieu de dire. |
+| 16/12/2026 | « Claude publie 1 vidéo par jour » (compte tech, 84 k) | inspiration | « Voici comment faire » + 3 étapes, écran partagé logo / face caméra | 140 k vues ; enregistrements 6,8 % | Le format « 3 étapes » avec une promesse de temps gagné se fait enregistrer. Réutilisable : « Monter ta fleur en 3 étapes ». |
+| 16/12/2026 | Site 3D fait avec Claude (compte web design, 131 k, en anglais) | inspiration | résultat spectaculaire dès l'image 1 + un chiffre en autocollant | 45 k vues ; enregistrements 1,8 % | Ouvrir sur le résultat final le plus beau. Pour Trouvaille : la fleur finie sous sa cloche dès la 1re seconde, pas la boîte. |
 | 15/12/2026 | 2 vidéos « monter des vidéos avec Claude » (comptes tech, 84 k et 2,6 k abonnés) | inspiration | astuce utile + « Commente X » | 165 k et 271 k vues ; enregistrements ≈ 9 % des vues ; partages 1,4 % | Un contenu utile se fait enregistrer : montrer une vraie astuce (« monter la fleur en 1 h sans s'énerver »). Demander un commentaire précis (« Rouge, rose ou pivoine ? »). Un petit compte peut faire 270 k vues : c'est la vidéo qui compte, pas le nombre d'abonnés. |
 
 ## Leçons générales (à mettre à jour au fil des analyses)
 - Partages et enregistrements élevés = intérêt réel. Compare les vidéos de
   Trouvaille entre elles avec ces taux, pas seulement avec les vues.
+- Ouvrir sur le plus beau moment (produit fini), pas sur l'emballage.
+- Les formats « 3 étapes » et « erreurs à éviter » se font beaucoup enregistrer.
+- Attention aux conseils des « coachs » : certains montrent des pratiques illégales en
+  France (faux compte à rebours, faux nombre de clients). On garde l'idée, pas la triche.
 - (À compléter après les premières vidéos publiées par Trouvaille.)
