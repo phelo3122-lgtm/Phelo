@@ -1,0 +1,79 @@
+{
+  "handle": "fleur-eternelle-en-briques-sous-cloche-a-construire",
+  "titre": "Fleur éternelle en briques sous cloche – à construire",
+  "description_html": "<p><strong>Une fleur qui ne fane jamais 🌹</strong></p><p>À construire soi-même, puis à exposer sous sa cloche transparente. Le cadeau parfait pour un anniversaire, la Saint-Valentin, la fête des mères ou juste pour faire plaisir.</p><p>✔️ Cloche transparente + socle inclus<br>✔️ Activité relaxante à faire seul, à deux ou en famille<br>✔️ Décoration élégante pour chambre, salon ou bureau<br>✔️ Aucun entretien : elle reste belle pour toujours</p><p>3 modèles au choix : roses rouges, pivoine rose ou fleurs roses. Ou <strong>le trio à 39,99 €</strong> au lieu de 59,97 € en achetant les 3 séparément : un pour toi, deux à offrir 🎁</p><p>📦 Dans la boîte : les briques de la fleur, la cloche transparente et son socle.</p><p>🚚 Livraison suivie offerte : expédiée sous 1 à 3 jours ouvrés, livrée en 7 à 15 jours ouvrés en France métropolitaine.</p><p>⚠️ Ne convient pas aux enfants de moins de 3 ans. Petits éléments : risque d'étouffement.</p>",
+  "seo": {
+    "titre": "Fleur éternelle en briques sous cloche | Trouvaille",
+    "description": "Une fleur en briques qui ne fane jamais, livrée avec sa cloche. Le cadeau original pour la Saint-Valentin ou un anniversaire. Livraison suivie offerte."
+  },
+  "type": "Décoration",
+  "tags": [
+    "cadeau",
+    "saint-valentin",
+    "fête des mères",
+    "fleur éternelle",
+    "décoration"
+  ],
+  "vendeur": "Trouvaille",
+  "option": "Modèle",
+  "images": [
+    {
+      "source": "1-roses-rouges.jpg",
+      "alt": "Fleur éternelle roses rouges en briques, sous cloche transparente"
+    },
+    {
+      "source": "2-pivoine-rose.jpg",
+      "alt": "Fleur éternelle pivoine rose en briques, sous cloche transparente"
+    },
+    {
+      "source": "3-fleurs-roses.jpg",
+      "alt": "Fleur éternelle fleurs roses en briques, sous cloche transparente"
+    },
+    {
+      "source": "shopify:library-B040ABF6",
+      "alt": "Le trio : les 3 fleurs éternelles en briques sous cloche"
+    },
+    {
+      "source": "5-cadeau.jpg",
+      "alt": "Fleur éternelle en briques, le cadeau qui ne fane jamais : Saint-Valentin, anniversaire, fête des mères, Noël"
+    },
+    {
+      "source": "7-choisis-ton-modele.jpg",
+      "alt": "Les 3 modèles au choix à 19,99 € et le trio à 39,99 €"
+    },
+    {
+      "source": "6-comment-ca-marche.jpg",
+      "alt": "Comment ça marche : ouvrir la boîte, construire la fleur, l'exposer sous sa cloche"
+    }
+  ],
+  "variantes": [
+    {
+      "valeur": "Roses rouges",
+      "prix": 19.99,
+      "cout": 6.59,
+      "poids_kg": 0.3,
+      "image": "1-roses-rouges.jpg"
+    },
+    {
+      "valeur": "Pivoine rose",
+      "prix": 19.99,
+      "cout": 6.59,
+      "poids_kg": 0.3,
+      "image": "2-pivoine-rose.jpg"
+    },
+    {
+      "valeur": "Fleurs roses",
+      "prix": 19.99,
+      "cout": 6.59,
+      "poids_kg": 0.3,
+      "image": "3-fleurs-roses.jpg"
+    },
+    {
+      "valeur": "Le trio (les 3 modèles)",
+      "prix": 39.99,
+      "cout": 19.77,
+      "poids_kg": 0.9,
+      "image": "shopify:library-B040ABF6"
+    }
+  ]
+}

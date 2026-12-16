@@ -9,7 +9,10 @@ Le bot :
    - `rapport.html` : le classement avec les liens fournisseurs, à ouvrir dans ton navigateur ;
    - `resultats.csv` : tout le tableau, à ouvrir dans Excel ou Google Sheets ;
    - `shopify_import.csv` : les 20 meilleurs produits, prêts à importer dans Shopify **en brouillon** ;
-   - `top.md` : le top 10 en résumé (sert à la notification quotidienne).
+   - `top.md` : le top 10 en résumé (sert à la notification quotidienne) ;
+   - `produits.json` : le top 30 avec toutes les photos du vendeur, pour créer les fiches Shopify.
+
+Il signale aussi les **catégories réglementées** : électrique (marquage CE + DEEE), jouet ou enfant (CE jouet), cosmétique, alimentaire ou santé.
 
 ## 1. Tester tout de suite (sans compte)
 
@@ -49,7 +52,8 @@ python3 bot.py --pages 5          # meilleures ventes, toutes catégories
 | `prix_achat_min` / `max` | 2 € – 40 € | fourchette de prix d'achat retenue |
 | `ventes_min` | 100 | ventes minimum sur 30 jours |
 | `note_min_pct` | 90 | pourcentage d'avis positifs minimum |
-| `recherches_supplementaires` | `["building blocks"]` | recherches lancées en plus chaque jour (mots-clés en anglais) |
+| `recherche_generale` | `false` | `true` = cherche aussi les meilleures ventes toutes catégories ; `false` = seulement la niche ci-dessous |
+| `recherches_supplementaires` | 8 recherches cadeaux et déco | recherches lancées chaque jour (mots-clés en anglais) : fleurs en briques, boîte à musique, puzzle 3D en bois, déco… |
 | `prix_barre_shopify` | `false` | mettre le prix barré dans l'export Shopify |
 
 Formule utilisée :
@@ -62,7 +66,8 @@ Les produits qui citent une marque déposée (LEGO, Apple, Nike, Bugatti, Disney
 Le dépôt contient `.github/workflows/bot-quotidien.yml`. Chaque matin vers 8 h, GitHub :
 1. lance le bot ;
 2. **crée une « issue » avec le top 10 des produits** : tu reçois une notification dans l'appli GitHub et par e-mail ;
-3. garde le rapport complet et le fichier `shopify_import.csv` à télécharger pendant 30 jours (onglet **Actions** → le lancement du jour → **Artifacts**).
+3. garde le rapport complet et le fichier `shopify_import.csv` à télécharger pendant 30 jours (onglet **Actions** → le lancement du jour → **Artifacts**) ;
+4. avec les vraies clés, publie aussi les résultats dans la branche **`resultats`** du dépôt : Claude les y lit pour créer les meilleures fiches dans ta boutique, en brouillon.
 
 Sans clés AliExpress, il tourne en **mode démo** (produits d'exemple).
 

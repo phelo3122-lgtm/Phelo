@@ -12,8 +12,16 @@
   "prix_achat_max": 40.0,
   "note_min_pct": 90.0,
   "ventes_min": 100,
+  "recherche_generale": false,
   "recherches_supplementaires": [
-    "building blocks"
+    "building blocks flowers",
+    "eternal flower gift",
+    "music box gift",
+    "3d wooden puzzle",
+    "home decor gift",
+    "couple gift",
+    "desk decoration",
+    "night light gift"
   ],
   "prix_barre_shopify": false
 }

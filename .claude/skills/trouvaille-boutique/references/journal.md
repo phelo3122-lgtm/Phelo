@@ -39,3 +39,16 @@ Idées pour la suite, avec un accès menus et pages (connecteur Shopify ou `stor
 - collection « Idées cadeaux » ;
 - liens légaux dans le menu du pied de page ;
 - remettre les réseaux sociaux quand les comptes existeront.
+
+## 16/12/2026 : fiche fleur éternelle (produit en brouillon)
+
+Mise à jour avec `scripts/fiche.py` et `boutique/produits/fleur-eternelle/fiche-shopify.json`. La relance de la simulation affiche « rien à changer ».
+- **Photos** :
+  - 3 visuels ajoutés (cadeau, choisis ton modèle, comment ça marche) ;
+  - galerie remise dans l'ordre : roses rouges, pivoine, fleurs roses, trio, puis les visuels ;
+  - textes alternatifs sur les 7 images.
+- **Description** : lot réel (39,99 € au lieu de 59,97 €), contenu de la boîte, livraison suivie offerte (1 à 3 j + 7 à 15 j ouvrés), avertissement petits éléments.
+- **Référencement et classement** : titre et description SEO, type « Décoration », 5 balises.
+- **Variante trio** : coût 19,77 € (3 × 6,59) au lieu de 6,59 €, poids 0,9 kg.
+
+Constaté le même jour : la livraison France a 3 tarifs (Standard 7,99 €, gratuite dès 65 €, Express 10,99 €). C'est contraire à « livraison suivie offerte ». L'utilisateur doit passer à un seul tarif à 0 € (pas de droit API sur la livraison).

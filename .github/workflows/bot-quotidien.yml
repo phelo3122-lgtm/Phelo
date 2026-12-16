@@ -11,7 +11,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write   # publie les vrais résultats dans la branche « resultats »
   issues: write
 
 jobs:
@@ -36,6 +36,7 @@ jobs:
             python bot.py --demo
           else
             python bot.py --pages 3 --mots-cles "$MOTS_CLES"
+            echo "MODE=reel" >> "$GITHUB_ENV"
           fi
 
       - name: Garder le rapport (téléchargeable 30 jours)
@@ -44,6 +45,19 @@ jobs:
           name: rapport-${{ github.run_number }}
           path: resultats/
           retention-days: 30
+
+      - name: Publier les vrais résultats (branche « resultats », lue par Claude pour créer les fiches)
+        if: env.MODE == 'reel'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd resultats
+          git init -q -b resultats
+          git add produits.json top.md resultats.csv
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Résultats du $(TZ=Europe/Paris date +%d/%m/%Y)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" resultats
 
       - name: M'envoyer le top 10 (notification GitHub)
         env:

@@ -9,6 +9,7 @@ Bot de recherche de produits gagnants (dropshipping).
    - resultats.csv           (tableau complet)
    - rapport.html            (rapport visuel avec images)
    - shopify_import.csv      (fichier prêt à importer dans Shopify)
+   - produits.json           (top 30 avec toutes les photos, pour créer les fiches)
 
 Usage :
     python3 bot.py --demo                       # test sans clé API
@@ -56,6 +57,9 @@ def charger_config(chemin):
         "prix_achat_max": 40.0,         # ignore les produits trop chers
         "note_min_pct": 90.0,           # avis positifs minimum
         "ventes_min": 100,              # ventes minimum (30 derniers jours)
+        # Recherche « meilleures ventes toutes catégories » quand aucun mot-clé n'est donné.
+        # Mettre false pour ne chercher que dans la niche (recherches_supplementaires).
+        "recherche_generale": True,
         # Recherches lancées en plus de la recherche principale (mots-clés en anglais)
         "recherches_supplementaires": ["building blocks"],
         # Prix barré dans l'export Shopify : interdit s'il n'a jamais été pratiqué
@@ -145,6 +149,11 @@ class Produit:
     note_pct: float
     image: str
     lien_fournisseur: str
+    images: list = field(default_factory=list)   # toutes les photos du vendeur
+    video: str = ""
+    lien_produit: str = ""                       # page produit AliExpress (sans affiliation)
+    boutique: str = ""
+    recherche: str = ""                          # mots-clés qui ont trouvé le produit
     prix_vente: float = 0.0
     prix_barre: float = 0.0
     benefice_net: float = 0.0
@@ -205,6 +214,11 @@ def analyser(bruts, cfg):
             note_pct=nombre(b.get("evaluate_rate"), 0),
             image=b.get("product_main_image_url", ""),
             lien_fournisseur=b.get("promotion_link") or b.get("product_detail_url", ""),
+            images=liste_images(b),
+            video=b.get("product_video_url", "") or "",
+            lien_produit=b.get("product_detail_url", "") or "",
+            boutique=b.get("shop_url", "") or "",
+            recherche=b.get("_recherche", ""),
         )
         if not (cfg["prix_achat_min"] <= p.prix_achat <= cfg["prix_achat_max"]):
             continue
@@ -218,6 +232,7 @@ def analyser(bruts, cfg):
         marque = marque_detectee(p.titre)
         if marque:
             p.alertes.append(f"marque déposée ({marque}) : risque contrefaçon")
+        p.alertes.extend(risques_reglementaires(p.titre))
         calculer_score(p)
         produits.append(p)
     produits.sort(key=lambda x: x.score, reverse=True)
@@ -258,6 +273,44 @@ def marque_detectee(titre):
     return trouve.group(1) if trouve else ""
 
 
+# Catégories réglementées en France / UE : le produit reste dans la liste, mais il est signalé.
+RISQUES = [
+    (r"usb|led|rechargeables?|batter(y|ies|ie)|piles?|electriques?|electric|lampes?|lamps?|veilleuses?"
+     r"|chargeurs?|bluetooth|enceintes?|speakers?|projecteurs?|projectors?|humidifi\w*"
+     r"|massage\w*|connecte\w*|smart|montres?|watch(es)?|fontaines?|blenders?|mixeurs?|ecouteurs?"
+     r"|earbuds?|headphones?|casques?|ventilateurs?|fans?",
+     "électrique : marquage CE + inscription DEEE (éco-organisme) obligatoires"),
+    (r"kids?|child|children|baby|bebes?|toddlers?|enfants?|toys?|jouets?",
+     "jouet ou enfant : marquage CE jouet et avertissements obligatoires"),
+    (r"creams?|serums?|makeup|maquillage|lipsticks?|cosmetiques?|cosmetics?|parfums?|perfumes?|skincare",
+     "cosmétique : réglementation stricte, à éviter"),
+    (r"food|teas?|supplements?|capsules?|vitamins?|alimentaires?|complements?|medical|medicale?s?|therap\w*"
+     r"|posture|correcteurs?|orthopedi\w*|minceur|slimming",
+     "alimentaire ou santé : à éviter"),
+]
+_MOTIFS_RISQUES = [(re.compile(r"\b(" + m + r")\b"), texte) for m, texte in RISQUES]
+
+
+def risques_reglementaires(titre):
+    t = sans_accents(titre)
+    return [texte for motif, texte in _MOTIFS_RISQUES if motif.search(t)]
+
+
+def liste_images(b):
+    """Photos du vendeur fournies par l'API (principale d'abord, sans doublon)."""
+    autres = b.get("product_small_image_urls") or []
+    if isinstance(autres, dict):
+        autres = autres.get("string") or []
+    if isinstance(autres, str):
+        autres = [autres]
+    vues, images = set(), []
+    for url in [b.get("product_main_image_url", "")] + list(autres):
+        if url and url not in vues:
+            vues.add(url)
+            images.append(url)
+    return images
+
+
 # --------------------------------------------------------------------------
 # Exports
 # --------------------------------------------------------------------------
@@ -292,7 +345,7 @@ def export_shopify(produits, chemin, top=20, prix_barre=False):
                 "Handle": f"{handle}-{p.id[-5:]}",
                 "Title": p.titre[:120],
                 "Body (HTML)": f"<p>{html.escape(p.titre)}</p>",
-                "Vendor": "Ma Boutique", "Type": p.categorie, "Published": "FALSE",
+                "Vendor": "Trouvaille", "Type": p.categorie, "Published": "FALSE",
                 "Variant Price": f"{p.prix_vente:.2f}",
                 "Variant Compare At Price": f"{p.prix_barre:.2f}" if prix_barre else "",
                 "Variant Cost": f"{p.prix_achat + p.livraison:.2f}",
@@ -301,6 +354,13 @@ def export_shopify(produits, chemin, top=20, prix_barre=False):
                 "Variant Requires Shipping": "TRUE",
                 "Image Src": p.image, "Status": "draft",
             })
+
+
+def export_json(produits, chemin, recherches, demo=False, top=30):
+    """Données complètes du top (photos comprises) : sert à créer les fiches Shopify."""
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump({"date": time.strftime("%Y-%m-%d"), "demo": demo, "recherches": recherches,
+                   "produits": [asdict(p) for p in produits[:top]]}, f, ensure_ascii=False, indent=1)
 
 
 def export_markdown(produits, chemin, devise, demo=False, top=10):
@@ -394,6 +454,7 @@ def main():
     cfg = charger_config(args.config)
     os.makedirs(args.sortie, exist_ok=True)
 
+    recherches = ["démo"]
     if args.demo:
         print("Mode démo : données d'exemple")
         with open(os.path.join(DOSSIER, "exemple_produits.json"), encoding="utf-8") as f:
@@ -402,8 +463,9 @@ def main():
         if not cfg["app_key"] or not cfg["app_secret"]:
             sys.exit("Il manque app_key / app_secret : remplis config.json (voir LISEZMOI.md) "
                      "ou lance avec --demo pour tester.")
-        recherches = [args.mots_cles] + [m for m in cfg["recherches_supplementaires"]
-                                         if m and m != args.mots_cles]
+        principale = [args.mots_cles] if (args.mots_cles or cfg.get("recherche_generale", True)) else []
+        recherches = principale + [m for m in cfg["recherches_supplementaires"]
+                                   if m and m != args.mots_cles]
         bruts, vus = [], set()
         for mots in recherches:
             print(f"Recherche des produits les plus vendus sur AliExpress : "
@@ -412,6 +474,7 @@ def main():
                                        args.devise, pages=args.pages):
                 if b.get("product_id") not in vus:
                     vus.add(b.get("product_id"))
+                    b["_recherche"] = mots or "toutes catégories"
                     bruts.append(b)
 
     produits = analyser(bruts, cfg)
@@ -423,13 +486,15 @@ def main():
     export_shopify(produits, os.path.join(args.sortie, "shopify_import.csv"),
                    prix_barre=cfg["prix_barre_shopify"])
     export_markdown(produits, os.path.join(args.sortie, "top.md"), args.devise, args.demo)
+    export_json(produits, os.path.join(args.sortie, "produits.json"), recherches, args.demo)
 
     print(f"\n{len(produits)} produits retenus sur {len(bruts)}. Top 10 :\n")
     print(f"{'Score':>5}  {'Coût':>7}  {'Vente':>7}  {'Bénéf.':>7}  {'Ventes':>7}  Produit")
     for p in produits[:10]:
         print(f"{p.score:>5}  {p.prix_achat + p.livraison:>7.2f}  {p.prix_vente:>7.2f}  "
               f"{p.benefice_net:>+7.2f}  {p.ventes_30j:>7}  {p.titre[:50]}")
-    print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, top.md")
+    print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, "
+          f"top.md, produits.json")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,294 @@
+"""Crée ou met à jour un produit Shopify à partir d'une fiche JSON (photos comprises).
+
+Usage :
+    export SHOPIFY_FLAG_STORE=<boutique>.myshopify.com
+    source scripts/env.sh                       # proxy du conteneur
+    python3 scripts/fiche.py <fiche.json>       # simulation : montre ce qui changerait
+    python3 scripts/fiche.py <fiche.json> --appliquer
+
+Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
+{
+  "handle": "fleur-eternelle-en-briques-sous-cloche-a-construire",
+  "titre": "...", "description_html": "...",
+  "seo": {"titre": "... (≤ 60)", "description": "... (≤ 155)"},
+  "type": "Décoration", "tags": ["cadeau"], "vendeur": "Trouvaille",
+  "option": "Modèle",                     # absent = produit sans variante
+  "images": [                             # ordre voulu de la galerie
+    {"source": "1-roses-rouges.jpg", "alt": "..."},      # fichier local ou https://
+    {"source": "shopify:library-B040", "alt": "..."}     # image déjà sur Shopify (début du nom)
+  ],
+  "variantes": [
+    {"valeur": "Roses rouges", "prix": 19.99, "cout": 6.59, "poids_kg": 0.3, "image": "1-roses-rouges.jpg"}
+  ]
+}
+
+Règles :
+- Création : toujours en BROUILLON, taxes non facturées (franchise de TVA), stock non suivi.
+  Le produit n'est pas encore visible dans la boutique en ligne : l'utilisateur l'active
+  et coche « Boutique en ligne » dans l'app au lancement.
+- Mise à jour : ne change jamais le statut ni le prix barré.
+- Le jeton vient de la session du Shopify CLI (voir admin.py) ; il n'est jamais affiché.
+"""
+import json, mimetypes, os, subprocess, sys, time
+import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import admin  # noqa: E402
+
+APPLIQUER = "--appliquer" in sys.argv
+
+
+def gql(query, variables=None):
+    rep = admin.requete(query, variables)
+    if rep.get("http_error") == 401:  # jeton expiré : une commande du CLI le renouvelle
+        subprocess.run(["shopify", "theme", "list"], capture_output=True, timeout=180)
+        rep = admin.requete(query, variables)
+    if rep.get("http_error") or rep.get("errors"):
+        raise SystemExit(f"Erreur Shopify : {json.dumps(rep, ensure_ascii=False)[:800]}")
+    return rep["data"]
+
+
+def verifier(resultat, nom):
+    erreurs = resultat.get("userErrors") or resultat.get("mediaUserErrors") or []
+    if erreurs:
+        raise SystemExit(f"{nom} refusé : {json.dumps(erreurs, ensure_ascii=False)}")
+    return resultat
+
+
+def nom_fichier(url):
+    return os.path.basename(urllib.parse.urlparse(url or "").path)
+
+
+def televerser(chemin):
+    """Envoie un fichier local à Shopify (staged upload) et renvoie son resourceUrl."""
+    taille = os.path.getsize(chemin)
+    mime = mimetypes.guess_type(chemin)[0] or "image/jpeg"
+    d = gql("""mutation($i: [StagedUploadInput!]!) { stagedUploadsCreate(input: $i) {
+              stagedTargets { url resourceUrl parameters { name value } } userErrors { field message } } }""",
+            {"i": [{"resource": "IMAGE", "filename": os.path.basename(chemin), "mimeType": mime,
+                    "httpMethod": "POST", "fileSize": str(taille)}]})
+    cible = verifier(d["stagedUploadsCreate"], "stagedUploadsCreate")["stagedTargets"][0]
+    commande = ["curl", "-sS", "-f", "-o", "/dev/null", "-w", "%{http_code}"]
+    for p in cible["parameters"]:
+        commande += ["--form-string", f"{p['name']}={p['value']}"]
+    commande += ["-F", f"file=@{chemin};type={mime}", cible["url"]]
+    code = subprocess.run(commande, capture_output=True, text=True, timeout=300)
+    if code.returncode != 0 or not code.stdout.startswith("2"):
+        raise SystemExit(f"Envoi de {chemin} échoué : {code.stdout} {code.stderr[:300]}")
+    return cible["resourceUrl"]
+
+
+def source_shopify(img, dossier):
+    """Renvoie l'URL à donner à Shopify (envoie le fichier local si besoin)."""
+    src = img["source"]
+    if src.startswith("https://"):
+        return src
+    chemin = os.path.join(dossier, src)
+    if not os.path.exists(chemin):
+        raise SystemExit(f"Image introuvable : {chemin}")
+    return televerser(chemin) if APPLIQUER else f"(envoi de {src})"
+
+
+def attendre_medias(pid, nb_min):
+    for _ in range(30):
+        d = gql("""query($id: ID!) { product(id: $id) { media(first: 50) { nodes { id status } } } }""", {"id": pid})
+        nodes = d["product"]["media"]["nodes"]
+        if len(nodes) >= nb_min and all(n["status"] in ("READY", "FAILED") for n in nodes):
+            return
+        time.sleep(3)
+
+
+PRODUIT = """query($q: String!) { products(first: 1, query: $q) { nodes {
+  id title handle status descriptionHtml productType vendor tags seo { title description }
+  media(first: 50) { nodes { id alt status ... on MediaImage { image { url } } } }
+  variants(first: 50) { nodes { id title price taxable
+    inventoryItem { tracked unitCost { amount } measurement { weight { value unit } } }
+    media(first: 1) { nodes { id } } } } } } }"""
+
+
+def lire_produit(handle):
+    nodes = gql(PRODUIT, {"q": f"handle:{handle}"})["products"]["nodes"]
+    return nodes[0] if nodes and nodes[0]["handle"] == handle else None
+
+
+def trouver_media(medias, source):
+    """Image Shopify correspondant à une source (même nom de fichier, ou préfixe « shopify: »)."""
+    if source.startswith("shopify:"):
+        prefixe = source[len("shopify:"):]
+    else:
+        prefixe = os.path.splitext(nom_fichier(source) if source.startswith("https://") else os.path.basename(source))[0]
+    for m in medias:
+        if nom_fichier((m.get("image") or {}).get("url")).startswith(prefixe):
+            return m
+    return None
+
+
+def mettre_a_jour(p, fiche, dossier):
+    pid = p["id"]
+    # 1. Textes
+    champs = {"title": fiche.get("titre"), "descriptionHtml": fiche.get("description_html"),
+              "productType": fiche.get("type"), "vendor": fiche.get("vendeur"), "tags": fiche.get("tags")}
+    seo = fiche.get("seo")
+    def pareil(k, v):  # Shopify range les balises par ordre alphabétique
+        return sorted(v) == sorted(p[k]) if k == "tags" else v == p[k]
+    diff = {k: v for k, v in champs.items() if v is not None and not pareil(k, v)}
+    if seo and (seo.get("titre") != p["seo"]["title"] or seo.get("description") != p["seo"]["description"]):
+        diff["seo"] = {"title": seo.get("titre"), "description": seo.get("description")}
+    print("Textes à changer :", ", ".join(diff) or "aucun")
+    if diff and APPLIQUER:
+        d = gql("""mutation($p: ProductUpdateInput!) { productUpdate(product: $p) { product { id } userErrors { field message } } }""",
+                {"p": {"id": pid, **diff}})
+        verifier(d["productUpdate"], "productUpdate")
+
+    # 2. Images manquantes
+    medias = p["media"]["nodes"]
+    nouvelles = []
+    for img in fiche.get("images", []):
+        if not trouver_media(medias, img["source"]):
+            if img["source"].startswith("shopify:"):
+                raise SystemExit(f"Image Shopify introuvable : {img['source']}")
+            nouvelles.append({"originalSource": source_shopify(img, dossier), "alt": img.get("alt", ""),
+                              "mediaContentType": "IMAGE"})
+    print("Images à ajouter :", len(nouvelles))
+    if nouvelles and APPLIQUER:
+        d = gql("""mutation($p: ProductUpdateInput!, $m: [CreateMediaInput!]) { productUpdate(product: $p, media: $m) {
+                   product { id } userErrors { field message } } }""", {"p": {"id": pid}, "m": nouvelles})
+        verifier(d["productUpdate"], "productUpdate (images)")
+        attendre_medias(pid, len(medias) + len(nouvelles))
+    if APPLIQUER:
+        p = lire_produit(p["handle"])
+        medias = p["media"]["nodes"]
+
+    # 3. Textes alternatifs
+    alts = []
+    for img in fiche.get("images", []):
+        m = trouver_media(medias, img["source"])
+        if m and img.get("alt") and m.get("alt") != img["alt"]:
+            alts.append({"id": m["id"], "alt": img["alt"]})
+    print("Textes alternatifs à changer :", len(alts))
+    if alts and APPLIQUER:
+        d = gql("""mutation($f: [FileUpdateInput!]!) { fileUpdate(files: $f) { files { id } userErrors { field message } } }""",
+                {"f": alts})
+        verifier(d["fileUpdate"], "fileUpdate")
+
+    # 4. Ordre de la galerie
+    voulu = [trouver_media(medias, img["source"]) for img in fiche.get("images", [])]
+    voulu = [m["id"] for m in voulu if m]
+    restants = [m["id"] for m in medias if m["id"] not in voulu]
+    ordre = voulu + restants
+    actuel = [m["id"] for m in medias]
+    if ordre != actuel:
+        print("Ordre de la galerie : à changer")
+        if APPLIQUER:
+            moves = [{"id": mid, "newPosition": str(i)} for i, mid in enumerate(ordre)]
+            d = gql("""mutation($id: ID!, $m: [MoveInput!]!) { productReorderMedia(id: $id, moves: $m) {
+                       job { id } mediaUserErrors { field message } } }""", {"id": pid, "m": moves})
+            job = verifier(d["productReorderMedia"], "productReorderMedia")["job"]
+            for _ in range(20):
+                if not job or gql("""query($id: ID!) { job(id: $id) { done } }""", {"id": job["id"]})["job"]["done"]:
+                    break
+                time.sleep(2)
+    else:
+        print("Ordre de la galerie : déjà bon")
+
+    # 5. Variantes (prix, coût, poids, image)
+    par_titre = {v["title"]: v for v in p["variants"]["nodes"]}
+    maj = []
+    for spec in fiche.get("variantes", []):
+        v = par_titre.get(spec.get("valeur", "Default Title"))
+        if not v:
+            raise SystemExit(f"Variante introuvable : {spec.get('valeur')}")
+        entree, item = {"id": v["id"]}, {}
+        if "prix" in spec and float(v["price"]) != float(spec["prix"]):
+            entree["price"] = f"{spec['prix']:.2f}"
+        if "cout" in spec and float((v["inventoryItem"]["unitCost"] or {}).get("amount", -1)) != float(spec["cout"]):
+            item["cost"] = f"{spec['cout']:.2f}"
+        poids = (v["inventoryItem"]["measurement"] or {}).get("weight") or {}
+        if "poids_kg" in spec and not (poids.get("unit") == "KILOGRAMS" and float(poids.get("value", -1)) == float(spec["poids_kg"])):
+            item["measurement"] = {"weight": {"value": spec["poids_kg"], "unit": "KILOGRAMS"}}
+        if item:
+            entree["inventoryItem"] = item
+        if spec.get("image"):
+            m = trouver_media(medias, spec["image"])
+            lie = (v["media"]["nodes"] or [{}])[0].get("id")
+            if m and m["id"] != lie:
+                entree["mediaId"] = m["id"]
+        if len(entree) > 1:
+            maj.append(entree)
+            print(f"Variante « {v['title']} » : {', '.join(k for k in entree if k != 'id')}"
+                  + (f" ({', '.join(item)})" if item else ""))
+    if not maj:
+        print("Variantes : rien à changer")
+    if maj and APPLIQUER:
+        d = gql("""mutation($pid: ID!, $v: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $pid, variants: $v) {
+                   productVariants { id } userErrors { field message } } }""", {"pid": pid, "v": maj})
+        verifier(d["productVariantsBulkUpdate"], "productVariantsBulkUpdate")
+
+
+def creer(fiche, dossier):
+    option = fiche.get("option") or "Title"
+    variantes = fiche.get("variantes") or [{"valeur": "Default Title"}]
+    files = []
+    for img in fiche.get("images", []):
+        files.append({"originalSource": source_shopify(img, dossier), "alt": img.get("alt", ""), "contentType": "IMAGE"})
+    def fichier_variante(spec):
+        if not spec.get("image"):
+            return None
+        for img, f in zip(fiche.get("images", []), files):
+            if img["source"] == spec["image"]:
+                return {"originalSource": f["originalSource"], "alt": f["alt"], "contentType": "IMAGE"}
+        return None
+    entree = {
+        "title": fiche["titre"], "handle": fiche.get("handle"), "descriptionHtml": fiche.get("description_html", ""),
+        "productType": fiche.get("type", ""), "vendor": fiche.get("vendeur", "Trouvaille"),
+        "tags": fiche.get("tags", []), "status": "DRAFT",
+        "productOptions": [{"name": option, "values": [{"name": v["valeur"]} for v in variantes]}],
+        "files": files,
+        "variants": [],
+    }
+    if fiche.get("seo"):
+        entree["seo"] = {"title": fiche["seo"].get("titre"), "description": fiche["seo"].get("description")}
+    for spec in variantes:
+        v = {"optionValues": [{"optionName": option, "name": spec["valeur"]}], "taxable": False,
+             "inventoryItem": {"tracked": False}}
+        if "prix" in spec:
+            v["price"] = f"{spec['prix']:.2f}"
+        if "cout" in spec:
+            v["inventoryItem"]["cost"] = f"{spec['cout']:.2f}"
+        if "poids_kg" in spec:
+            v["inventoryItem"]["measurement"] = {"weight": {"value": spec["poids_kg"], "unit": "KILOGRAMS"}}
+        f = fichier_variante(spec)
+        if f:
+            v["file"] = f
+        entree["variants"].append(v)
+    print(f"Création en brouillon : « {fiche['titre']} », {len(files)} image(s), {len(entree['variants'])} variante(s)")
+    if not APPLIQUER:
+        return
+    d = gql("""mutation($i: ProductSetInput!) { productSet(synchronous: true, input: $i) {
+               product { id handle } userErrors { field message code } } }""", {"i": entree})
+    print("Créé :", verifier(d["productSet"], "productSet")["product"])
+
+
+def main():
+    chemins = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(chemins) != 1:
+        raise SystemExit(__doc__)
+    fiche = json.load(open(chemins[0], encoding="utf-8"))
+    dossier = os.path.dirname(os.path.abspath(chemins[0]))
+    seo = fiche.get("seo") or {}
+    if len(seo.get("titre") or "") > 60 or len(seo.get("description") or "") > 155:
+        raise SystemExit("SEO trop long : titre ≤ 60 caractères, description ≤ 155.")
+    if len(fiche.get("titre", "")) > 70:
+        raise SystemExit("Titre trop long (≤ 70 caractères).")
+    p = lire_produit(fiche["handle"]) if fiche.get("handle") else None
+    print(("MISE À JOUR" if p else "CRÉATION") + (" (appliquée)" if APPLIQUER else " (simulation, rien n'est modifié)"))
+    if p:
+        mettre_a_jour(p, fiche, dossier)
+    else:
+        creer(fiche, dossier)
+    if not APPLIQUER:
+        print("→ Relancer avec --appliquer pour écrire dans la boutique.")
+
+
+if __name__ == "__main__":
+    main()

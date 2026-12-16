@@ -1,6 +1,6 @@
 ---
 name: trouvaille-boutique
-description: Se connecter à la boutique Shopify Trouvaille (thème Horizon) et la modifier sans risque avec le Shopify CLI. Couvre la connexion par lien et code (jamais de mot de passe), le téléchargement du thème, les optimisations (textes en français, bandeau, réassurance, FAQ, fiche produit, panier, pied de page, page d'attente), le contrôle, l'envoi en copie non publiée, l'aperçu sur iPhone et la publication après accord. Utiliser dès que l'utilisateur demande de connecter, modifier, personnaliser, optimiser, traduire ou vérifier sa boutique Shopify, son thème, sa page d'accueil, sa fiche produit, son panier, son bandeau d'annonce, son pied de page ou sa page d'attente, même s'il ne dit pas « thème » ni « CLI ».
+description: Se connecter à la boutique Shopify Trouvaille (thème Horizon) et la modifier sans risque avec le Shopify CLI. Couvre la connexion par lien et code (jamais de mot de passe), le thème (textes en français, bandeau, réassurance, FAQ, fiche produit, panier, pied de page, page d'attente, contrôle, copie non publiée, aperçu iPhone, publication après accord) et les produits (créer ou mettre à jour une fiche en brouillon avec photos, prix, coût, SEO, et importer les meilleurs produits trouvés par le bot AliExpress). Utiliser dès que l'utilisateur demande de connecter, modifier, personnaliser, optimiser ou vérifier sa boutique Shopify, son thème, ses pages, son panier, ou d'ajouter, importer, remplir ou corriger des produits dans Shopify (« mets les meilleurs produits », « je te laisse mettre titre, description, photos »), même s'il ne dit pas « thème », « CLI » ni « API ».
 ---
 
 # Trouvaille : modifier la boutique Shopify
@@ -58,9 +58,63 @@ source .claude/skills/trouvaille-boutique/scripts/env.sh
    - Demander des captures d'écran pour valider.
 9. **Publier**, seulement après accord : `shopify theme publish --theme <ID> --force`.
 
+## Produits : créer ou mettre à jour une fiche
+
+La session du CLI peut aussi écrire les produits (droit `write_products`) : plus besoin de
+faire taper la fiche à l'utilisateur dans l'app.
+
+1. Écrire la fiche dans `boutique/produits/<slug>/fiche-shopify.json`, en suivant
+   `trouvaille-produit/references/redaction.md` (titre, description, SEO, textes
+   alternatifs) et `trouvaille-produit/scripts/prix.py` (prix, coût).
+   - Modèle complet : `boutique/produits/fleur-eternelle/fiche-shopify.json`.
+   - Format détaillé : docstring de `scripts/fiche.py`.
+   - Images : fichiers locaux (envoyés à Shopify), URL `https://` (photos AliExpress du bot, téléchargées par Shopify) ou `shopify:<début du nom>` (image déjà présente).
+2. Vérifier les marques : `trouvaille-produit/scripts/marques.py`.
+3. Simuler, puis appliquer :
+   ```bash
+   python3 scripts/fiche.py boutique/produits/<slug>/fiche-shopify.json
+   python3 scripts/fiche.py boutique/produits/<slug>/fiche-shopify.json --appliquer
+   ```
+   Relancer la simulation : elle doit afficher « rien à changer ».
+
+Ce que fait le script :
+- **Création** : toujours en **brouillon**, sans taxe facturée (franchise de TVA), sans suivi de stock.
+- **Mise à jour** : il ne touche ni au statut ni au prix barré. Il ajoute les images manquantes, met les textes alternatifs, remet la galerie dans l'ordre et corrige prix, coût, poids et image de chaque variante.
+
+Un produit créé par l'API n'est pas forcément coché sur le canal **Boutique en ligne**. Au lancement, faire vérifier dans l'app : fiche → **Canaux de vente**.
+
+## Importer les meilleurs produits du bot
+
+Le bot (`bot.py`) tourne chaque matin sur GitHub Actions et ne cherche que la niche cadeaux et déco (`config.json`).
+
+- **Sans clés AliExpress**, il est en **mode démo** : les produits sont inventés et ne doivent **jamais** être importés.
+- **Avec les secrets `ALI_APP_KEY`, `ALI_APP_SECRET` et `ALI_TRACKING_ID`**, il publie les vrais résultats dans la branche `resultats`. Pour les lire :
+  ```bash
+  git fetch origin resultats && git show origin/resultats:produits.json > /tmp/produits.json
+  ```
+  Vérifier `"demo": false` et la date.
+
+Choisir 3 à 6 produits cohérents avec la niche et sans alerte bloquante :
+- **marque** : contrefaçon, refus ;
+- **cosmétique, alimentaire ou santé** : refus ;
+- **électrique** : marquage CE + DEEE, à éviter au début ;
+- **jouet** : seulement si le marquage CE est visible.
+
+Pour chaque produit retenu :
+1. Réécrire le titre en français simple. Ne jamais copier le titre AliExpress.
+2. Recalculer le prix avec `prix.py`.
+3. Créer la fiche avec `fiche.py`, avec les photos du vendeur (`images` du JSON).
+4. Noter le lien fournisseur dans le journal.
+5. Avant l'ouverture : demander au vendeur l'accord pour ses photos, commander un échantillon, et relier le produit dans DSers pour l'expédition.
+
 ## Limites de l'accès par le CLI
 
-- **Lecture Admin GraphQL possible** avec la session du CLI : voir `scripts/admin.py` (en-tête `Authorization: Bearer`). On peut lire la boutique, les produits et les collections.
+- **Admin GraphQL possible** avec la session du CLI : voir `scripts/admin.py` (en-tête `Authorization: Bearer`). Droits constatés le 16/12/2026 :
+  - produits et collections : lecture et écriture ;
+  - commandes et clients : lecture et écriture ;
+  - réglages de la page de paiement (checkout) : lecture et écriture ;
+  - aucun droit sur la livraison, les menus, les pages ni les politiques.
+  Ne rien écrire en dehors des produits sans accord explicite.
 - **Lectures refusées :** menus, pages, politiques et langues. Pour y accéder, deux options :
   - `shopify store auth`, mais la redirection vers `127.0.0.1` est peu pratique sur iPhone ;
   - le connecteur Shopify officiel (claude.ai/customize/connectors), qui se charge dans une **nouvelle** session.
