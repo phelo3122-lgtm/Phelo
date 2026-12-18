@@ -7,6 +7,7 @@ abonnés ») sans les nommer.
 
 | Date | Vidéo | Type | Accroche / angle | Chiffres clés | Leçon pour Trouvaille |
 |---|---|---|---|---|---|
+| 18/12/2026 | « Comment tout automatiser avec l'IA » (compte business, 3,6 k abonnés, 1 min 32 face caméra dans le noir, il parle tout le long, musique douce) | inspiration | promesse énorme écrite à l'écran (« … vous pourrez devenir riche ») + tuto pas à pas (Claude dans Chrome qui gère ses comptes) | 11 k vues ; enregistrements 7,0 % ; partages 0,8 % | Un tuto se fait enregistrer même filmé dans le noir et sans montage : c'est l'info utile qui compte. Pour Trouvaille : « 3 fleurs qui ne fanent jamais, à moins de 20 € ». Pas de promesse exagérée. Ne pas reprendre la méthode : une IA qui like et répond toute seule fait risquer un blocage du compte. |
 | 16/12/2026 | Court métrage animé fait par IA avec des personnages Pokémon (compte divertissement, 4,4 k abonnés, 3 min 49, format horizontal, musique épique) | inspiration | gros plan dramatique sur un regard dès la 1re image, puis montée de la musique | 370 k vues ; partages 2,9 % ; enregistrements 2,4 % | L'effet « cinéma » accroche : gros plan sur un détail, musique qui monte, révélation lente. Pour Trouvaille : gros plan sur un pétale, puis dézoom jusqu'à la fleur sous sa cloche, en 10–15 s vertical. Rien d'autre n'est reprenable : personnages sous licence, images IA, 4 min sans produit. |
 | 16/12/2026 | « Pourquoi ta boutique ne vend pas : le panier » (compte e-commerce, 2,3 k abonnés, 7 min face caméra, filtre visage drôle) | inspiration | « 80 % des débutants font ça » + démonstration à l'écran | 11 k vues ; enregistrements 4,6 % | Les conseils concrets montrés à l'écran se font enregistrer, même longs. Pour Trouvaille : format « 3 erreurs à éviter » court (30–45 s), on montre au lieu de dire. |
 | 16/12/2026 | « Claude publie 1 vidéo par jour » (compte tech, 84 k) | inspiration | « Voici comment faire » + 3 étapes, écran partagé logo / face caméra | 140 k vues ; enregistrements 6,8 % | Le format « 3 étapes » avec une promesse de temps gagné se fait enregistrer. Réutilisable : « Monter ta fleur en 3 étapes ». |
@@ -22,4 +23,8 @@ abonnés ») sans les nommer.
   France (faux compte à rebours, faux nombre de clients). On garde l'idée, pas la triche.
 - Une vidéo très partagée qui ne montre aucun produit fait des vues, pas des ventes : on garde
   la mise en scène, jamais les personnages ou les marques des autres.
+- On automatise la fabrication des vidéos, pas les interactions. Des j'aime, commentaires
+  ou messages envoyés par une IA ressemblent à un robot, et TikTok ou Instagram peuvent
+  bloquer le compte. Publier ses propres vidéos avec l'outil officiel, l'utilisateur
+  validant chaque publication, reste possible.
 - (À compléter après les premières vidéos publiées par Trouvaille.)
