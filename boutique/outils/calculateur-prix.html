@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur de prix Trouvaille</title>
+<meta name="claude:search" content="Calculateur de prix de vente pour une petite boutique en ligne. On saisit le prix d'achat chez le fournisseur et la livraison ; la page donne un prix conseillé arrondi à ,99, le minimum rentable, les frais, les cotisations et le bénéfice avec ou sans publicité, et le prix d'une offre groupée. Formulaire sur fond crème avec un bandeau bleu nuit et des barres de répartition orange. Aussi appelé simulateur de marge ou calculette de rentabilité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6F1;--ink:#1A1A2E;--panel:#fff;--line:#E9DFD4;--mute:#55556A;--band:#1A1A2E;--acc:#FF5A36;--soft:#FFE3DC;--bad:#C62828;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12121F;--ink:#F4EFEA;--panel:#1C1C33;--line:#2D2D4A;--mute:#B4B1C4;--band:#23234A;--soft:#4A2620;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12121F;--ink:#F4EFEA;--panel:#1C1C33;--line:#2D2D4A;--mute:#B4B1C4;--band:#23234A;--soft:#4A2620;--bad:#FF8A80;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:clamp(20px,3vw,36px)}
+.logo{font-weight:800;font-size:20px;margin:0 0 14px}
+.logo span{color:var(--acc)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}
+header p{margin:0;max-width:60ch;color:#DCD8E8}
+main .wrap{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){main .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#lot,#reglages,#rappels{grid-column:1/-1}}
+section,details{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+h2{font-size:22px;line-height:1.2;margin:0 0 16px;font-weight:800}
+label{display:block;font-weight:600;margin:0 0 6px}
+.f{margin-bottom:16px}
+.f small,.note{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=text]{width:100%;height:48px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;margin-bottom:12px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.res{background:var(--panel)}
+.big{font-size:clamp(52px,12vw,76px);font-weight:800;line-height:1;margin:6px 0 8px;color:var(--acc)}
+.kick{font-weight:600;color:var(--mute);margin:0}
+.line{margin:4px 0}
+.rows{margin:18px 0 8px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.row b{font-weight:600;font-variant-numeric:tabular-nums}
+.row i{grid-column:1/-1;display:block;height:10px;border-radius:6px;background:var(--line);transition:width .25s}
+.row.c1 i{background:var(--ink)}
+.row.c2 i,.row.c3 i{background:var(--mute)}
+.row.c4 i{background:#F4A08E}
+.row.gain{color:var(--acc)}.row.gain b{font-weight:800}.row.gain i{background:var(--acc)}
+.row.perte{color:var(--bad)}.row.perte i{background:var(--bad)}
+.sum{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.sum p{margin:0}
+.alert{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-weight:600}
+.alert[hidden]{display:none}
+summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details[open] summary{margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#rappels ul{margin:0;padding-left:20px}
+#rappels li{margin:4px 0}
+.ex{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.ex .note{margin:0}
+@media (prefers-reduced-motion:reduce){.row i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <p class="logo">Trouvaille<span>.</span></p>
+    <h1>Calculateur de prix</h1>
+    <p>Entre le prix du fournisseur : tu obtiens ton prix de vente et ce qu'il te reste vraiment après les frais, l'URSSAF et la pub.</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section id="saisie">
+      <h2>Ton produit</h2>
+      <div class="duo">
+        <div class="f">
+          <label for="achat">Prix d'achat</label>
+          <input type="text" id="achat" inputmode="decimal" autocomplete="off">
+          <small>en €, 1 pièce</small>
+        </div>
+        <div class="f">
+          <label for="liv">Livraison</label>
+          <input type="text" id="liv" inputmode="decimal" autocomplete="off">
+          <small>du fournisseur, 0 si gratuite</small>
+        </div>
+      </div>
+      <div class="f">
+        <label for="prix">Ton prix de vente</label>
+        <input type="text" id="prix" inputmode="decimal" autocomplete="off">
+        <small>Vide = le prix conseillé</small>
+      </div>
+      <div class="f">
+        <label for="pub">Pub par vente</label>
+        <input type="text" id="pub" inputmode="decimal" autocomplete="off">
+        <div class="chips" id="chips">
+          <button type="button" data-v="0">0 € (vidéos gratuites)</button>
+          <button type="button" data-v="6">6 €</button>
+          <button type="button" data-v="10">10 €</button>
+        </div>
+      </div>
+      <div class="ex">
+        <button type="button" id="exemple">Remettre l'exemple</button>
+        <p class="note">Exemple : la fleur éternelle, achetée 6,59 €.</p>
+      </div>
+    </section>
+
+    <section class="res" id="resultat" aria-live="polite">
+      <p class="kick">Prix conseillé</p>
+      <p class="big" id="conseil">–</p>
+      <p class="line" id="mini"></p>
+      <p class="line note" id="rond"></p>
+      <h2 id="titre-vente" style="margin-top:22px">Si tu vends à –</h2>
+      <div class="rows" id="rows"></div>
+      <div class="sum" id="sum"></div>
+      <p class="alert" id="alerte" hidden></p>
+    </section>
+
+    <section id="lot">
+      <h2>Offre groupée</h2>
+      <label class="check"><input type="checkbox" id="avec-lot"> Proposer un lot (ex. les 3 modèles)</label>
+      <div class="duo">
+        <div class="f">
+          <label for="nb">Articles dans le lot</label>
+          <input type="text" id="nb" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="f">
+          <label for="plot">Prix du lot</label>
+          <input type="text" id="plot" inputmode="decimal" autocomplete="off">
+          <small>Vide = prix proposé</small>
+        </div>
+      </div>
+      <div id="lot-res">
+        <p class="line" id="lot-info"></p>
+        <div class="rows" id="lot-rows"></div>
+        <div class="sum" id="lot-sum"></div>
+        <p class="alert" id="lot-alerte" hidden></p>
+      </div>
+    </section>
+
+    <details id="reglages">
+      <summary>Réglages des frais</summary>
+      <div class="grid3">
+        <div class="f"><label for="fp">Frais de paiement (%)</label><input type="text" id="fp" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="ff">Frais fixes par vente (€)</label><input type="text" id="ff" inputmode="decimal" autocomplete="off"></div>
+        <div class="f"><label for="ur">URSSAF (% du prix)</label><input type="text" id="ur" inputmode="decimal" autocomplete="off"><small>Vente de marchandises : 12,4 %. Moins la 1re année avec l'ACRE : vérifie sur autoentrepreneur.urssaf.fr</small></div>
+        <div class="f"><label for="mg">Bénéfice visé (%)</label><input type="text" id="mg" inputmode="decimal" autocomplete="off"><small>Après tous les frais et la pub</small></div>
+        <div class="f"><label for="mult">Prix mini = achat ×</label><input type="text" id="mult" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </details>
+
+    <section id="rappels">
+      <h2>À ne pas oublier</h2>
+      <ul>
+        <li>Pas de faux « prix barré » : seulement un vrai prix pratiqué avant, le plus bas des 30 derniers jours.</li>
+        <li>Les prix affichés sont TTC, avec la mention « TVA non applicable, art. 293 B du CGI ».</li>
+        <li>Calcul indicatif : les frais réels dépendent du moyen de paiement du client.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR'});
+  const eur = x => fmt.format(x);
+  const nb = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const num = id => {
+    const v = parseFloat(String($(id).value).replace(/\s/g, '').replace(',', '.'));
+    return Number.isFinite(v) ? v : NaN;
+  };
+  const arr99 = p => p >= 50 ? Math.ceil((p + 0.01) / 10) * 10 - 0.01 : Math.ceil(p + 0.01) - 0.01;
+  const EX = {achat: '6,59', liv: '0', prix: '19,99', pub: '6', nb: '3', plot: '39,99', fp: '3', ff: '0,30', ur: '12,4', mg: '13', mult: '2,5'};
+  const CLE = 'trouvaille-calculateur-v1';
+  const champs = [...Object.keys(EX), 'avec-lot'];
+
+  function minimum(cout, r) {
+    const d = 1 - r.fp / 100 - r.ur / 100 - r.mg / 100;
+    return d > 0.05 ? (cout + r.pub + r.ff) / d : NaN;
+  }
+
+  function detail(prix, cout, r) {
+    const frais = prix * r.fp / 100 + r.ff, cot = prix * r.ur / 100;
+    const avant = prix - cout - frais - cot, apres = avant - r.pub;
+    const parts = [
+      ['Produit + livraison', cout, 'c1'],
+      ['Frais de paiement', frais, 'c2'],
+      ['URSSAF', cot, 'c3'],
+      ['Pub', r.pub, 'c4'],
+      [apres >= 0 ? 'Ton bénéfice' : 'Perte', Math.abs(apres), apres >= 0 ? 'gain' : 'perte']
+    ];
+    const rows = parts.map(([l, v, c]) =>
+      `<div class="row ${c}"><span>${l}</span><b>${eur(v)}</b><i style="width:${Math.max(0, Math.min(100, 100 * v / prix)).toFixed(1)}%"></i></div>`).join('');
+    const sum = [
+      `<p>Marge avant pub : <b>${eur(avant)}</b> (${Math.round(100 * avant / prix)} % du prix)</p>`,
+      `<p>Sans pub (vidéos gratuites) : <b>${eur(avant)}</b> par vente</p>`,
+      avant > 0 ? `<p>Pub maximum par vente : <b>${eur(avant)}</b> · ROAS minimum ${nb(prix / avant)}</p>` : ''
+    ].join('');
+    return {rows, sum, avant, apres};
+  }
+
+  function afficher(ids, prix, cout, r) {
+    const d = detail(prix, cout, r);
+    $(ids[0]).innerHTML = d.rows;
+    $(ids[1]).innerHTML = d.sum;
+    const a = $(ids[2]);
+    if (d.avant <= 0) {
+      a.textContent = 'Ce prix ne couvre même pas les coûts : ne le mets pas en vente.';
+    } else if (d.apres < 0) {
+      a.textContent = `Avec ${eur(r.pub)} de pub par vente, tu perds de l'argent : baisse la pub ou monte le prix.`;
+    } else {
+      a.textContent = '';
+    }
+    a.hidden = !a.textContent;
+  }
+
+  function calc() {
+    const r = {fp: num('fp'), ff: num('ff'), ur: num('ur'), mg: num('mg'), mult: num('mult'), pub: num('pub')};
+    if (!Number.isFinite(r.pub)) r.pub = 0;
+    for (const k of ['fp', 'ff', 'ur', 'mg', 'mult']) if (!Number.isFinite(r[k])) r[k] = parseFloat(EX[k].replace(',', '.'));
+    const achat = num('achat'), liv = Number.isFinite(num('liv')) ? num('liv') : 0;
+    const vide = !(achat > 0);
+    $('lot-res').hidden = vide || !$('avec-lot').checked;
+    if (vide) {
+      $('conseil').textContent = '–';
+      $('mini').textContent = "Entre le prix d'achat pour voir le calcul.";
+      $('rond').textContent = '';
+      $('titre-vente').textContent = 'Si tu vends à –';
+      for (const id of ['rows', 'sum']) $(id).innerHTML = '';
+      $('alerte').hidden = true;
+      return;
+    }
+    const cout = achat + liv, mini = minimum(cout, r);
+    if (!Number.isFinite(mini)) {
+      $('conseil').textContent = '–';
+      $('mini').textContent = 'Frais + URSSAF + bénéfice visé dépassent 95 % du prix : baisse les pourcentages dans les réglages.';
+      $('rond').textContent = '';
+      return;
+    }
+    const conseil = arr99(Math.max(mini, achat * r.mult));
+    $('conseil').textContent = eur(conseil);
+    $('mini').innerHTML = `Minimum pour garder ${nb(r.mg)} % de bénéfice : <b>${eur(mini)}</b>`;
+    $('rond').textContent = `Un prix rond un peu plus haut, comme ${eur(arr99(conseil + 0.5))}, passe souvent mieux pour un cadeau.`;
+    $('prix').placeholder = nb(conseil);
+    const prix = num('prix') > 0 ? num('prix') : conseil;
+    $('titre-vente').textContent = `Si tu vends à ${eur(prix)}`;
+    afficher(['rows', 'sum', 'alerte'], prix, cout, r);
+
+    if ($('avec-lot').checked) {
+      const n = Math.max(2, Math.round(num('nb')) || 3);
+      const coutLot = n * achat + liv, miniLot = minimum(coutLot, r), separe = n * prix;
+      const plot = num('plot') > 0 ? num('plot') : arr99(Math.max(miniLot, separe * 0.7));
+      $('plot').placeholder = nb(arr99(Math.max(miniLot, separe * 0.7)));
+      $('lot-info').innerHTML = `Lot de ${n} vendu <b>${eur(plot)}</b> au lieu de ${eur(separe)} à l'unité, soit ${Math.round(100 * (1 - plot / separe))} % de moins. Minimum rentable : ${eur(miniLot)}.`;
+      afficher(['lot-rows', 'lot-sum', 'lot-alerte'], plot, coutLot, r);
+    }
+  }
+
+  function sauver() {
+    try {
+      const o = {};
+      for (const id of champs) o[id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value;
+      localStorage.setItem(CLE, JSON.stringify(o));
+    } catch (e) { /* stockage indisponible : rien à faire */ }
+  }
+
+  function remplir(o) {
+    for (const id of champs) {
+      if (!(id in o)) continue;
+      if ($(id).type === 'checkbox') $(id).checked = !!o[id];
+      else $(id).value = String(o[id]);
+    }
+  }
+
+  function chips() {
+    const v = num('pub');
+    for (const b of document.querySelectorAll('#chips button')) b.classList.toggle('on', Number(b.dataset.v) === v);
+  }
+
+  remplir({...EX, 'avec-lot': true});
+  try {
+    const o = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (o && typeof o === 'object') remplir(o);
+  } catch (e) { /* rien de sauvegardé */ }
+
+  document.addEventListener('input', () => { calc(); chips(); sauver(); });
+  document.addEventListener('change', () => { calc(); chips(); sauver(); });
+  for (const b of document.querySelectorAll('#chips button')) {
+    b.addEventListener('click', () => {
+      $('pub').value = b.dataset.v;
+      $('pub').dispatchEvent(new Event('input', {bubbles: true}));
+    });
+  }
+  $('exemple').addEventListener('click', () => {
+    remplir({...EX, 'avec-lot': true});
+    for (const id of champs) $(id).dispatchEvent(new Event('input', {bubbles: true}));
+  });
+  calc();
+  chips();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
