@@ -52,3 +52,20 @@ Mise à jour avec `scripts/fiche.py` et `boutique/produits/fleur-eternelle/fiche
 - **Variante trio** : coût 19,77 € (3 × 6,59) au lieu de 6,59 €, poids 0,9 kg.
 
 Constaté le même jour : la livraison France a 3 tarifs (Standard 7,99 €, gratuite dès 65 €, Express 10,99 €). C'est contraire à « livraison suivie offerte ». L'utilisateur doit passer à un seul tarif à 0 € (pas de droit API sur la livraison).
+
+## 20/12/2026 : animations du thème (copie non publiée)
+
+Demandé après un TikTok sur 10 animations de site. Dans « Trouvaille optimisé », seul `config/settings_data.json` change. Il est envoyé avec `--only`, après vérification que la copie n'avait pas été modifiée dans l'éditeur. Réglages remis à leur valeur par défaut chez Shopify :
+- transition de page : fondu entre les pages ;
+- transition de la carte produit à la fiche : la photo s'agrandit jusqu'à la page produit ;
+- animation d'ajout au panier gardée : coche, puis la photo vole vers le panier ;
+- effet au survol des cartes : léger zoom, sur ordinateur seulement.
+
+Déjà dans Horizon : la pastille du modèle choisi glisse d'un bouton à l'autre.
+
+Pas repris :
+- bouton magnétique et inclinaison selon la souris : invisibles sur téléphone, d'où vient le trafic TikTok ;
+- cœur liquide : pas de liste de favoris ;
+- maintenir pour confirmer : ralentit l'achat.
+
+Le thème en ligne n'a pas bougé depuis le 15/12. `scripts/optimiser.py` redonne exactement la même copie. La fiche produit et ses animations ne seront visibles en aperçu qu'une fois le produit actif (un brouillon n'apparaît pas sur la boutique).

@@ -274,4 +274,15 @@ maj(fr)
 assert len(trouves) >= 2, trouves
 ecrire("locales/fr.json", entete, fr)
 print("Textes du panier modifiés :", trouves)
+
+# ---------------------------------------------------------------- 7. animations d'Horizon
+# Réglages par défaut de Shopify, coupés dans le thème d'origine : la page change en fondu,
+# la photo de la carte produit s'agrandit jusqu'à la fiche, le bouton d'ajout au panier
+# s'anime (coche + photo qui vole vers le panier), et la carte zoome un peu au survol de la
+# souris (ordinateur seulement). Tout est coupé pour qui a réglé son téléphone sur
+# « réduire les animations ».
+entete, d = lire("config/settings_data.json")
+d["current"].update({"page_transition_enabled": True, "transition_to_main_product": True,
+                     "add_to_cart_animation": True, "card_hover_effect": "subtle-zoom"})
+ecrire("config/settings_data.json", entete, d)
 print("Optimisation appliquée dans", DST)
