@@ -1,0 +1,94 @@
+# Style « cartes » : vidéo soignée avec les photos du fournisseur
+
+Style validé par l'utilisateur le 21/12/2026 : la version 2 de la fleur éternelle est
+« beaucoup mieux » que la version 1. Utilise-le quand il n'y a que les photos du
+fournisseur et qu'on veut mieux qu'un diaporama. Une vraie vidéo filmée avec
+l'échantillon reste la meilleure option.
+
+Exemple de référence : `scripts/cartes/film_cartes.py` (fleur éternelle, 3 modèles et un
+trio, 15 s, 6 phrases de voix).
+
+## Ce qui a changé entre la v1 et la v2
+| Problème de la v1 (jugée « mauvaise qualité ») | Correction de la v2 |
+|---|---|
+| Voix Piper robotique | Kokoro, voix ff_siwis, vérifiée par Whisper small |
+| Photos agrandies 1,37 fois : floues | Real-ESRGAN ×4 (`nettete.py`), puis photos toujours réduites à l'affichage |
+| Effets pixel et briques : on dirait un bug | Mouvements doux : carrousel, éventail, cadre orange qui se dessine |
+| Fond crème, photo en bande pleine largeur | Fond bleu nuit (#1A1A2E), cartes arrondies avec ombre, texte crème, prix en orange |
+| Boîte du fournisseur visible, avec sa marque | Recadrage sur le produit (zone `CROP`) |
+
+## Installation (une fois par session)
+```
+apt-get install -y ffmpeg libegl1 libgl1          # skia a besoin de libEGL
+python3 -m venv venv-cartes
+venv-cartes/bin/pip install numpy scipy opencv-python-headless skia-python uharfbuzz \
+    soundfile ncnn kokoro-onnx "sherpa-onnx==1.13.8"
+```
+Téléchargements, chacun décompressé dans son propre dossier :
+
+| Quoi | Adresse | Licence |
+|---|---|---|
+| Cinetic v3 (outils de mise en scène) | `https://github.com/Leonxlnx/cinetic/releases/download/v3.0.0/cinetic-studio.zip` | MIT |
+| Real-ESRGAN (netteté), dossier `models/` | `https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip` | BSD-3 |
+| Kokoro (voix) | `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx` et `voices-v1.0.bin` | Apache 2.0 (voix : données SIWIS, CC BY 4.0) |
+| Whisper small (vérification de la voix, 640 Mo) | `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2` | MIT |
+
+Lance les scripts avec `python -I`. Les outils `tempo.py` et `review.py` de Cinetic
+importent leurs voisins : lance-les avec
+`python -I -c "import sys, runpy; sys.path.insert(0, 'DOSSIER'); sys.argv = ['tempo.py', ...]; runpy.run_path('DOSSIER/tempo.py', run_name='__main__')"`.
+
+## Étapes
+1. **Photos nettes.** Pour chaque modèle :
+   `nettete.py MODELS photo.jpg photos/<nom>-x4.png x0 y0 x1 y1`. Compte environ 70 s par
+   photo. Choisis une zone qui garde le produit mais pas la boîte ni le logo du
+   fournisseur.
+2. **Voix.**
+   - Écris 6 phrases courtes, de 2,6 s au plus chacune, avec les prix en lettres.
+   - Génère-les : `voix_ia.py dire KOKORO voix "phrase 1" ...`.
+   - Vérifie chaque phrase seule : `voix_ia.py ecouter WHISPER voix/*-pad.wav`.
+   - Vérifie-les ensemble : `voix_ia.py piste voix 0.25,2.25,... piste.wav` puis `ecouter`.
+   - Un mot mal compris ? Reformule, ajoute une pause (« ... ») ou donne les phonèmes entre
+     barres. Exemple : « Une fleur... qui ne se fane jamais. »
+3. **Réglages.** Dans `film_cartes.py`, adapte :
+   - `MODELES`, `REGION` et `CROP` (photos et zone gardée) ;
+   - `LIGNES` : environ 20 caractères au plus, une ligne à la fois ;
+   - `PRIX` : le prix s'affiche en orange ;
+   - `VOIX` : l'instant où commence chaque phrase ;
+   - le calendrier.
+
+   Garde les instants des mouvements juste avant chaque phrase.
+4. **Contrôle.** Lance
+   `CINETIC_SCRIPTS=.../cinetic-studio/scripts CARTES_PHOTOS=photos film_cartes.py images ctrl 0 2.2 7.1 10.5 14.8`,
+   puis regarde les images.
+5. **Fabrication.** Trois commandes :
+   - `film_cartes.py film image.mp4` (1 à 2 min de calcul) ;
+   - `film_cartes.py son voix son.wav` ;
+   - `film_cartes.py final image.mp4 son.wav video.mp4` : son à -14 LUFS, crête vraie
+     sous -1,5 dBTP.
+6. **Vérification.**
+   - `apercu.py video.mp4 --zones` : textes hors des zones cachées.
+   - `review.py` (Cinetic) : aucune erreur.
+   - `tempo.py` (Cinetic) : pas de passage immobile de plus de 1,5 s, sauf la fin.
+   - Whisper sur le son final : toutes les phrases sont comprises.
+
+## Règles de mise en scène
+- **Début.** Le produit et le texte sont visibles dès la 1re image.
+- **Lecture.** Un seul endroit où lire : une ligne centrée en haut (y ≈ 330), en Inter
+  Medium. Cinetic refuse le demi-gras.
+- **Une seule idée visuelle.** Ici, c'est un jeu de cartes : pas d'effet en plus.
+- **Netteté.**
+  - Une photo n'est jamais agrandie à l'écran.
+  - Le flou de bougé reste court (obturateur 0,3) et n'apparaît que pendant les
+    mouvements.
+- **Rythme.**
+  - Pendant les tenues, garde un léger mouvement : rapprochement lent ou reflet sur le
+    verre.
+  - La fin reste immobile 1 à 1,5 s.
+- **Son.**
+  - Bruitages discrets (souffles, clochettes), aucun pendant le premier mot.
+  - Pas de musique dans le fichier : l'utilisateur ajoute un son de la Bibliothèque
+    musicale commerciale de TikTok, avec un volume bas.
+- **Publication.**
+  - Active l'étiquette « Contenu généré par l'IA ».
+  - Écris dans la description : « Voix IA : Kokoro, données SIWIS (CC BY 4.0) ».
+  - Demande l'accord du vendeur pour ses photos (message type dans `tournage.md`).

@@ -1,6 +1,6 @@
 ---
 name: trouvaille-video
-description: Crée des vidéos verticales TikTok, Reels et Shorts pour vendre les produits de la boutique Shopify Trouvaille (dropshipping). Fait des diaporamas animés à partir des photos produit et monte les clips filmés à l'iPhone (accéléré, textes, coupes, écran final « lien en bio », conversion HDR). Ajoute musique et bruitages libres de droits, propose accroches, légendes et hashtags, et prépare le tournage et le plan de publication. Analyse aussi les TikToks envoyés (lien, vidéo ou captures) pour s'en inspirer ou améliorer les résultats. Utilise ce skill dès que l'utilisateur parle de vidéo, TikTok, Reels, Shorts, montage, accroche, légende, hashtag, filmer ou publier un produit, envoie des clips ou un lien TikTok, ou demande comment faire des vues, percer sur les réseaux ou faire connaître la boutique, même sans dire « vidéo ».
+description: Crée des vidéos verticales TikTok, Reels et Shorts pour vendre les produits de la boutique Shopify Trouvaille (dropshipping). Fait des diaporamas animés à partir des photos produit et monte les clips filmés à l'iPhone (accéléré, textes, coupes, écran final « lien en bio », conversion HDR). Ajoute voix off IA, musique et bruitages libres de droits, propose accroches, légendes et hashtags, et prépare le tournage et le plan de publication. Analyse aussi les TikToks envoyés (lien, vidéo ou captures) pour s'en inspirer ou améliorer les résultats. Utilise ce skill dès que l'utilisateur parle de vidéo, TikTok, Reels, Shorts, montage, accroche, légende, hashtag, filmer ou publier un produit, envoie des clips ou un lien TikTok, ou demande comment faire des vues, percer sur les réseaux ou faire connaître la boutique, même sans dire « vidéo ».
 ---
 
 # Vidéos Trouvaille
@@ -25,6 +25,7 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
 | Situation | Outil |
 |---|---|
 | Pas encore le produit en main, seulement des photos | `diaporama.py` (photos + textes + zoom), avec 3 accroches à tester |
+| Vidéo soignée avec les photos du fournisseur (style préféré de l'utilisateur) | `scripts/cartes/` : photos rendues nettes, voix IA, cartes sur fond bleu nuit (`references/style-cartes.md`) |
 | Clips filmés et envoyés | `monter_clips.py` |
 | Impossible d'envoyer les clips | plan de montage à faire dans TikTok (`references/tournage.md`, partie 7) |
 | Vidéo finie, il manque le son | `audio.py` |
@@ -151,8 +152,11 @@ prochaines vidéos partent de là.
   interdits.
 - `references/ce-qui-marche.md` : journal des leçons tirées des TikToks analysés.
   Lis-le avant de choisir les accroches d'une nouvelle vidéo.
+- `references/style-cartes.md` : recette du style « cartes » (installation, étapes,
+  règles de mise en scène, voix IA).
 - Fiche produit et photos : skill `trouvaille-produit`. Vendre plus : skill
   `trouvaille-ventes`.
 
 Besoins : Python 3, Pillow et ffmpeg (`apt-get install -y ffmpeg` s'il manque).
+Le style « cartes » demande davantage : voir `references/style-cartes.md`.
 La police Inter est fournie dans `assets/polices`.

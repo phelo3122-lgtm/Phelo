@@ -83,8 +83,10 @@ mieux. Reprends la vraie vidéo dès que l'échantillon est arrivé.
 
 Pour un effet « film » sans tournage, prends la disposition `cinema` : gros plan
 sur un détail, recul lent jusqu'au produit entier, puis travelling sur les
-modèles. Une photo de fournisseur supporte un agrandissement d'environ 2,5 fois.
-Au-delà, elle devient floue et le script prévient.
+modèles. Le script prévient au-delà d'un agrandissement de 2,5 fois, mais l'utilisateur
+a déjà trouvé floue une photo agrandie 1,4 fois. Pour une vidéo soignée, rends d'abord
+la photo nette (`scripts/cartes/nettete.py`), ne l'agrandis jamais à l'écran et
+préfère le style « cartes » (`references/style-cartes.md`).
 
 Les photos du fournisseur peuvent être protégées par le droit d'auteur. Avant de
 les utiliser en publicité, demande l'accord du vendeur par la messagerie
@@ -134,13 +136,19 @@ captures envoyées par l'utilisateur.
 - Une vidéo réaliste fabriquée avec l'IA (personne ou scène qui n'existe pas) doit
   porter l'étiquette « contenu généré par l'IA » de TikTok. Un diaporama de vraies
   photos avec du texte n'en a pas besoin.
-- **Voix IA** : la voix doit avoir une licence qui permet la pub. Voix Piper testées
-  le 21/12/2026 : « siwis » (femme) est autorisée si on écrit dans la description
-  « Voix IA : Piper, données SIWIS (CC BY 4.0) » ; « miro » est interdite en pub ;
-  « upmc » (partage à l'identique) et « tom » (AGPL) sont à éviter ; « gilles » est
-  libre mais prononce mal « an », « on », « in ». Une voix IA demande l'étiquette
-  « contenu généré par l'IA ». On ne peut pas l'écouter : faire plusieurs prises et
-  garder celle que Whisper retranscrit le mieux. Écrire les prix en lettres
-  (« dix-neuf euros quatre-vingt-dix-neuf »). Outils : sherpa-onnx 1.13.8 (les
+- **Voix IA** : la voix doit avoir une licence qui permet la pub. Voix préférée depuis
+  le 21/12/2026 : **Kokoro, voix ff_siwis** (Apache 2.0), plus naturelle que Piper.
+  Écrire dans la description « Voix IA : Kokoro, données SIWIS (CC BY 4.0) ».
+  Voix Piper testées le même jour :
+  - « siwis » est autorisée avec « Voix IA : Piper, données SIWIS (CC BY 4.0) », mais
+    elle sonne robotique ;
+  - « miro » est interdite en pub ;
+  - « upmc » (partage à l'identique) et « tom » (AGPL) sont à éviter ;
+  - « gilles » prononce mal « an », « on », « in ».
+
+  Une voix IA demande l'étiquette « contenu généré par l'IA ». On ne peut pas l'écouter :
+  la faire retranscrire par Whisper small, phrase seule puis placée dans la piste
+  complète (`scripts/cartes/voix_ia.py`). Écrire les prix en lettres
+  (« dix-neuf euros quatre-vingt-dix-neuf »). Pour Piper : sherpa-onnx 1.13.8 (les
   versions 2.x n'ont plus espeak) et les voix « tts-models » publiées sur le GitHub de
   sherpa-onnx. Plus simple pour l'utilisateur : la synthèse vocale de TikTok.
