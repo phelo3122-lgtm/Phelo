@@ -134,3 +134,13 @@ captures envoyées par l'utilisateur.
 - Une vidéo réaliste fabriquée avec l'IA (personne ou scène qui n'existe pas) doit
   porter l'étiquette « contenu généré par l'IA » de TikTok. Un diaporama de vraies
   photos avec du texte n'en a pas besoin.
+- **Voix IA** : la voix doit avoir une licence qui permet la pub. Voix Piper testées
+  le 21/12/2026 : « siwis » (femme) est autorisée si on écrit dans la description
+  « Voix IA : Piper, données SIWIS (CC BY 4.0) » ; « miro » est interdite en pub ;
+  « upmc » (partage à l'identique) et « tom » (AGPL) sont à éviter ; « gilles » est
+  libre mais prononce mal « an », « on », « in ». Une voix IA demande l'étiquette
+  « contenu généré par l'IA ». On ne peut pas l'écouter : faire plusieurs prises et
+  garder celle que Whisper retranscrit le mieux. Écrire les prix en lettres
+  (« dix-neuf euros quatre-vingt-dix-neuf »). Outils : sherpa-onnx 1.13.8 (les
+  versions 2.x n'ont plus espeak) et les voix « tts-models » publiées sur le GitHub de
+  sherpa-onnx. Plus simple pour l'utilisateur : la synthèse vocale de TikTok.
