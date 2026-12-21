@@ -85,3 +85,14 @@ Envoi avec `--only` (`config/settings_data.json`, `sections/header-group.json`, 
 Fiche fleur éternelle (toujours en brouillon) : visuels 5, 6 et 7 refaits aux nouvelles couleurs (`*-brun.jpg`, recette dans `visuels.json`). Les anciens sont retirés du produit mais restent dans **Contenu** → **Fichiers**. Statut, prix et variantes inchangés.
 
 Le thème en ligne n'a pas bougé : il reste en bleu nuit et orange tant que la copie n'est pas publiée.
+
+## 21/12/2026 : publication du thème « Trouvaille » (brun, crème, bleu bébé)
+
+L'utilisateur a validé l'aperçu (captures de l'accueil) et répondu « oui » pour publier.
+- Shopify avait créé « Copie mise à jour de Horizon » (version 4.5.1), qui reste reliée à la boutique de thèmes (`themeStoreId` 2481). « Trouvaille optimisé », envoyée par le CLI, ne l'était pas : elle n'aurait jamais reçu de mise à jour.
+- `optimiser.py` relancé sur la copie 4.5.1 : les 10 fichiers changés sont identiques à ceux de la copie validée. Seul `locales/fr.json` diffère, par 2 textes que Shopify a mis à jour en 4.5.1. Contrôle Shopify : 50 avertissements avant comme après, aucun nouveau.
+- Envoi avec `--only` (10 fichiers), puis comparaison des 510 fichiers en ligne : tout est identique.
+- Copie renommée « Trouvaille » et publiée. « Horizon » (l'ancien thème) reste dans la bibliothèque pour revenir en arrière. L'ancienne copie 4.5.0 est renommée « Ancienne copie (ne pas publier) ».
+- Vérifié sur la page d'attente publique : nouveau logo, nouvelle icône d'onglet, couleurs brun, crème et bleu bébé, plus aucune trace de l'orange.
+
+La boutique reste protégée par mot de passe : rien n'est visible des clients avant l'ouverture.

@@ -53,10 +53,15 @@ source .claude/skills/trouvaille-boutique/scripts/env.sh
    - Pour une nouvelle section, partir des modèles du thème dans `references/presets/` (icônes avec texte, FAQ).
 6. **Contrôler.** Lancer `shopify theme check --path <copie> --output json` sur la copie **et** sur l'original, puis comparer : aucune nouvelle remarque ne doit apparaître. Les avertissements de Shopify déjà présents dans l'original sont normaux.
 7. **Envoyer la copie.** `shopify theme push --unpublished --theme "<Nom>" --path <copie> --json` renvoie `previewUrl` et `editorUrl`. Vérifier ensuite en retéléchargeant les fichiers modifiés (`theme pull --only …`) et en les comparant.
+   - Attention : un thème créé ainsi n'est plus relié à la boutique de thèmes (`themeStoreId` vide), donc Shopify ne lui proposera aucune mise à jour. Il convient pour un aperçu, pas pour la publication.
+   - Le thème à publier part d'une copie faite par Shopify : « Copie mise à jour de Horizon », créée quand une version est disponible, ou **⋯** → **Dupliquer** sur le thème en ligne. La télécharger, lancer `optimiser.py` dessus, puis n'envoyer que les fichiers changés (`--only`, liste donnée par `diff -rq copie copie-optimisee`).
+   - Vérifier le lien avec `admin.py` : requête `themes(first: 10) { nodes { name role themeStoreId } }`.
 8. **Aperçu sur iPhone :** app **Shopify** → **Boutique en ligne** → **Thèmes** → **⋯** → **Aperçu**.
    - Un produit en **brouillon** n'apparaît pas dans l'aperçu : il faut le passer en **Actif**. Le mot de passe de la boutique le cache toujours au public.
    - Demander des captures d'écran pour valider.
 9. **Publier**, seulement après accord : `shopify theme publish --theme <ID> --force`.
+   - Puis renommer les thèmes pour que l'utilisateur s'y retrouve : `shopify theme rename --theme <ID> --name "…"`.
+   - Vérification sans mot de passe : la page d'attente est publique et servie par le thème publié. `curl -sL https://<boutique>.myshopify.com/` doit contenir le nom du nouveau logo et les codes couleur.
 
 ## Produits : créer ou mettre à jour une fiche
 
