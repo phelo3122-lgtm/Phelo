@@ -22,4 +22,6 @@ Logos (police Poppins Bold, licence OFL) :
 - `trouvaille-logo-creme.png` : même logo pour les fonds bruns ou foncés ;
 - `trouvaille-carre-brun.png` (1000×1000) : icône d'onglet, photo de profil TikTok et Instagram.
 
-Pour les refaire : modifier `logo.html`, puis lancer `node boutique/marque/rendu.js`.
+Bannière de l'accueil : `banniere-trouvaille-brun.png` (2000×1200, source `banniere.html`). Elle est en sable clair, pour un titre brun lisible par-dessus, sans voile sombre. La couleur vive reste pour le bouton.
+
+Pour les refaire : modifier `logo.html` ou `banniere.html`, puis lancer `node boutique/marque/rendu.js`. Chaque nouvelle version doit avoir un nouveau nom de fichier avant d'être envoyée à Shopify.

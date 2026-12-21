@@ -78,6 +78,7 @@ Demandé après un TikTok sur les palettes de couleurs : l'utilisateur aime le b
 - modèle choisi : fond sable `#EADDCB` et contour brun de 2 px ;
 - bandeau d'annonces brun, texte crème ; pied de page sable ;
 - nouveau logo brun et icône d'onglet carrée brune (`boutique/marque/`), envoyés dans **Contenu** → **Fichiers** avec `scripts/fichier.py`.
+- accueil : la bannière était une image bleu nuit et orange. Elle est remplacée par une version sable clair (`banniere-trouvaille-brun.png`), avec le titre en brun, sans voile sombre, et le bouton **Découvrir** en bleu bébé. Ajouté après une capture de l'utilisateur ; seul `templates/index.json` est renvoyé.
 
 Envoi avec `--only` (`config/settings_data.json`, `sections/header-group.json`, `sections/footer-group.json`), après vérification que la copie n'avait pas été modifiée dans l'éditeur. Contrôle : 50 avertissements Shopify, les mêmes que sur l'original, aucun nouveau. Toute la copie retéléchargée et comparée (509 fichiers).
 

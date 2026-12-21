@@ -321,4 +321,15 @@ remplacer("sections/footer-group.json", {                 # pied de page sur fon
     (S, "footer_m9NzUG", "settings", "background_color"): SABLE,
     (S, "footer_utilities_jLGE8U", "settings", "background_color"): SABLE,
 })
+
+# Accueil : la bannière est une image (couleurs figées) ; nouvelle version claire en sable
+# (boutique/marque/banniere.html), titre brun sans voile sombre, bouton « Découvrir » en bleu bébé.
+H, TXT = "hero_jVaWmY", "{{ settings.color_palette.foreground }}"
+remplacer("templates/index.json", {
+    (S, H, "settings", "image_1"): "shopify://shop_images/banniere-trouvaille-brun.png",
+    (S, H, "settings", "toggle_overlay"): False,
+    (S, H, B, "text_YLPk4p", "settings", "text_color"): TXT,
+    (S, H, B, "hero_sous_titre", "settings", "text_color"): TXT,
+    (S, H, B, "button_H9gpTf", "settings", "style_class"): "button",
+})
 print("Optimisation appliquée dans", DST)

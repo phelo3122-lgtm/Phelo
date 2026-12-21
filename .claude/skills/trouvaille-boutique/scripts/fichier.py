@@ -3,7 +3,7 @@
 Usage :
     export SHOPIFY_FLAG_STORE=<boutique>.myshopify.com
     source scripts/env.sh
-    python3 scripts/fichier.py <image.png> [<image2.png> ...]
+    python3 scripts/fichier.py <image.png> [<image2.png> ...] [--alt "texte alternatif"]
 
 Pour chaque image, affiche la valeur à mettre dans config/settings_data.json du thème,
 par exemple "logo": "shopify://shop_images/trouvaille-logo-brun.png".
@@ -55,13 +55,20 @@ def envoyer(chemin, alt):
 
 
 def main():
-    images = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args, alt = sys.argv[1:], "Logo Trouvaille"
+    if "--alt" in args:
+        i = args.index("--alt")
+        if i + 1 >= len(args):
+            raise SystemExit("--alt : il manque le texte")
+        alt = args[i + 1]
+        del args[i:i + 2]
+    images = [a for a in args if not a.startswith("--")]
     if not images:
         raise SystemExit(__doc__)
     for chemin in images:
         if not os.path.isfile(chemin):
             raise SystemExit(f"Image introuvable : {chemin}")
-        nom = envoyer(chemin, alt="Logo Trouvaille")
+        nom = envoyer(chemin, alt=alt)
         print(f"✅ {os.path.basename(chemin)} → shopify://shop_images/{nom}")
 
 
