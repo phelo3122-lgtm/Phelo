@@ -17,9 +17,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from charte import (BLANC, CREME, MARINE, ORANGE, carte, dessiner_titre,  # noqa: E402
-                    largeur_segments, lignes_titre, mesurer_pilule, pilule, police,
-                    taille_qui_tient)
+from charte import (BLANC, BLEU, BRUN, CREME, SABLE, carte, dessiner_titre,  # noqa: E402
+                    est_clair, largeur_segments, lignes_titre, mesurer_pilule, pilule, police,
+                    taille_qui_tient, texte_sur)
 
 L, H, FPS = 1080, 1920, 30            # vertical 9:16, le format de TikTok, Reels, Shorts
 
@@ -30,15 +30,19 @@ BAS_LIBRE = H - 440                   # en dessous : pseudo, légende, nom du so
 DROITE_LIBRE = L - 150                # à droite (moitié basse) : j'aime, commentaires, partage
 LARGEUR_TEXTE = 880                   # texte centré, loin des bords et des boutons
 
-COULEURS = {"marine": MARINE, "creme": CREME, "orange": ORANGE, "blanc": BLANC}
-ETIQUETTES = {"orange": (ORANGE, BLANC), "blanc": (BLANC, MARINE), "marine": (MARINE, BLANC)}
+# Charte du 21/12/2026 : brun, crème, sable, et le bleu bébé comme seule couleur vive (prix, mot
+# clé). Jamais de texte blanc sur le bleu. Anciens noms acceptés : marine = brun, orange = bleu.
+COULEURS = {"brun": BRUN, "creme": CREME, "sable": SABLE, "bleu": BLEU, "blanc": BLANC,
+            "marine": BRUN, "orange": BLEU}
+ETIQUETTES = {"bleu": (BLEU, BRUN), "blanc": (BLANC, BRUN), "brun": (BRUN, CREME), "creme": (CREME, BRUN),
+              "orange": (BLEU, BRUN), "marine": (BRUN, CREME)}
 
 # Encodage accepté partout (TikTok, Instagram, YouTube, WhatsApp, iPhone).
 ENC_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
              "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
              "-color_range", "tv", "-r", str(FPS)]
 ENC_AUDIO = ["-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"]
-# Image RVB (Pillow) -> vidéo : matrice BT.709, sinon l'orange de la marque vire.
+# Image RVB (Pillow) -> vidéo : matrice BT.709, sinon les couleurs de la marque virent.
 RVB_VERS_VIDEO = "scale=out_color_matrix=bt709:out_range=tv"
 
 
@@ -114,20 +118,24 @@ def decrire(inf: dict) -> str:
 
 # ----------------------------------------------------------------------- textes
 
-def dessiner_lignes(calque, lignes, cx, y, style="ombre", taille=None, largeur_max=LARGEUR_TEXTE):
+def dessiner_lignes(calque, lignes, cx, y, style="ombre", taille=None, largeur_max=LARGEUR_TEXTE,
+                    accent=BLEU):
     """Titre centré sur cx à partir de y ; renvoie le y du bas.
-    style : ombre (blanc + ombre, sur photo ou vidéo), bandeau (cases blanches façon
-    TikTok, lisible sur tout), marine (sur fond clair), blanc (sur fond foncé uni)."""
+    style : ombre (blanc + ombre, sur photo ou vidéo ; mots clés surlignés en bleu bébé),
+    bandeau (cases blanches façon TikTok, lisible sur tout), brun (sur fond clair),
+    creme (sur fond foncé uni : mots clés écrits en bleu bébé).
+    Anciens noms acceptés : marine = brun, blanc = creme."""
     if not lignes:
         return y
     if style == "bandeau":
-        return _bandeau(calque, lignes, cx, y, taille or 80, largeur_max)
+        return _bandeau(calque, lignes, cx, y, taille or 80, largeur_max, accent)
+    couleur = {"brun": BRUN, "marine": BRUN, "creme": CREME, "blanc": CREME}.get(style, BLANC)
     return dessiner_titre(calque, cx, y, lignes, taille or 104, largeur_max,
-                          couleur=MARINE if style == "marine" else BLANC, accent=ORANGE,
-                          centre=True, ombre_texte=(style == "ombre"))
+                          couleur=couleur, accent=accent, centre=True, ombre_texte=(style == "ombre"),
+                          surligne=True if style == "ombre" else None)
 
 
-def _bandeau(calque, lignes, cx, y, taille, largeur_max):
+def _bandeau(calque, lignes, cx, y, taille, largeur_max, accent=BLEU):
     d = ImageDraw.Draw(calque)
     segs = lignes_titre(lignes)
     f = taille_qui_tient(d, segs, "titre", taille, largeur_max - taille)
@@ -138,19 +146,24 @@ def _bandeau(calque, lignes, cx, y, taille, largeur_max):
         x0 = cx - w / 2 - px
         carte(calque, (x0, y, x0 + w + 2 * px, y + h_case), int(f.size * 0.3), BLANC)
         lx = cx - w / 2
-        for texte, accent in s:
-            d.text((lx, y + h_case / 2), texte, font=f, fill=ORANGE if accent else MARINE, anchor="lm")
+        for texte, acc in s:
+            if acc and texte.strip():          # mot clé : surligné en bleu bébé dans la case blanche
+                g = len(texte) - len(texte.lstrip())
+                x0 = lx + d.textlength(texte[:g], font=f) - 0.1 * f.size
+                x1 = lx + d.textlength(texte.rstrip(), font=f) + 0.1 * f.size
+                carte(calque, (x0, y + py * 0.55, x1, y + h_case - py * 0.55), int(f.size * 0.22), accent)
+            d.text((lx, y + h_case / 2), texte, font=f, fill=texte_sur(accent) if acc else BRUN, anchor="lm")
             lx += d.textlength(texte, font=f)
         y += h_case - 4
     return y + 4
 
 
-def dessiner_etiquette(calque, texte, cx, y, style="orange", taille=54):
+def dessiner_etiquette(calque, texte, cx, y, style="bleu", taille=54):
     """Pastille arrondie centrée sur cx ; renvoie (largeur, hauteur)."""
     f = police("gras", taille)
     d = ImageDraw.Draw(calque)
     w, h = mesurer_pilule(d, texte, f, pad=(40, 20))
-    fond, couleur = ETIQUETTES.get(style, ETIQUETTES["orange"])
+    fond, couleur = ETIQUETTES.get(style, ETIQUETTES["bleu"])
     pilule(calque, cx - w / 2, y, texte, f, fond_couleur=fond, couleur=couleur, pad=(40, 20))
     return w, h
 
@@ -164,7 +177,7 @@ def calque_vide():
 
 
 def calque_texte(lignes=None, etiquette=None, position="haut", style="ombre",
-                 style_etiquette="orange", taille=None):
+                 style_etiquette="bleu", taille=None):
     """Calque transparent 1080x1920 : titre en haut, au centre ou en bas, et étiquette
     en bas, toujours dans les zones visibles de TikTok."""
     calque = calque_vide()
@@ -185,24 +198,26 @@ def calque_texte(lignes=None, etiquette=None, position="haut", style="ombre",
     return calque
 
 
-def ecran_texte(titre=None, sous_titre=None, etiquette=None, fond="marine", avec_logo=True,
+def ecran_texte(titre=None, sous_titre=None, etiquette=None, fond="brun", avec_logo=True,
                 marque="Trouvaille", style_etiquette=None):
-    """Écran uni (accroche texte ou écran final) : renvoie (fond RVB, calque RGBA)."""
-    couleur = COULEURS.get(fond, MARINE)
-    clair = fond in ("creme", "blanc")
-    texte_couleur = MARINE if clair else BLANC
+    """Écran uni (accroche texte ou écran final) : renvoie (fond RVB, calque RGBA).
+    fond : brun | creme | sable | bleu | blanc (anciens noms : marine, orange)."""
+    couleur = COULEURS.get(fond, BRUN)
+    clair = est_clair(couleur)
+    texte_couleur = texte_sur(couleur)
+    accent = CREME if couleur == BLEU else BLEU      # sur fond bleu, le mot clé est surligné en crème
     calque = calque_vide()
     d = ImageDraw.Draw(calque)
     y = 0
     if avec_logo:
-        f = police("titre", 150)
+        f = police("logo", 150)
         w = d.textlength(marque, font=f) + d.textlength(".", font=f)
         d.text((L / 2 - w / 2, y + 150), marque, font=f, fill=texte_couleur, anchor="ls")
-        d.text((L / 2 - w / 2 + d.textlength(marque, font=f), y + 150), ".", font=f, fill=ORANGE,
-               anchor="ls")
+        d.text((L / 2 - w / 2 + d.textlength(marque, font=f), y + 150), ".", font=f,
+               fill=texte_couleur if clair else BLEU, anchor="ls")     # point bleu sur fond foncé
         y += 150 + 70
     if titre:
-        y = dessiner_lignes(calque, titre, L // 2, y, "marine" if clair else "blanc", 112) + 34
+        y = dessiner_lignes(calque, titre, L // 2, y, "brun" if clair else "creme", 112, accent=accent) + 34
     if sous_titre:
         f = police("gras", 56)
         for ligne in _couper(d, sous_titre, f, LARGEUR_TEXTE):
@@ -210,7 +225,7 @@ def ecran_texte(titre=None, sous_titre=None, etiquette=None, fond="marine", avec
             y += int(f.size * 1.3)
         y += 30
     if etiquette:
-        style = style_etiquette or ("orange" if fond != "orange" else "blanc")
+        style = style_etiquette or ("brun" if couleur == BLEU else "bleu")
         _, h = dessiner_etiquette(calque, etiquette, L // 2, y + 20, style, taille=64)
         y += 20 + h
     haut = (HAUT_LIBRE + BAS_LIBRE) // 2 - y // 2

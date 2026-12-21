@@ -34,16 +34,19 @@
       "alt": "Le trio : les 3 fleurs éternelles en briques sous cloche"
     },
     {
-      "source": "5-cadeau.jpg",
-      "alt": "Fleur éternelle en briques, le cadeau qui ne fane jamais : Saint-Valentin, anniversaire, fête des mères, Noël"
+      "source": "5-cadeau-brun.jpg",
+      "alt": "Fleur éternelle en briques, le cadeau qui ne fane jamais : Saint-Valentin, anniversaire, fête des mères, Noël",
+      "remplace": "5-cadeau.jpg"
     },
     {
-      "source": "7-choisis-ton-modele.jpg",
-      "alt": "Les 3 modèles au choix à 19,99 € et le trio à 39,99 €"
+      "source": "7-choisis-ton-modele-brun.jpg",
+      "alt": "Les 3 modèles au choix à 19,99 € et le trio à 39,99 €",
+      "remplace": "7-choisis-ton-modele.jpg"
     },
     {
-      "source": "6-comment-ca-marche.jpg",
-      "alt": "Comment ça marche : ouvrir la boîte, construire la fleur, l'exposer sous sa cloche"
+      "source": "6-comment-ca-marche-brun.jpg",
+      "alt": "Comment ça marche : ouvrir la boîte, construire la fleur, l'exposer sous sa cloche",
+      "remplace": "6-comment-ca-marche.jpg"
     }
   ],
   "variantes": [

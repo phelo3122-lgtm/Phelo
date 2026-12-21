@@ -80,8 +80,19 @@ faire taper la fiche à l'utilisateur dans l'app.
 Ce que fait le script :
 - **Création** : toujours en **brouillon**, sans taxe facturée (franchise de TVA), sans suivi de stock.
 - **Mise à jour** : il ne touche ni au statut ni au prix barré. Il ajoute les images manquantes, met les textes alternatifs, remet la galerie dans l'ordre et corrige prix, coût, poids et image de chaque variante.
+- **Nouvelle version d'une image** : lui donner un nouveau nom (`5-cadeau-brun.jpg`) et ajouter `"remplace": "5-cadeau.jpg"`. L'ancienne est retirée du produit mais reste dans **Contenu** → **Fichiers** (retour en arrière possible). Le script reconnaît les images par leur nom : un fichier modifié sous le même nom ne serait pas renvoyé.
 
 Un produit créé par l'API n'est pas forcément coché sur le canal **Boutique en ligne**. Au lancement, faire vérifier dans l'app : fiche → **Canaux de vente**.
+
+## Couleurs et logo
+
+Depuis le 21/12/2026 : brun `#3B2418`, crème `#F6EEE3`, sable `#EADDCB` et le bleu bébé `#9CC4E8`, réservé aux boutons d'achat (texte brun dessus). Les réglages sont à l'étape 8 de `scripts/optimiser.py`.
+
+Pour changer le logo ou l'icône d'onglet :
+1. Envoyer l'image dans **Contenu** → **Fichiers** : `python3 scripts/fichier.py <image.png>`. Le script affiche la valeur `shopify://shop_images/<nom>` à mettre dans `optimiser.py`. Donner un nouveau nom à chaque version.
+2. Régénérer la copie avec `optimiser.py`, puis contrôler et envoyer comme aux étapes 6 et 7.
+
+Les sources du logo sont dans `boutique/marque/` (page HTML et rendu Playwright).
 
 ## Importer les meilleurs produits du bot
 

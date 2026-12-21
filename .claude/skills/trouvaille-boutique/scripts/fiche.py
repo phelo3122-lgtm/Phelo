@@ -15,8 +15,10 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
   "option": "Modèle",                     # absent = produit sans variante
   "images": [                             # ordre voulu de la galerie
     {"source": "1-roses-rouges.jpg", "alt": "..."},      # fichier local ou https://
-    {"source": "shopify:library-B040", "alt": "..."}     # image déjà sur Shopify (début du nom)
-  ],
+    {"source": "shopify:library-B040", "alt": "..."},    # image déjà sur Shopify (début du nom)
+    {"source": "5-cadeau-brun.jpg", "alt": "...", "remplace": "5-cadeau.jpg"}
+  ],                                      # « remplace » : nouvelle version d'une image ; l'ancienne
+                                          # est retirée du produit (elle reste dans Contenu → Fichiers)
   "variantes": [
     {"valeur": "Roses rouges", "prix": 19.99, "cout": 6.59, "poids_kg": 0.3, "image": "1-roses-rouges.jpg"}
   ]
@@ -111,12 +113,16 @@ def lire_produit(handle):
     return nodes[0] if nodes and nodes[0]["handle"] == handle else None
 
 
+def prefixe_de(source):
+    """Début du nom de fichier Shopify d'une source (Shopify peut ajouter un suffixe au nom)."""
+    if source.startswith("shopify:"):
+        return source[len("shopify:"):]
+    return os.path.splitext(nom_fichier(source) if source.startswith("https://") else os.path.basename(source))[0]
+
+
 def trouver_media(medias, source):
     """Image Shopify correspondant à une source (même nom de fichier, ou préfixe « shopify: »)."""
-    if source.startswith("shopify:"):
-        prefixe = source[len("shopify:"):]
-    else:
-        prefixe = os.path.splitext(nom_fichier(source) if source.startswith("https://") else os.path.basename(source))[0]
+    prefixe = prefixe_de(source)
     for m in medias:
         if nom_fichier((m.get("image") or {}).get("url")).startswith(prefixe):
             return m
@@ -158,6 +164,27 @@ def mettre_a_jour(p, fiche, dossier):
     if APPLIQUER:
         p = lire_produit(p["handle"])
         medias = p["media"]["nodes"]
+
+    # 2 bis. Anciennes versions remplacées : retirées du produit, gardées dans Contenu → Fichiers
+    anciennes = []
+    for img in fiche.get("images", []):
+        if img.get("remplace"):
+            neuf, vieux = prefixe_de(img["source"]), prefixe_de(img["remplace"])
+            for m in medias:
+                nom = nom_fichier((m.get("image") or {}).get("url"))
+                if nom.startswith(vieux) and not nom.startswith(neuf) and m["id"] not in anciennes:
+                    anciennes.append(m["id"])
+    print("Anciennes versions à retirer du produit :", len(anciennes))
+    if anciennes and APPLIQUER:
+        d = gql("""mutation($f: [FileUpdateInput!]!) { fileUpdate(files: $f) { files { id } userErrors { field message } } }""",
+                {"f": [{"id": i, "referencesToRemove": [pid]} for i in anciennes]})
+        verifier(d["fileUpdate"], "fileUpdate (retrait)")
+        for _ in range(20):                  # le retrait peut prendre quelques secondes
+            p = lire_produit(p["handle"])
+            medias = p["media"]["nodes"]
+            if not any(m["id"] in anciennes for m in medias):
+                break
+            time.sleep(2)
 
     # 3. Textes alternatifs
     alts = []

@@ -26,10 +26,10 @@ Scène :
                  titre sur le noir au-dessus : effet film, et une photo large y est
                  moins agrandie qu'en plein écran) |
                  texte (écran uni : accroche ou écran final)
-  titre          lignes ; mots entre *astérisques* en orange
+  titre          lignes ; mots entre *astérisques* en bleu bébé (surlignés sur une photo)
   style_titre    ombre (défaut) | bandeau (cases blanches façon TikTok)
   etiquette      petite pastille sous la photo (nom du modèle, prix, « lien en bio »)
-  style_etiquette orange | blanc | marine
+  style_etiquette bleu (défaut) | blanc | brun | creme
   duree          secondes (défaut 2,5)
   zoom           avant (défaut) | arriere | aucun | [départ, fin] entre 1 et 3, par
                  ex. [2.2, 1] : gros plan puis recul lent (mouvement adouci au début
@@ -39,7 +39,7 @@ Scène :
   centre         [x, y] entre 0 et 1 : partie de la photo à garder au recadrage
   centre_fin     [x, y] : le cadrage glisse de "centre" à "centre_fin" pendant la
                  scène (travelling, par ex. de [0, 0.5] à [1, 0.5] sur une photo large)
-  fond, sous_titre, logo   pour "texte" (fond marine | creme | orange ; logo vrai/faux)
+  fond, sous_titre, logo   pour "texte" (fond brun | creme | sable | bleu ; logo vrai/faux)
   bruitage       pop | clic | ding | whoosh | fichier audio, joué au début de la scène
 
 Un fort agrandissement rend la photo floue : au-delà d'environ 2,5 fois la taille
@@ -150,7 +150,7 @@ class Scene:
         style = sc.get("style_titre", style_defaut)
         titre = sc.get("titre")
         etiquette = sc.get("etiquette")
-        style_et = sc.get("style_etiquette", "orange")
+        style_et = sc.get("style_etiquette", "bleu")
         centres = [paire(sc, "centre") or (0.5, 0.5)]
         if paire(sc, "centre_fin"):
             centres.append(paire(sc, "centre_fin"))
@@ -159,7 +159,7 @@ class Scene:
 
         if self.disposition == "texte":
             self.fond, self.calque = ecran_texte(titre, sc.get("sous_titre"), etiquette,
-                                                 sc.get("fond", "marine"), sc.get("logo", True),
+                                                 sc.get("fond", "brun"), sc.get("logo", True),
                                                  marque, sc.get("style_etiquette"))
             self.img = None
         else:

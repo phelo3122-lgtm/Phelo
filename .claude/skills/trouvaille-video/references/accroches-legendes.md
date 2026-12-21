@@ -32,7 +32,7 @@ les gens se sentent piégés et quittent la vidéo plus vite la fois suivante.
 ## 2. Texte à l'écran
 - 2 lignes maximum, environ 20 caractères par ligne. Un texte court reste grand et
   lisible sur un téléphone.
-- Un seul mot-clé en orange (`*mot*`), par exemple le bénéfice ou le prix.
+- Un seul mot-clé en bleu bébé (`*mot*`), par exemple le bénéfice ou le prix.
 - Une idée par plan. Le texte reste affiché au moins 1,5 s.
 - Dernier plan : appel à l'action (« Lien en bio », « Dispo en 3 modèles »).
 - Orthographe vérifiée. Une faute fait « arnaque » et fait fuir les acheteurs.

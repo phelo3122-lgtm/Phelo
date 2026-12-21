@@ -1,5 +1,7 @@
 """Optimise une copie du thème Horizon de Trouvaille (uniquement des réglages JSON + 2 textes du panier).
 
+Couleurs de la marque depuis le 21/12/2026 : brun, crème et bleu bébé (étape 8).
+
 Usage : python3 optimiser.py <dossier-theme-source> <dossier-theme-cible>
 Le dossier cible est recréé à partir de la source à chaque lancement (résultat reproductible).
 Tous les textes sont vrais et alignés sur les politiques de la boutique :
@@ -285,4 +287,38 @@ entete, d = lire("config/settings_data.json")
 d["current"].update({"page_transition_enabled": True, "transition_to_main_product": True,
                      "add_to_cart_animation": True, "card_hover_effect": "subtle-zoom"})
 ecrire("config/settings_data.json", entete, d)
+
+# ---------------------------------------------------------------- 8. couleurs et logo (21/12/2026)
+# Charte : brun chocolat, crème, sable, et le bleu bébé comme SEULE couleur vive, réservée aux
+# boutons d'achat (texte brun dessus : le blanc sur ce bleu est illisible). Contrastes : brun sur
+# crème ≈ 12,6:1 ; brun sur bleu bébé ≈ 7,9:1. Le bleu n'est jamais du texte sur fond clair.
+# Logo et icône d'onglet envoyés avec scripts/fichier.py (Contenu → Fichiers de Shopify).
+BRUN, BRUN_CLAIR, CREME, SABLE, BLEU, BORDURE = "#3B2418", "#6B4F3A", "#F6EEE3", "#EADDCB", "#9CC4E8", "#E3D5C3"
+entete, d = lire("config/settings_data.json")
+c = d["current"]
+c["color_palette"] = {"background": CREME, "foreground": BRUN, "color1": BRUN_CLAIR,
+                      "color2": BORDURE, "color3": BLEU}
+c.update({
+    "palette_primary_button_background": BLEU, "palette_primary_button_text": BRUN,
+    "palette_primary_button_border": BLEU,
+    # modèle choisi : fond sable + contour brun (pas un gros pavé brun qui ferait concurrence au bouton)
+    "palette_selected_variant_background": SABLE, "palette_selected_variant_text": BRUN,
+    "palette_selected_variant_border": BRUN, "variant_button_border_width": 2,
+    "badge_sold_out_background_color": SABLE,
+    "logo": "shopify://shop_images/trouvaille-logo-brun.png",
+    "favicon": "shopify://shop_images/trouvaille-carre-brun.png",
+})
+ecrire("config/settings_data.json", entete, d)
+
+entete, d = lire("sections/header-group.json")
+ann = d[S]["header_announcements_9jGBFp"]
+ann["settings"]["background_color"] = BRUN                # bandeau du haut brun, texte crème
+for b in ann[B].values():
+    b["settings"]["text_color"] = CREME
+ecrire("sections/header-group.json", entete, d)
+
+remplacer("sections/footer-group.json", {                 # pied de page sur fond sable
+    (S, "footer_m9NzUG", "settings", "background_color"): SABLE,
+    (S, "footer_utilities_jLGE8U", "settings", "background_color"): SABLE,
+})
 print("Optimisation appliquée dans", DST)

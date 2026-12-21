@@ -25,7 +25,7 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
 | Situation | Outil |
 |---|---|
 | Pas encore le produit en main, seulement des photos | `diaporama.py` (photos + textes + zoom), avec 3 accroches à tester |
-| Vidéo soignée avec les photos du fournisseur (style préféré de l'utilisateur) | `scripts/cartes/` : photos rendues nettes, voix IA, cartes sur fond bleu nuit (`references/style-cartes.md`) |
+| Vidéo soignée avec les photos du fournisseur (style préféré de l'utilisateur) | `scripts/cartes/` : photos rendues nettes, voix IA, cartes sur fond brun chocolat (`references/style-cartes.md`) |
 | Clips filmés et envoyés | `monter_clips.py` |
 | Impossible d'envoyer les clips | plan de montage à faire dans TikTok (`references/tournage.md`, partie 7) |
 | Vidéo finie, il manque le son | `audio.py` |
@@ -48,7 +48,7 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
    - la **1re scène ou le 1er clip est l'accroche** : le produit est visible et le
      texte affiché dès la première image ;
    - texte de 2 lignes au plus, environ 20 caractères par ligne, un mot-clé en
-     `*orange*` ;
+     `*bleu bébé*` (surligné sur une photo) ;
    - durée totale de **7 à 20 s** ;
    - la dernière image appelle à l'action (écran `texte` ou `fin` : « Lien en
      bio », prix, modèles).
@@ -116,12 +116,15 @@ prochaines vidéos partent de là.
     écran. `"zoom": [2.2, 1]` avec `"foyer"` fait un gros plan sur un détail puis
     un recul lent. `"centre_fin"` fait un travelling sur une photo large (le
     trio par exemple). Exemple : `boutique/produits/fleur-eternelle/videos/tiktok-3-accroches.json` ;
-  - `texte` : écran uni marine, crème ou orange, pour une accroche ou l'écran
-    final.
+  - `texte` : écran uni brun, crème, sable ou bleu bébé, pour une accroche ou
+    l'écran final.
 - Texte :
   - `ombre` : blanc avec une ombre, pour les photos ;
   - `bandeau` : cases blanches façon TikTok, pour les vraies vidéos.
-- Étiquette : pastille `orange`, `blanc` ou `marine` (prix, nom du modèle).
+- Étiquette : pastille `bleu` (défaut, texte brun), `blanc`, `brun` ou `creme` (prix,
+  nom du modèle). Les anciens noms `orange` et `marine` marchent encore (bleu et brun).
+- Couleurs de la marque depuis le 21/12/2026 : brun, crème, sable et bleu bébé
+  (`scripts/charte.py`, copie de celle de trouvaille-produit).
 - Bruitages fabriqués par le script, libres de droits : `pop`, `clic`, `ding`,
   `whoosh`. Pour les écouter : `audio.py --essai-bruitages DOSSIER`.
 - Accéléré : `"vitesse": 8` sur un clip de construction ou de déballage.

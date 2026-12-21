@@ -12,12 +12,17 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 DOSSIER_POLICES = Path(__file__).resolve().parent.parent / "assets" / "polices"
 
-# Couleurs de la marque
-MARINE = (26, 26, 46)       # #1A1A2E : texte principal, fonds sombres
-ORANGE = (255, 90, 54)      # #FF5A36 : accent (mot clé, prix, bouton)
-CREME = (251, 246, 241)     # #FBF6F1 : fond clair
-BLANC = (255, 255, 255)
-GRIS = (85, 85, 106)        # texte secondaire
+# Couleurs de la marque (depuis le 21/12/2026 : brun, crème et bleu bébé)
+# Une seule couleur vive, le bleu bébé : mot clé, prix, bouton. Il est trop clair pour du texte
+# sur fond clair (1,6:1 sur le crème) : là, il sert de surligneur derrière un texte brun.
+# Sur fond brun, il peut être du texte (≈ 8:1). Jamais de texte blanc sur le bleu (1,7:1).
+BRUN = (59, 36, 24)         # #3B2418 : texte principal, fonds sombres, logo
+CREME = (246, 238, 227)     # #F6EEE3 : fond clair
+SABLE = (234, 221, 203)     # #EADDCB : fonds de blocs et de photos
+BLEU = (156, 196, 232)      # #9CC4E8 : accent
+BLANC = (255, 255, 255)     # cartes posées sur le crème
+GRIS = (107, 79, 58)        # #6B4F3A : texte secondaire (brun clair)
+BORDURE = (227, 213, 195)   # #E3D5C3 : traits fins
 
 _POLICES = {
     # rôle -> fichiers essayés dans l'ordre (dossier de la skill, puis système)
@@ -30,6 +35,9 @@ _POLICES = {
     "texte": ["Inter-Regular.otf",
               "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
               "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
+    "logo": ["Poppins-Bold.ttf",                       # police du vrai logo
+             "InterDisplay-ExtraBold.otf",
+             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"],
 }
 _cache: dict = {}
 
@@ -54,6 +62,17 @@ _EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⌀-⏿⬀-⯿️‍]")
 
 def sans_emoji(texte: str) -> str:
     return re.sub(r"\s{2,}", " ", _EMOJI.sub("", texte)).strip()
+
+
+def est_clair(couleur) -> bool:
+    """Vrai pour un fond clair (crème, sable, blanc, bleu bébé) : on y écrit en brun."""
+    r, g, b = couleur[:3]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 140
+
+
+def texte_sur(fond_couleur):
+    """Couleur de texte lisible sur ce fond : brun sur clair, crème sur foncé."""
+    return BRUN if est_clair(fond_couleur) else CREME
 
 
 # --------------------------------------------------------------------------- images
@@ -89,7 +108,7 @@ def ombre(fond: Image.Image, boite, rayon, flou=22, decalage=10, opacite=34):
     x0, y0, x1, y1 = [int(v) for v in boite]
     calque = Image.new("RGBA", fond.size, (0, 0, 0, 0))
     ImageDraw.Draw(calque).rounded_rectangle(
-        (x0, y0 + decalage, x1, y1 + decalage), int(rayon), fill=(*MARINE, opacite))
+        (x0, y0 + decalage, x1, y1 + decalage), int(rayon), fill=(*BRUN, opacite))
     fond.alpha_composite(calque.filter(ImageFilter.GaussianBlur(flou)))
 
 
@@ -118,7 +137,7 @@ def contour_arrondi(fond: Image.Image, boite, rayon, couleur, epaisseur, finesse
     fond.paste(Image.new("RGBA", (l, h), (*couleur, 255)), (x0, y0), grand.resize((l, h), Image.LANCZOS))
 
 
-def coche(fond: Image.Image, cx, cy, r, couleur=ORANGE, trait=BLANC, finesse=4):
+def coche(fond: Image.Image, cx, cy, r, couleur=BLEU, trait=BRUN, finesse=4):
     """Pastille ronde avec une coche (dessinée, pas besoin de police)."""
     d = int(2 * r * finesse)
     grand = Image.new("RGBA", (d, d), (0, 0, 0, 0))
@@ -130,7 +149,7 @@ def coche(fond: Image.Image, cx, cy, r, couleur=ORANGE, trait=BLANC, finesse=4):
     fond.alpha_composite(petit, (int(cx - r), int(cy - r)))
 
 
-def pastille_numero(fond: Image.Image, cx, cy, r, texte, couleur=MARINE, couleur_texte=BLANC):
+def pastille_numero(fond: Image.Image, cx, cy, r, texte, couleur=BRUN, couleur_texte=CREME):
     d = int(2 * r * 4)
     grand = Image.new("RGBA", (d, d), (0, 0, 0, 0))
     ImageDraw.Draw(grand).ellipse((0, 0, d - 1, d - 1), fill=(*couleur, 255))
@@ -155,7 +174,7 @@ def segments(ligne: str, accent_par_defaut=False):
 
 def lignes_titre(lignes):
     """Prépare des lignes de titre. Sans astérisque nulle part, la dernière ligne
-    (s'il y en a plusieurs) passe en orange."""
+    (s'il y en a plusieurs) passe en accent."""
     if isinstance(lignes, str):
         lignes = [lignes]
     marque = any("*" in l for l in lignes)
@@ -178,9 +197,15 @@ def taille_qui_tient(d, lignes_segs, role, taille, largeur_max, taille_min=18):
     return police(role, taille_min)
 
 
-def dessiner_titre(fond, x, y, lignes, taille, largeur_max, couleur=MARINE, accent=ORANGE,
-                   centre=False, interligne=1.08, ombre_texte=False):
-    """Dessine un titre multi-lignes avec mots en accent. Renvoie le y du bas."""
+def dessiner_titre(fond, x, y, lignes, taille, largeur_max, couleur=BRUN, accent=BLEU,
+                   centre=False, interligne=1.08, ombre_texte=False, surligne=None):
+    """Dessine un titre multi-lignes avec mots en accent. Renvoie le y du bas.
+    Texte foncé (fond clair) : les mots en accent sont surlignés en bleu bébé, texte brun
+    (texte_sur(accent) : toujours lisible, même sur une photo avec surligne=True).
+    Texte clair (fond foncé) : les mots en accent sont écrits en bleu bébé.
+    surligne=True/False force l'un ou l'autre."""
+    if surligne is None:
+        surligne = not est_clair(couleur)
     d = ImageDraw.Draw(fond)
     segs = lignes_titre(lignes)
     f = taille_qui_tient(d, segs, "titre", taille, largeur_max)
@@ -198,8 +223,21 @@ def dessiner_titre(fond, x, y, lignes, taille, largeur_max, couleur=MARINE, acce
         for lx, ly, texte, _ in positions:
             dc.text((lx + 3, ly + 4), texte, font=f, fill=(0, 0, 0, 150), anchor="la")
         fond.alpha_composite(calque.filter(ImageFilter.GaussianBlur(3)))
+    if surligne:
+        _, haut_h, _, bas_h = f.getbbox("H", anchor="la")
+        for lx, ly, texte, acc in positions:
+            if acc and texte.strip():
+                g = len(texte) - len(texte.lstrip())          # pas de surlignage sous les espaces
+                x0 = lx + d.textlength(texte[:g], font=f) - 0.11 * f.size
+                x1 = lx + d.textlength(texte.rstrip(), font=f) + 0.11 * f.size
+                carte(fond, (x0, ly + haut_h - 0.16 * f.size, x1, ly + bas_h + 0.17 * f.size),
+                      0.2 * f.size, accent)
     for lx, ly, texte, acc in positions:
-        d.text((lx, ly), texte, font=f, fill=accent if acc else couleur, anchor="la")
+        if acc:
+            remplissage = texte_sur(accent) if surligne else accent
+        else:
+            remplissage = couleur
+        d.text((lx, ly), texte, font=f, fill=remplissage, anchor="la")
     return yy
 
 
@@ -221,7 +259,7 @@ def mesurer_pilule(d, texte, f, pad=(28, 14)):
     return d.textlength(sans_emoji(texte), font=f) + 2 * pad[0], f.size + 2 * pad[1]
 
 
-def pilule(fond, x, y, texte, f, fond_couleur=None, couleur=MARINE, contour=None, epaisseur=3, pad=(28, 14)):
+def pilule(fond, x, y, texte, f, fond_couleur=None, couleur=BRUN, contour=None, epaisseur=3, pad=(28, 14)):
     """Étiquette arrondie. Renvoie (largeur, hauteur)."""
     d = ImageDraw.Draw(fond)
     texte = sans_emoji(texte)
@@ -234,11 +272,12 @@ def pilule(fond, x, y, texte, f, fond_couleur=None, couleur=MARINE, contour=None
     return w, h
 
 
-def logo(fond, x_droite, y_base, taille=34, couleur=MARINE, nom="Trouvaille"):
-    """« Trouvaille. » avec le point orange, aligné à droite sur la ligne de base y_base."""
+def logo(fond, x_droite, y_base, taille=34, couleur=BRUN, nom="Trouvaille"):
+    """« Trouvaille. » (police du logo), aligné à droite sur la ligne de base y_base.
+    Sur fond clair, tout en brun ; sur fond foncé (couleur claire), le point est bleu bébé."""
     d = ImageDraw.Draw(fond)
-    f = police("titre", taille)
+    f = police("logo", taille)
     w, wp = d.textlength(nom, font=f), d.textlength(".", font=f)
     x = x_droite - w - wp
     d.text((x, y_base), nom, font=f, fill=couleur, anchor="ls")
-    d.text((x + w, y_base), ".", font=f, fill=ORANGE, anchor="ls")
+    d.text((x + w, y_base), ".", font=f, fill=couleur if not est_clair(couleur) else BLEU, anchor="ls")

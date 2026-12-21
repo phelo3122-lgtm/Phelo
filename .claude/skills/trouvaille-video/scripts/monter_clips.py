@@ -23,9 +23,9 @@ Clip :
   fichier / image   une vidéo, ou une photo (fixe, "duree" secondes)
   debut, fin        morceau gardé, en secondes dans le clip d'origine
   vitesse           2 = deux fois plus vite ; 8 = accéléré façon timelapse
-  texte             lignes du titre (*mot* en orange) ; position haut | centre | bas
+  texte             lignes du titre (*mot* en bleu bébé) ; position haut | centre | bas
   style             ombre | bandeau (sinon "style_texte" général, défaut bandeau)
-  etiquette         pastille en bas (prix, nom du modèle) ; style_etiquette orange | blanc | marine
+  etiquette         pastille en bas (prix, nom du modèle) ; style_etiquette bleu | blanc | brun | creme
   garder_son        true pour garder le son du clip (vitesse 0,5 à 2 seulement)
   cadrage           remplir (plein écran, défaut des clips verticaux) | flou (clip
                     entier sur fond flou, défaut des clips horizontaux) ; centre [x, y]
@@ -109,7 +109,7 @@ def segment(clip, i, base: Path, tmp: Path, style_defaut):
     if texte or etiquette:
         png = tmp / f"texte{i}.png"
         calque_texte(texte, etiquette, clip.get("position", "haut"), clip.get("style", style_defaut),
-                     clip.get("style_etiquette", "orange")).save(png)
+                     clip.get("style_etiquette", "bleu")).save(png)
         entrees += ["-loop", "1", "-framerate", str(FPS), "-i", str(png)]
         fondu = "" if i == 0 else "fade=t=in:st=0.1:d=0.3:alpha=1,"
         filtres.append(f"[{idx}:v]format=rgba,{fondu}{RVB_VERS_VIDEO},format=yuva420p[txt]")
@@ -132,7 +132,7 @@ def segment(clip, i, base: Path, tmp: Path, style_defaut):
 def segment_fin(fin, i, tmp: Path, marque):
     duree = round(float(fin.get("duree", 2.5)) * FPS) / FPS
     fond, calque = ecran_texte(fin.get("titre"), fin.get("sous_titre"), fin.get("etiquette"),
-                               fin.get("fond", "marine"), fin.get("logo", True), marque,
+                               fin.get("fond", "brun"), fin.get("logo", True), marque,
                                fin.get("style_etiquette"))
     fond.paste(calque, (0, 0), calque)
     png = tmp / "fin.png"

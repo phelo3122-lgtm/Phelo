@@ -12,8 +12,11 @@ micro-entreprise en franchise de TVA, et les produits viennent d'AliExpress
 fiche prête à vendre, avec des photos propres, un prix qui rapporte, un texte
 honnête et des visuels qui donnent envie. L'utilisateur clique, Claude prépare tout.
 
-Couleurs de la marque : marine `#1A1A2E`, orange `#FF5A36`, crème `#FBF6F1`.
-Police : Inter, fournie dans `assets/polices`.
+Couleurs de la marque (depuis le 21/12/2026) : brun `#3B2418`, crème `#F6EEE3`,
+sable `#EADDCB`, et le bleu bébé `#9CC4E8` comme **seule couleur vive** (mot clé, prix,
+bouton). Le bleu est trop clair pour du texte sur le crème : il y sert de surligneur
+derrière un texte brun. Jamais de texte blanc sur le bleu. Le détail est dans `scripts/charte.py`.
+Polices : Inter pour les textes, Poppins Bold pour le logo, fournies dans `assets/polices`.
 
 ## Parler avec l'utilisateur
 - Réponds en français simple, avec des phrases courtes et des étapes numérotées.
@@ -89,7 +92,7 @@ JSON. Le haut du script donne un exemple complet. Il y a 4 types :
 ```
 python3 scripts/visuels.py produit/visuels.json --sortie produit/
 ```
-Dans un titre, les mots entre `*astérisques*` sont en orange. Un titre fait 2
+Dans un titre, les mots entre `*astérisques*` sont surlignés en bleu bébé. Un titre fait 2
 lignes au plus, et chaque étiquette ou point fait 3 à 6 mots. Ouvre chaque visuel
 pour vérifier le texte et le cadrage. Si une photo est mal coupée, règle
 `"centre": [x, y]`. Écris seulement des informations vérifiées, sans prix barré

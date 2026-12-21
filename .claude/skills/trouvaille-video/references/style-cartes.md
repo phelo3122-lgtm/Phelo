@@ -13,9 +13,18 @@ trio, 15 s, 6 phrases de voix).
 |---|---|
 | Voix Piper robotique | Kokoro, voix ff_siwis, vérifiée par Whisper small |
 | Photos agrandies 1,37 fois : floues | Real-ESRGAN ×4 (`nettete.py`), puis photos toujours réduites à l'affichage |
-| Effets pixel et briques : on dirait un bug | Mouvements doux : carrousel, éventail, cadre orange qui se dessine |
-| Fond crème, photo en bande pleine largeur | Fond bleu nuit (#1A1A2E), cartes arrondies avec ombre, texte crème, prix en orange |
+| Effets pixel et briques : on dirait un bug | Mouvements doux : carrousel, éventail, cadre qui se dessine autour du trio |
+| Fond crème, photo en bande pleine largeur | Fond foncé, cartes arrondies avec ombre, texte crème, prix en couleur vive |
 | Boîte du fournisseur visible, avec sa marque | Recadrage sur le produit (zone `CROP`) |
+
+## Couleurs (depuis le 21/12/2026)
+La v2 était en bleu nuit et orange. Depuis le passage de la marque en brun, crème et bleu bébé :
+- fond brun chocolat `#3B2418` avec un halo caramel derrière les cartes ;
+- texte crème `#F6EEE3` ;
+- bleu bébé `#9CC4E8` pour les prix, le soulignement, le cadre du trio et le point de « Trouvaille. ».
+  Sur le brun, il se lit bien (environ 8:1).
+
+Les couleurs sont en haut de `film_cartes.py` (`BRUN`, `BLEU`, `CREME`, `LUEUR`). Seule l'image change : le son de la v2 sert tel quel.
 
 ## Installation (une fois par session)
 ```
@@ -52,7 +61,7 @@ importent leurs voisins : lance-les avec
 3. **Réglages.** Dans `film_cartes.py`, adapte :
    - `MODELES`, `REGION` et `CROP` (photos et zone gardée) ;
    - `LIGNES` : environ 20 caractères au plus, une ligne à la fois ;
-   - `PRIX` : le prix s'affiche en orange ;
+   - `PRIX` : le prix s'affiche en bleu bébé ;
    - `VOIX` : l'instant où commence chaque phrase ;
    - le calendrier.
 

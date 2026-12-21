@@ -25,8 +25,8 @@ Les chemins d'images du JSON sont relatifs au dossier du JSON. Exemple de spec :
   ]
 }
 
-Titres : une liste de lignes. Les mots entre *astérisques* sont en orange ; sans
-astérisque, la dernière ligne passe en orange. Option "centre": [x, y] (0 à 1) sur
+Titres : une liste de lignes. Les mots entre *astérisques* sont surlignés en bleu bébé ;
+sans astérisque, la dernière ligne l'est. Option "centre": [x, y] (0 à 1) sur
 une photo pour choisir la partie gardée au recadrage. Les emoji sont retirés des
 images (la police n'en a pas).
 """
@@ -41,7 +41,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from charte import (BLANC, CREME, GRIS, MARINE, ORANGE, carte, coche, coller_arrondi,  # noqa: E402
+from charte import (BLANC, BLEU, BRUN, CREME, GRIS, SABLE, carte, coche, coller_arrondi,  # noqa: E402
                     couper_lignes, couvrir, dessiner_titre, logo, mesurer_pilule, ouvrir,
                     pastille_numero, pilule, police, sans_emoji, taille_qui_tient, segments)
 
@@ -92,9 +92,9 @@ def accroche(c: Contexte, v):
                 print(f"  ! étiquette « {t} » ignorée : plus de place", file=sys.stderr)
                 break
             if i == 0:
-                pilule(im, x, y, t, f, fond_couleur=ORANGE, couleur=BLANC, pad=pad)
+                pilule(im, x, y, t, f, fond_couleur=BLEU, couleur=BRUN, pad=pad)
             else:
-                pilule(im, x, y, t, f, couleur=MARINE, contour=MARINE, epaisseur=c.px(3), pad=pad)
+                pilule(im, x, y, t, f, couleur=BRUN, contour=BRUN, epaisseur=c.px(3), pad=pad)
             x += w + c.px(16)
     logo(im, c.S - c.px(56), c.S - c.px(40), c.px(34), nom=c.marque)
     return im
@@ -126,7 +126,7 @@ def etapes(c: Contexte, v):
         lignes = couper_lignes(d, texte, f_p, larg)[:3] if texte else []
         bloc = f_t.size * 1.15 + len(lignes) * f_p.size * 1.35
         ty = (y0 + y1) / 2 - bloc / 2
-        d.text((tx, ty), sans_emoji(titre), font=f_t, fill=MARINE, anchor="la")
+        d.text((tx, ty), sans_emoji(titre), font=f_t, fill=BRUN, anchor="la")
         ty += f_t.size * 1.25
         for l in lignes:
             d.text((tx, ty), l, font=f_p, fill=GRIS, anchor="la")
@@ -163,13 +163,15 @@ def modeles(c: Contexte, v):
         ph = couvrir(c.photo(m["photo"]), int(lc), int(h_photo), tuple(m.get("centre", (0.38, 0.45))))
         coller_arrondi(im, ph, x0, y0, c.px(32), coins=(True, True, False, False))
         f_n = taille_qui_tient(d, [segments(m["nom"])], "gras", c.px(31), lc - c.px(24))
-        d.text((x0 + lc / 2, y0 + h_photo + c.px(44)), sans_emoji(m["nom"]), font=f_n, fill=MARINE, anchor="mm")
-        if m.get("prix"):
-            d.text((x0 + lc / 2, y0 + h_photo + c.px(90)), m["prix"], font=police("titre", c.px(30)),
-                   fill=ORANGE, anchor="mm")
+        d.text((x0 + lc / 2, y0 + h_photo + c.px(42)), sans_emoji(m["nom"]), font=f_n, fill=BRUN, anchor="mm")
+        if m.get("prix"):                     # prix en brun sur une pastille bleu bébé
+            f_p = police("titre", c.px(29))
+            wp, hp = mesurer_pilule(d, m["prix"], f_p, (c.px(18), c.px(8)))
+            pilule(im, x0 + lc / 2 - wp / 2, y0 + h_photo + c.px(92) - hp / 2, m["prix"], f_p,
+                   fond_couleur=BLEU, couleur=BRUN, pad=(c.px(18), c.px(8)))
     if offre:
         y0, y1 = c.S - c.px(290), c.S - c.px(100)
-        carte(im, (c.px(56), y0, c.S - c.px(56), y1), c.px(32), MARINE)
+        carte(im, (c.px(56), y0, c.S - c.px(56), y1), c.px(32), BRUN)
         prix = offre.get("prix", "")
         f_prix = police("titre", c.px(52))
         lp = d.textlength(prix, font=f_prix) + c.px(68) if prix else 0
@@ -178,15 +180,15 @@ def modeles(c: Contexte, v):
         cy = (y0 + y1) / 2
         sous = offre.get("sous_titre", "")
         d.text((c.px(104), cy - (c.px(22) if sous else 0)), sans_emoji(offre["titre"]), font=f_t,
-               fill=BLANC, anchor="lm")
+               fill=CREME, anchor="lm")
         if sous:
             d.text((c.px(104), cy + c.px(30)), sans_emoji(sous), font=police("texte", c.px(29)),
-                   fill=(205, 205, 215), anchor="lm")
+                   fill=SABLE, anchor="lm")
         if prix:
             hp = c.px(100)
             x1 = c.S - c.px(104)
-            carte(im, (x1 - lp, cy - hp / 2, x1, cy + hp / 2), c.px(24), ORANGE)
-            d.text((x1 - lp / 2, cy), prix, font=f_prix, fill=BLANC, anchor="mm")
+            carte(im, (x1 - lp, cy - hp / 2, x1, cy + hp / 2), c.px(24), BLEU)
+            d.text((x1 - lp / 2, cy), prix, font=f_prix, fill=BRUN, anchor="mm")
     logo(im, c.S - c.px(56), c.S - c.px(40), c.px(34), nom=c.marque)
     return im
 
@@ -210,7 +212,7 @@ def liste(c: Contexte, v):
             break
         coche(im, c.px(64) + c.px(22), y + f.size * 0.62, c.px(22))
         for l in lignes:
-            d.text((c.px(64) + c.px(64), y), l, font=f, fill=MARINE, anchor="la")
+            d.text((c.px(64) + c.px(64), y), l, font=f, fill=BRUN, anchor="la")
             y += f.size * 1.3
         y += c.px(22)
     logo(im, c.S - c.px(56), c.S - c.px(40), c.px(34), nom=c.marque)

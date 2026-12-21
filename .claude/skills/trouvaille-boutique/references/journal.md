@@ -69,3 +69,18 @@ Pas repris :
 - maintenir pour confirmer : ralentit l'achat.
 
 Le thème en ligne n'a pas bougé depuis le 15/12. `scripts/optimiser.py` redonne exactement la même copie. La fiche produit et ses animations ne seront visibles en aperçu qu'une fois le produit actif (un brouillon n'apparaît pas sur la boutique).
+
+## 21/12/2026 : couleurs brun, crème et bleu bébé (copie non publiée)
+
+Demandé après un TikTok sur les palettes de couleurs : l'utilisateur aime le brun, le crème et le bleu bébé. Dans « Trouvaille optimisé » seulement (`scripts/optimiser.py`, étape 8) :
+- palette : fond crème `#F6EEE3`, texte brun `#3B2418`, brun secondaire `#6B4F3A`, traits `#E3D5C3`, accent bleu bébé `#9CC4E8` ;
+- boutons d'achat bleu bébé avec texte brun (le blanc serait illisible sur ce bleu) ;
+- modèle choisi : fond sable `#EADDCB` et contour brun de 2 px ;
+- bandeau d'annonces brun, texte crème ; pied de page sable ;
+- nouveau logo brun et icône d'onglet carrée brune (`boutique/marque/`), envoyés dans **Contenu** → **Fichiers** avec `scripts/fichier.py`.
+
+Envoi avec `--only` (`config/settings_data.json`, `sections/header-group.json`, `sections/footer-group.json`), après vérification que la copie n'avait pas été modifiée dans l'éditeur. Contrôle : 50 avertissements Shopify, les mêmes que sur l'original, aucun nouveau. Toute la copie retéléchargée et comparée (509 fichiers).
+
+Fiche fleur éternelle (toujours en brouillon) : visuels 5, 6 et 7 refaits aux nouvelles couleurs (`*-brun.jpg`, recette dans `visuels.json`). Les anciens sont retirés du produit mais restent dans **Contenu** → **Fichiers**. Statut, prix et variantes inchangés.
+
+Le thème en ligne n'a pas bougé : il reste en bleu nuit et orange tant que la copie n'est pas publiée.

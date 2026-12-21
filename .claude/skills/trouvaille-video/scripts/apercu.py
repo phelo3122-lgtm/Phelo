@@ -20,7 +20,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from charte import MARINE, police  # noqa: E402
+from charte import BRUN, police  # noqa: E402
 from video_outils import BAS_LIBRE, DROITE_LIBRE, HAUT_LIBRE, H, L, decrire, filtre_sdr, infos, verifier_ffmpeg  # noqa: E402
 
 
@@ -89,7 +89,7 @@ def main():
         x = marge + (i % col) * (vw + marge)
         y = marge + (i // col) * (vh + legende + marge)
         planche.paste(im.resize((vw, vh)), (x, y))
-        d.text((x + vw / 2, y + vh + 6), f"{t:.1f} s".replace(".", ","), font=f, fill=MARINE, anchor="ma")
+        d.text((x + vw / 2, y + vh + 6), f"{t:.1f} s".replace(".", ","), font=f, fill=BRUN, anchor="ma")
     sortie = Path(a.sortie) if a.sortie else video.with_name(video.stem + "-planche.jpg")
     planche.save(sortie, quality=85)
     print(f"🖼️  {sortie}")

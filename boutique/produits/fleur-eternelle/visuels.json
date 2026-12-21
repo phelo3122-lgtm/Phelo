@@ -1,0 +1,72 @@
+{
+  "marque": "Trouvaille",
+  "taille": 1200,
+  "visuels": [
+    {
+      "type": "accroche",
+      "fichier": "5-cadeau-brun.jpg",
+      "photo": "1-roses-rouges.jpg",
+      "titre": [
+        "Le cadeau qui",
+        "ne fane jamais."
+      ],
+      "etiquettes": [
+        "Saint-Valentin",
+        "Anniversaire",
+        "Fête des mères",
+        "Noël",
+        "Juste pour faire plaisir"
+      ]
+    },
+    {
+      "type": "etapes",
+      "fichier": "6-comment-ca-marche-brun.jpg",
+      "titre": [
+        "Comment *ça marche ?*"
+      ],
+      "etapes": [
+        [
+          "Ouvre la boîte",
+          "Toutes les briques, le socle et la cloche transparente."
+        ],
+        [
+          "Construis ta fleur",
+          "Un moment relaxant, seul, à deux ou en famille."
+        ],
+        [
+          "Expose-la sous sa cloche",
+          "Sans eau, sans entretien. Elle reste belle pour toujours."
+        ]
+      ]
+    },
+    {
+      "type": "modeles",
+      "fichier": "7-choisis-ton-modele-brun.jpg",
+      "titre": [
+        "Choisis *ton modèle*"
+      ],
+      "modeles": [
+        {
+          "photo": "1-roses-rouges.jpg",
+          "nom": "Roses rouges",
+          "prix": "19,99 €"
+        },
+        {
+          "photo": "2-pivoine-rose.jpg",
+          "nom": "Pivoine rose",
+          "prix": "19,99 €"
+        },
+        {
+          "photo": "3-fleurs-roses.jpg",
+          "nom": "Fleurs roses",
+          "prix": "19,99 €"
+        }
+      ],
+      "offre": {
+        "titre": "Le trio : les 3 modèles",
+        "sous_titre": "Un pour toi, deux à offrir.",
+        "prix": "39,99 €"
+      }
+    }
+  ]
+}

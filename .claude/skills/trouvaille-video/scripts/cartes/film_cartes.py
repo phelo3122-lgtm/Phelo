@@ -1,10 +1,10 @@
-"""Vidéo « cartes » : photos nettes sur fond bleu nuit, voix IA, sans effet pixel.
+"""Vidéo « cartes » : photos nettes sur fond brun chocolat, voix IA, sans effet pixel.
 
 Style validé par l'utilisateur le 21/12/2026 (fleur éternelle, version 2).
 Règle visuelle : une collection de cartes qu'on présente comme un jeu de cartes.
   A  carrousel : modèle 1 → 2 → 3 (glissements doux, reflet sur le verre)
   B  la caméra recule : les 3 cartes forment un éventail, chacune se soulève à son tour
-  C  l'éventail se redresse en lot de 3, un cadre orange se dessine autour (le trio)
+  C  l'éventail se redresse en lot de 3, un cadre bleu bébé se dessine autour (le trio)
   D  « Lien en bio » + marque, fin immobile
 
 Photos : agrandies ×4 par nettete.py (Real-ESRGAN) puis toujours réduites à l'affichage.
@@ -41,9 +41,12 @@ import stage  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 DUREE = 14.9
-MARINE = (26, 26, 46)
-ORANGE = (255, 90, 54)
-CREME = (251, 246, 241)
+# Charte Trouvaille (depuis le 21/12/2026) : brun, crème, bleu bébé. Le bleu est la seule
+# couleur vive : prix, cadre du trio, point de la marque. Il se lit bien sur le brun (≈ 8:1).
+BRUN = (59, 36, 24)            # #3B2418 : fond
+BLEU = (156, 196, 232)         # #9CC4E8 : accent
+CREME = (246, 238, 227)        # #F6EEE3 : texte
+LUEUR = (196, 140, 96)         # halo caramel derrière les cartes
 ICI = Path(__file__).resolve().parent
 POLICE = str(ICI.parents[1] / "assets" / "polices" / "Inter-Medium.otf")   # Cinetic : regular ou medium
 MODELES = ("1-roses-rouges", "2-pivoine-rose", "3-fleurs-roses")          # <nom>-x4.png dans CARTES_PHOTOS
@@ -53,7 +56,7 @@ T_SW, D_SW = (1.95, 4.05), .50            # glissements du carrousel
 T_FAN, D_FAN = 6.20, .80                  # recul en éventail
 T_VAGUE = (7.00, 7.22, 7.44)              # chaque carte se soulève
 T_TRIO, D_TRIO = 9.25, .60                # l'éventail se redresse
-T_CADRE, D_CADRE = 9.55, .75              # cadre orange
+T_CADRE, D_CADRE = 9.55, .75              # cadre bleu bébé
 T_REFLETS = ((.75, 0), (2.85, 1), (4.95, 2))   # (début, carte), 0,7 s chacun
 T_REFLETS_GROUPE = (8.30, 11.00)          # reflet sur l'éventail, puis sur le trio (0,9 s)
 DERIVE_EVENTAIL, DERIVE_TRIO = .03, .035  # lent rapprochement pendant les tenues
@@ -137,9 +140,9 @@ ECH = sk.SamplingOptions(sk.CubicResampler.CatmullRom())
 def fond():
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.hypot((xx - 540) / 620, (yy - CY) / 900)
-    base = np.array(MARINE, np.float32) * (0.78 + 0.34 * np.exp(-r ** 2 * 1.4))[..., None]
+    base = np.array(BRUN, np.float32) * (0.78 + 0.34 * np.exp(-r ** 2 * 1.4))[..., None]
     lueur = np.exp(-(np.hypot((xx - 540) / 520, (yy - CY) / 640)) ** 2 * 1.6)[..., None]
-    img = base + (np.array(ORANGE, np.float32) - base) * (.075 * lueur)
+    img = base + (np.array(LUEUR, np.float32) - base) * (.10 * lueur)
     vig = np.clip(1 - .28 * (np.hypot((xx - 540) / 760, (yy - 960) / 1250) ** 2.2), .6, 1)
     img *= vig[..., None]
     rng = np.random.default_rng(3)
@@ -178,7 +181,7 @@ def dessiner_carte(c, k, cx, cy, s, angle=0.0, zoom=1.0, foyer=(.5, .42), voile=
     c.clipRRect(rr, True)
     c.drawImageRect(img, sk.Rect.MakeXYWH(sx, sy, sw, sh), dst, ECH)
     if voile > 0:
-        c.drawRect(dst, sk.Paint(Color=argb(MARINE, 255 * voile)))
+        c.drawRect(dst, sk.Paint(Color=argb(BRUN, 255 * voile)))
     if reflet is not None and 0 < reflet < 1:
         c.save()
         c.rotate(18)
@@ -294,7 +297,7 @@ def dessiner_ligne(c, k, dy=0.0, alpha=255):
     c.translate(0, dy)
     c.drawPath(RUNS[k].path, sk.Paint(AntiAlias=True, Color=argb(CREME, alpha)))
     if k in ACCENTS:
-        c.drawPath(ACCENTS[k].path, sk.Paint(AntiAlias=True, Color=argb(ORANGE, alpha)))
+        c.drawPath(ACCENTS[k].path, sk.Paint(AntiAlias=True, Color=argb(BLEU, alpha)))
     c.restore()
 
 
@@ -326,13 +329,13 @@ def texte(c, t):
         p = sortie((t - SOULIGNE[k]) / .38)
         y = b + 20
         c.drawLine(l + 3, y, l + 3 + (r - l - 6) * p, y,
-                   sk.Paint(AntiAlias=True, Color=argb(ORANGE), StrokeWidth=6, StrokeCap=sk.Paint.kRound_Cap))
+                   sk.Paint(AntiAlias=True, Color=argb(BLEU), StrokeWidth=6, StrokeCap=sk.Paint.kRound_Cap))
     if t >= T_MARQUE:
         u = kn._remaining(t - T_MARQUE, .06)
         kn.Reading(ink=MARQUE, dx=0, dy=20 * u, remaining=u).draw(
             c, argb(CREME), start_color=argb(CREME, 0), blur=8)
         kn.Reading(ink=POINT, dx=0, dy=20 * u, remaining=u).draw(
-            c, argb(ORANGE), start_color=argb(ORANGE, 0), blur=8)
+            c, argb(BLEU), start_color=argb(BLEU, 0), blur=8)
 
 
 def cadre(c, t, etats):
@@ -361,11 +364,11 @@ def cadre(c, t, etats):
                 morceau = sk.Path()
                 if m.getSegment(a2, b2, morceau, True):
                     morceaux.append(morceau)
-    halo = sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=10, Color=argb(ORANGE, 70),
+    halo = sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=10, Color=argb(BLEU, 70),
                     StrokeCap=sk.Paint.kRound_Cap)
     halo.setMaskFilter(sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, 8))
     trait = sk.Paint(AntiAlias=True, Style=sk.Paint.kStroke_Style, StrokeWidth=4.5,
-                     Color=argb(ORANGE), StrokeCap=sk.Paint.kRound_Cap)
+                     Color=argb(BLEU), StrokeCap=sk.Paint.kRound_Cap)
     for morceau in morceaux:
         c.drawPath(morceau, halo)
     for morceau in morceaux:
@@ -468,7 +471,7 @@ def piste(voix_dossier, sortie_wav):
     for k, a in enumerate(T_VAGUE):                                              # vague : do mi sol
         poser(bus_fx, cloche((1046.5, 1318.5, 1568.0)[k], .9), a + .12, .38)
     poser(bus_fx, souffle(rng, D_TRIO + .1, 400, 3000, .7), T_TRIO - .03, .6)   # redressement
-    for j, f in enumerate((1568.0, 2093.0)):                                     # cadre orange
+    for j, f in enumerate((1568.0, 2093.0)):                                     # cadre du trio
         poser(bus_fx, cloche(f, .8), T_CADRE + .25 + .3 * j, .26)
     for f in ROULEMENTS:                                                         # lignes
         poser(bus_fx, tic(rng, rng.uniform(2400, 2900)), f + .05, .22)
