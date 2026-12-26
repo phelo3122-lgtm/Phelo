@@ -103,6 +103,8 @@ importent leurs voisins : lance-les avec
   - Demande l'accord du vendeur pour ses photos (message type dans `tournage.md`).
 
 ## Vidéo de la carte du ciel (`film_ciel.py`, 26/12/2026)
+Validée par l'utilisateur dès la première version envoyée : « Tout est bien ».
+
 Même marque et mêmes règles, mais sans photo : tout est dessiné à partir de
 `boutique/carte-du-ciel`. Une seule idée, un long recul sans coupe de 17 s :
 
