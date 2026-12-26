@@ -31,6 +31,18 @@ MARQUES = [
     "star wars", "harry potter", "pokemon", "pikachu", "minecraft", "hello kitty", "labubu",
     "pop mart", "sanrio", "super mario", "zelda", "spider-man", "spiderman", "batman", "naruto",
     "dragon ball", "squishmallow", "jellycat", "funko", "nerf", "tamagotchi", "sylvanian",
+    # Autres licences vues dans les exports AliExpress (« marval », « naruta » : fautes voulues)
+    "joy con", "tiffany", "van cleef", "bulgari", "bvlgari", "versace", "burberry",
+    "vivienne westwood", "chrome hearts", "kuromi", "cinnamoroll", "takara tomy", "beyblade",
+    "bandai", "gundam", "kayou", "my little pony", "gabby dollhouse", "paw patrol", "peppa pig",
+    "bluey", "bubu dudu", "snoopy", "minions", "roblox", "fortnite", "skibidi", "edgerunners",
+    "genshin", "lightning mcqueen", "chick hicks", "miss fritter", "marval", "deadpool",
+    "iron man", "avengers", "superman", "killer croc", "harried potter", "hogwarts", "gryffindor",
+    "slytherin", "hermione", "malfoy", "lord of the rings", "olog hai", "hunger games",
+    "vampire diaries", "breaking bad", "stranger things", "squid game", "game of thrones",
+    "charizard", "eevee", "mewtwo", "naruta", "akatsuki", "kakashi", "saiyan", "luffy",
+    "jujutsu kaisen", "demon slayer", "kimetsu", "sailor moon", "ghibli", "totoro", "hatsune miku",
+    "evangelion",
     # Voitures (les maquettes « voiture de sport » copient souvent ces marques)
     "bugatti", "ferrari", "lamborghini", "porsche", "mercedes", "bmw", "audi", "tesla", "mclaren",
     "bentley", "rolls royce",

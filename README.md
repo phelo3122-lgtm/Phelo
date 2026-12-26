@@ -4,7 +4,7 @@ Le bot :
 1. **cherche** les produits les plus vendus sur AliExpress (triés par ventes récentes), par mot-clé ou par catégorie ;
 2. **calcule le prix de revente** qui couvre le produit, la livraison, les frais de paiement et la pub, et qui garde ta marge ;
 3. **note chaque produit sur 100** (demande, avis, bénéfice, prix « d'achat impulsif » entre 15 et 45 €) ;
-4. **signale les risques** : marques déposées (contrefaçon), avis moyens, produits pas rentables ;
+4. **signale les risques** et met en bas du classement ce qu'il faut écarter : marques et licences (contrefaçon), santé, cosmétique, produits pas rentables ;
 5. **crée 3 fichiers** dans `resultats/` :
    - `rapport.html` : le classement avec les liens fournisseurs, à ouvrir dans ton navigateur ;
    - `resultats.csv` : tout le tableau, à ouvrir dans Excel ou Google Sheets ;
@@ -12,7 +12,7 @@ Le bot :
    - `top.md` : le top 10 en résumé (sert à la notification quotidienne) ;
    - `produits.json` : le top 30 avec toutes les photos du vendeur, pour créer les fiches Shopify.
 
-Il signale aussi les **catégories réglementées** : électrique (marquage CE + DEEE), jouet ou enfant (CE jouet), cosmétique, alimentaire ou santé.
+Il signale aussi les **catégories réglementées** : électrique (marquage CE + DEEE) et jouet ou enfant (CE jouet) perdent 10 points chacune, parce qu'elles demandent des formalités. Cosmétique, alimentaire, santé et « argent 925 » sont à écarter.
 
 ## 1. Tester tout de suite (sans compte)
 
@@ -74,7 +74,7 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 Formule utilisée :
 `prix = (achat + livraison + pub + frais fixe) / (1 − frais % − marge %)`. Le prix est arrondi en X,99 et ne descend jamais sous 2,5 × le prix d'achat. Le « prix barré » vaut prix × 1,6. Il n'est **pas** mis dans l'export Shopify par défaut : en France, un prix barré doit être le prix le plus bas pratiqué dans les 30 jours avant la promo, sinon c'est une pratique commerciale trompeuse.
 
-Les produits qui citent une marque déposée (LEGO, Apple, Nike, Bugatti, Disney…) sont signalés « marque déposée » et retirés de l'export Shopify : ce sont presque toujours des contrefaçons.
+Les produits qui citent une marque ou une licence (LEGO, Apple, Bugatti, Disney, Pokémon, One Piece, Harry Potter…) sont signalés, mis en bas du classement, et retirés du top et de l'export Shopify : ce sont presque toujours des contrefaçons. Le bot ne lit que les titres : **regarde toujours la photo**, un vendeur peut appeler « robot mignon » un personnage de film.
 
 ## 4. Lancement automatique chaque matin (GitHub, sans ordinateur)
 

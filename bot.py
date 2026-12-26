@@ -271,6 +271,14 @@ def calculer_score(p: Produit):
     p.score = round(demande + confiance + rentab + impulsif, 1)
 
 
+# Un produit avec une de ces alertes finit en bas du classement, hors du top et de l'export Shopify.
+MOTS_A_ECARTER = ("contrefaçon", "à éviter", "pas rentable")
+
+
+def a_ecarter(p: Produit):
+    return any(mot in alerte for alerte in p.alertes for mot in MOTS_A_ECARTER)
+
+
 def analyser(bruts, cfg):
     produits = []
     for b in bruts:
@@ -302,10 +310,14 @@ def analyser(bruts, cfg):
         marque = marque_detectee(p.titre)
         if marque:
             p.alertes.append(f"marque déposée ({marque}) : risque contrefaçon")
+        elif _MOTIF_LICENCES.search(sans_accents(p.titre)):
+            p.alertes.append("licence probable (animé, film ou jeu) : risque contrefaçon")
         p.alertes.extend(risques_reglementaires(p.titre))
         calculer_score(p)
+        # Électrique, jouet : vendable, mais avec des formalités en plus
+        p.score = round(p.score - 10 * sum("obligatoires" in a for a in p.alertes), 1)
         produits.append(p)
-    produits.sort(key=lambda x: x.score, reverse=True)
+    produits.sort(key=lambda x: (a_ecarter(x), -x.score))
     return produits
 
 
@@ -313,15 +325,30 @@ def analyser(bruts, cfg):
 MARQUES = [
     # High-tech
     "apple", "iphone", "airpods", "ipad", "samsung", "sony", "playstation", "xbox",
-    "nintendo", "dyson", "bose", "jbl", "beats", "gopro",
+    "nintendo", "joy con", "dyson", "bose", "jbl", "beats", "gopro",
     # Mode et luxe
     "nike", "adidas", "jordan", "yeezy", "puma", "new balance", "lacoste",
     "ralph lauren", "the north face", "moncler", "gucci", "louis vuitton", "chanel",
-    "dior", "hermes", "prada", "balenciaga", "rolex", "cartier", "stanley",
+    "dior", "hermes", "prada", "balenciaga", "rolex", "cartier", "stanley", "pandora",
+    "swarovski", "tiffany", "van cleef", "bulgari", "bvlgari", "versace", "burberry",
+    "vivienne westwood", "chrome hearts", "ray ban", "crocs", "ugg",
     # Jouets, licences et personnages
-    "lego", "lepin", "playmobil", "barbie", "hot wheels", "disney", "marvel",
-    "star wars", "harry potter", "pokemon", "minecraft", "hello kitty", "labubu",
-    "pop mart", "sanrio", "super mario",
+    "lego", "lepin", "duplo", "ninjago", "playmobil", "barbie", "hot wheels", "disney",
+    "star wars", "minecraft", "hello kitty", "labubu", "pop mart", "sanrio", "kuromi",
+    "cinnamoroll", "super mario", "zelda", "takara tomy", "beyblade", "bandai", "gundam",
+    "kayou", "my little pony", "gabby dollhouse", "paw patrol", "peppa pig", "bluey",
+    "squishmallow", "jellycat", "sylvanian", "funko", "nerf", "tamagotchi", "bubu dudu",
+    "snoopy", "minions", "roblox", "fortnite", "skibidi", "edgerunners", "genshin",
+    "lightning mcqueen", "chick hicks", "miss fritter",
+    # Films et séries (« marval », « harried potter » : fautes faites exprès par des vendeurs)
+    "marvel", "marval", "spider man", "deadpool", "iron man", "avengers", "batman", "superman",
+    "killer croc", "harry potter", "harried potter", "hogwarts", "gryffindor", "slytherin",
+    "hermione", "malfoy", "lord of the rings", "olog hai", "hunger games", "vampire diaries",
+    "breaking bad", "stranger things", "squid game", "game of thrones",
+    # Mangas et animés
+    "pokemon", "pikachu", "charizard", "eevee", "mewtwo", "naruto", "naruta", "akatsuki",
+    "kakashi", "dragon ball", "saiyan", "luffy", "jujutsu kaisen", "demon slayer", "kimetsu",
+    "sailor moon", "ghibli", "totoro", "hatsune miku", "evangelion",
     # Voitures (les maquettes et sets "voiture de sport" copient souvent ces marques)
     "bugatti", "ferrari", "lamborghini", "porsche", "mercedes", "bmw", "audi",
     "tesla", "mclaren", "bentley", "rolls royce",
@@ -337,6 +364,10 @@ _MOTIF_MARQUES = re.compile(
     r"\b(" + "|".join(re.escape(m).replace(r"\ ", r"[\s-]?") for m in MARQUES) + r")s?\b")
 
 
+# Ces mots annoncent presque toujours un personnage sous licence, même sans nom de marque.
+_MOTIF_LICENCES = re.compile(r"\b(animes?|mangas?|cosplay|movies?)\b")
+
+
 def marque_detectee(titre):
     """Renvoie la marque trouvée dans le titre (mot entier, sans accents), sinon ''."""
     trouve = _MOTIF_MARQUES.search(sans_accents(titre))
@@ -348,7 +379,8 @@ RISQUES = [
     (r"usb|led|rechargeables?|batter(y|ies|ie)|piles?|electriques?|electric|lampes?|lamps?|veilleuses?"
      r"|chargeurs?|bluetooth|enceintes?|speakers?|projecteurs?|projectors?|humidifi\w*"
      r"|massage\w*|connecte\w*|smart|montres?|watch(es)?|fontaines?|blenders?|mixeurs?|ecouteurs?"
-     r"|earbuds?|headphones?|casques?|ventilateurs?|fans?",
+     r"|earbuds?|headphones?|casques?|ventilateurs?|(electric|cooling|desk|mini|portable|handheld|neck) fans?"
+     r"|night[\s-]?lights?|(string|fairy|strip) lights?",
      "électrique : marquage CE + inscription DEEE (éco-organisme) obligatoires"),
     (r"kids?|child|children|baby|bebes?|toddlers?|enfants?|toys?|jouets?",
      "jouet ou enfant : marquage CE jouet et avertissements obligatoires"),
@@ -357,6 +389,8 @@ RISQUES = [
     (r"food|teas?|supplements?|capsules?|vitamins?|alimentaires?|complements?|medical|medicale?s?|therap\w*"
      r"|posture|correcteurs?|orthopedi\w*|minceur|slimming",
      "alimentaire ou santé : à éviter"),
+    (r"s?925|sterling",
+     "argent 925 annoncé : souvent faux à petit prix, et déclaration au bureau de garantie : à éviter"),
 ]
 _MOTIFS_RISQUES = [(re.compile(r"\b(" + m + r")\b"), texte) for m, texte in RISQUES]
 
@@ -407,8 +441,7 @@ def export_shopify(produits, chemin, top=20, prix_barre=False):
     with open(chemin, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=colonnes)
         w.writeheader()
-        for p in [x for x in produits if "pas rentable" not in x.alertes
-                  and not any("marque" in a for a in x.alertes)][:top]:
+        for p in produits[:top]:
             ascii_ = unicodedata.normalize("NFKD", p.titre.lower()).encode("ascii", "ignore").decode()
             handle = "-".join("".join(c if c.isalnum() else " " for c in ascii_).split())[:60].strip("-")
             w.writerow({
@@ -495,7 +528,8 @@ def export_html(produits, chemin, devise):
 </style></head><body>
 <h1>Produits gagnants</h1>
 <p class="sub">{len(produits)} produits analysés le {time.strftime('%d/%m/%Y à %H:%M')} — triés par score
-(demande, avis, rentabilité, prix d'achat impulsif). Coût = produit + livraison.</p>
+(demande, avis, rentabilité, prix d'achat impulsif), les produits à écarter en bas.
+Coût = produit + livraison.</p>
 <div class="wrap"><table>
 <tr><th>#</th><th></th><th>Produit</th><th>Score</th><th>Ventes 30j</th><th>Avis</th>
 <th>Coût</th><th>Prix de vente</th><th>Bénéfice net</th></tr>
@@ -559,14 +593,16 @@ def main():
 
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
     export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
-    export_shopify(produits, os.path.join(args.sortie, "shopify_import.csv"),
+    bons = [p for p in produits if not a_ecarter(p)]
+    export_shopify(bons, os.path.join(args.sortie, "shopify_import.csv"),
                    prix_barre=cfg["prix_barre_shopify"])
-    export_markdown(produits, os.path.join(args.sortie, "top.md"), args.devise, args.demo)
-    export_json(produits, os.path.join(args.sortie, "produits.json"), recherches, args.demo)
+    export_markdown(bons, os.path.join(args.sortie, "top.md"), args.devise, args.demo)
+    export_json(bons, os.path.join(args.sortie, "produits.json"), recherches, args.demo)
 
-    print(f"\n{len(produits)} produits retenus sur {len(bruts)}. Top 10 :\n")
+    print(f"\n{len(bons)} produits retenus sur {len(bruts)} "
+          f"({len(produits) - len(bons)} à écarter : contrefaçon, santé…). Top 10 :\n")
     print(f"{'Score':>5}  {'Coût':>7}  {'Vente':>7}  {'Bénéf.':>7}  {'Ventes':>7}  Produit")
-    for p in produits[:10]:
+    for p in bons[:10]:
         print(f"{p.score:>5}  {p.prix_achat + p.livraison:>7.2f}  {p.prix_vente:>7.2f}  "
               f"{p.benefice_net:>+7.2f}  {p.ventes_30j:>7}  {p.titre[:50]}")
     print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, "

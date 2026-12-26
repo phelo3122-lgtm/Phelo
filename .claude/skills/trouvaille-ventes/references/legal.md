@@ -43,10 +43,24 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
 - Les e-mails de prospection seulement aux personnes qui ont accepté, avec un
   lien de désinscription (Shopify Email le gère).
 
+## Douane sur les petits colis (depuis 2026)
+- Un colis envoyé de Chine à un client paie **3 € de droit de douane par type de
+  produit** (depuis le 1er juillet 2026, colis jusqu'à 150 €) **+ 2 € de frais de
+  traitement** (depuis le 1er novembre 2026). Source : douane.gouv.fr, « Petits
+  colis : ce qui change pour vos achats en ligne ». À revérifier : mesure transitoire.
+- C'est la plateforme ou le vendeur qui paie, et il peut le répercuter dans le prix.
+  Sur un panier AliExpress vérifié en décembre 2026, tout était déjà compris
+  (« Prix TTC »). Toujours prendre comme coût le **total de la page de paiement** pour
+  une livraison en France, jamais le prix affiché dans une liste ou un export.
+- Ces frais visent les ventes faites avant l'arrivée du produit dans l'UE. Un produit
+  **déjà stocké en Europe** est livré plus vite et n'est en principe pas concerné : à
+  prix proche, le préférer (filtre « Expédié depuis »).
+
 ## Produits à éviter quand on débute
 Cosmétiques, compléments alimentaires, produits pour bébés de moins de 3 ans,
 appareils médicaux, objets ressemblant à des armes, électrique et batteries sans
-documentation CE claire. Ces produits sont très réglementés, souvent bloqués par
+documentation CE claire, bijoux annoncés « argent 925 » (souvent faux à petit prix, et
+vendre de l'argent demande une déclaration au bureau de garantie de la douane). Ces produits sont très réglementés, souvent bloqués par
 les plateformes publicitaires, et risquent une saisie en douane.
 
 ## URSSAF et comptabilité

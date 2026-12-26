@@ -55,6 +55,10 @@ trouver les plus récentes.
 python3 scripts/prix.py --achat 6.59                    # prix conseillé
 python3 scripts/prix.py --achat 6.59 --prix 19.99 --lot 3 --prix-lot 39.99
 ```
+`--achat` et `--livraison` se lisent sur la **page de paiement** AliExpress (livraison en
+France, frais de douane compris), pas sur une liste ni un export Portals : le total y est
+souvent plus haut.
+
 Résume en 3 lignes : prix conseillé, bénéfice par vente sans pub et avec pub, et
 coût de pub maximum par vente. Les réglages par défaut sont prudents (frais de
 paiement 3 % + 0,30 €, URSSAF 12,4 %, pub 6 € par vente). Change-les avec les
