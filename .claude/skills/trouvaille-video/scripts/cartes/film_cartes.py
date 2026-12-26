@@ -68,8 +68,8 @@ SOULIGNE = {3: 7.75, 4: 10.05}            # soulignement du prix
 VOIX = (0.25, 2.25, 4.30, 6.50, 9.45, 12.35)
 
 LIGNES = ["Ne se fane jamais.", "Pièce par pièce.", "Zéro entretien.",
-          "3 modèles · 19,99 €", "Le trio · 39,99 €", "Lien en bio"]
-PRIX = {3: "19,99 €", 4: "39,99 €"}
+          "3 modèles · 19,99 €", "Le trio · 44,99 €", "Lien en bio"]
+PRIX = {3: "19,99 €", 4: "44,99 €"}
 TY = 330
 
 # ---------- cartes ----------

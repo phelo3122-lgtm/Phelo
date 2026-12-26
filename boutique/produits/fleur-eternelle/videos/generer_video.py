@@ -16,7 +16,7 @@ S=[('1-roses-rouges.jpg',[('Le cadeau qui',WHITE),('ne fane jamais',OR)],'',3.0)
    ('1-roses-rouges.jpg',[('À construire',WHITE),('soi-même',OR)],'Roses rouges',2.6),
    ('2-pivoine-rose.jpg',[('À construire',WHITE),('soi-même',OR)],'Pivoine rose',2.6),
    ('3-fleurs-roses.jpg',[('À construire',WHITE),('soi-même',OR)],'Fleurs roses',2.6),
-   ('4-le-trio.jpg',[('Les 3 modèles',WHITE),('39,99 €',OR)],'Trouvaille — lien en bio',3.4)]
+   ('4-le-trio.jpg',[('Les 3 modèles',WHITE),('44,99 €',OR)],'Trouvaille — lien en bio',3.4)]
 def card(img,t,label,top):
     fr=bg_for(img)
     z=1.0+0.06*t  # slow zoom

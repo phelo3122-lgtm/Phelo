@@ -53,7 +53,7 @@ connus, M3121 inconnu → on n'a pas affiché les pièces dans les visuels.
 - Valeurs en français simple (« Roses rouges », pas « M3118 »).
 - Lot (« Le trio (les 3 modèles) ») : augmente le panier moyen. Prix calculé avec
   `scripts/prix.py --lot 3`. Réduction réelle par rapport à l'achat séparé : on peut
-  l'écrire (« 3 pour 39,99 € au lieu de 59,97 € séparément ») car les deux prix sont
+  l'écrire (« 3 pour 44,99 € au lieu de 59,97 € séparément ») car les deux prix sont
   vraiment pratiqués en même temps.
 
 ## Prix : règles légales (France)

@@ -53,12 +53,14 @@ trouver les plus récentes.
 ### 3. Calculer le prix
 ```
 python3 scripts/prix.py --achat 6.59                    # prix conseillé
-python3 scripts/prix.py --achat 6.59 --prix 19.99 --lot 3 --prix-lot 39.99
+python3 scripts/prix.py --achat 6.59 --livraison 1.99 --prix 19.99 --lot 3 --livraison-lot 0 --prix-lot 44.99
 ```
 Les chiffres se lisent sur la **page de paiement** AliExpress (livraison en France), pas sur
 une liste ni un export Portals. Dans `--livraison`, additionne « Frais de livraison » et
 « Frais d'import estimés » : environ 6 € de plus si le colis part de Chine, 0 s'il est déjà
 en Europe. Si l'import apparaît, cherche d'abord le même produit expédié depuis l'Europe.
+Les fournisseurs européens déjà comparés (prix, port, conditions, bénéfices) sont dans
+`references/fournisseurs-europe.md` : lis-le avant de chercher un nouveau produit.
 
 Résume en 3 lignes : prix conseillé, bénéfice par vente sans pub et avec pub, et
 coût de pub maximum par vente. Les réglages par défaut sont prudents (frais de

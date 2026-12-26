@@ -66,7 +66,7 @@ attendant la capture de l'utilisateur avant la suivante. Noms de boutons en **gr
 
 ## 6. Photos et prix des variantes
 - Écran **Variantes** : chaque variante a un carré gris (image) et un prix.
-- Toucher une variante → **Prix** / **Coût par article** (ex. lot de 3 : `39,99` et
+- Toucher une variante → **Prix** / **Coût par article** (ex. lot de 3 : `44,99` et
   coût total) → carré image → choisir parmi les photos déjà ajoutées (ou **⊕** pour
   une nouvelle).
 - Dans la liste, la vignette d'une image large est coupée en carré : normal, la

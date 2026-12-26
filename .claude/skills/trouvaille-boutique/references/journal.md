@@ -96,3 +96,11 @@ L'utilisateur a validé l'aperçu (captures de l'accueil) et répondu « oui » 
 - Vérifié sur la page d'attente publique : nouveau logo, nouvelle icône d'onglet, couleurs brun, crème et bleu bébé, plus aucune trace de l'orange.
 
 La boutique reste protégée par mot de passe : rien n'est visible des clients avant l'ouverture.
+
+## 26/12/2026 : trio à 44,99 € et fournisseurs européens
+
+L'utilisateur a demandé le meilleur bénéfice possible, sans douane ni frais en plus.
+- **Fleur éternelle (toujours en brouillon)** : le trio passe de 39,99 € à **44,99 €**, soit environ 18 € par vente avant la pub au lieu d'environ 14 €. Une fleur seule reste à 19,99 €, car des modèles proches se vendent 16 à 21 € sur Amazon.fr. Description, visuel « choisis ton modèle » et vidéo refaits au nouveau prix. L'ancien visuel est retiré du produit, il reste dans **Contenu** → **Fichiers**. Relu dans Shopify après l'envoi : prix, texte et 7 images corrects.
+- **Fournisseurs** : comparatif dans `trouvaille-produit/references/fournisseurs-europe.md` et dans la page `boutique/outils/fournisseurs-sans-douane/`.
+- **Idée proposée, rien de créé dans Shopify** : la carte du ciel personnalisée (`boutique/carte-du-ciel/`), imprimée en France par TPOP. Pour les champs du client (prénoms, date, heure, ville), le thème en ligne contient déjà le bloc `blocks/product-custom-property.liquid`.
+- **Reste à faire par l'utilisateur** : un seul tarif de livraison à 0 € pour la France. Relu ce jour : Standard 7,99 € (gratuite dès 65 €) et Express 10,99 €, alors que la fiche annonce la livraison offerte.

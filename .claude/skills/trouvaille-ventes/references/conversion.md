@@ -49,7 +49,7 @@ presque gagnée : le client a déjà choisi.
       paiement accéléré dans le panier et sur la page produit.
 - [ ] 3 phrases rassurantes et vraies sous le bouton : livraison (offerte si
       c'est vrai), retours sous 14 jours, paiement sécurisé avec les icônes.
-- [ ] L'économie réelle affichée, par exemple pour un lot : « 3 pour 39,99 € au
+- [ ] L'économie réelle affichée, par exemple pour un lot : « 3 pour 44,99 € au
       lieu de 59,97 € ».
 - [ ] Plus tard, avec plusieurs produits : un petit article à ajouter dans le
       panier (« produits complémentaires » de l'app gratuite Search & Discovery).

@@ -19,7 +19,7 @@ Les chemins d'images du JSON sont relatifs au dossier du JSON. Exemple de spec :
     {"type": "modeles", "fichier": "7-choisis-ton-modele.jpg", "titre": ["Choisis *ton modèle*"],
      "modeles": [{"photo": "1-roses-rouges.jpg", "nom": "Roses rouges", "prix": "19,99 €"}],
      "offre": {"titre": "Le trio : les 3 modèles", "sous_titre": "Un pour toi, deux à offrir.",
-               "prix": "39,99 €"}},
+               "prix": "44,99 €"}},
     {"type": "liste", "fichier": "8-contenu.jpg", "photo": "1-roses-rouges.jpg",
      "titre": ["Ce que *tu reçois*"], "points": ["Toutes les briques", "Le socle et la cloche"]}
   ]

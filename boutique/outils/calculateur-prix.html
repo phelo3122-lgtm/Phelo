@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculateur de prix Trouvaille</title>
-<meta name="claude:search" content="Calculateur de prix de vente pour une petite boutique en ligne. On saisit le prix d'achat chez le fournisseur et la livraison ; la page donne un prix conseillé arrondi à ,99, le minimum rentable, les frais, les cotisations et le bénéfice avec ou sans publicité, et le prix d'une offre groupée. Formulaire sur fond crème avec un bandeau bleu nuit et des barres de répartition orange. Aussi appelé simulateur de marge ou calculette de rentabilité.">
+<meta name="claude:search" content="Calculateur de prix de vente pour une petite boutique en ligne. On saisit le prix d'achat chez le fournisseur, la livraison et si le colis part de Chine (douane) ; la page donne un prix conseillé arrondi à ,99, le minimum rentable, les frais, les cotisations et le bénéfice avec ou sans publicité, et le prix d'une offre groupée. Formulaire sur fond crème avec un bandeau brun et des barres de répartition brunes et bleu clair. Aussi appelé simulateur de marge ou calculette de rentabilité.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBF6F1;--ink:#1A1A2E;--panel:#fff;--line:#E9DFD4;--mute:#55556A;--band:#1A1A2E;--acc:#FF5A36;--soft:#FFE3DC;--bad:#C62828;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12121F;--ink:#F4EFEA;--panel:#1C1C33;--line:#2D2D4A;--mute:#B4B1C4;--band:#23234A;--soft:#4A2620;--bad:#FF8A80;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#12121F;--ink:#F4EFEA;--panel:#1C1C33;--line:#2D2D4A;--mute:#B4B1C4;--band:#23234A;--soft:#4A2620;--bad:#FF8A80;color-scheme:dark}
+:root{--bg:#F6EEE3;--ink:#3B2418;--panel:#FFFBF5;--line:#E3D5C3;--mute:#6B4F3A;--band:#3B2418;--acc:#9CC4E8;--soft:#EADDCB;--bad:#A8321E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#21130C;--ink:#F6EEE3;--panel:#2E1B11;--line:#4F3525;--mute:#CDB9A3;--soft:#4F3525;--bad:#FFB4A2;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#21130C;--ink:#F6EEE3;--panel:#2E1B11;--line:#4F3525;--mute:#CDB9A3;--soft:#4F3525;--bad:#FFB4A2;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
-header.band{background:var(--band);color:#fff;padding-bottom:clamp(20px,3vw,36px)}
-.logo{font-weight:800;font-size:20px;margin:0 0 14px}
+header.band{background:var(--band);color:#F6EEE3;padding-bottom:clamp(20px,3vw,36px)}
+.logo{font:700 21px/1.2 Poppins,Inter,sans-serif;margin:0 0 14px}
 .logo span{color:var(--acc)}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}
-header p{margin:0;max-width:60ch;color:#DCD8E8}
+header p{margin:0;max-width:60ch}
 main .wrap{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){main .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#lot,#reglages,#rappels{grid-column:1/-1}}
 section,details{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
@@ -31,14 +31,15 @@ label{display:block;font-weight:600;margin:0 0 6px}
 .f small,.note{display:block;color:var(--mute);font-size:14px;margin-top:4px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 input[type=text]{width:100%;height:48px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--mute);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 button{font:inherit;font-weight:600;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .check{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;margin-bottom:12px}
-.check input{width:22px;height:22px;accent-color:var(--acc)}
+.check input{width:22px;height:22px;accent-color:var(--band)}
 .res{background:var(--panel)}
-.big{font-size:clamp(52px,12vw,76px);font-weight:800;line-height:1;margin:6px 0 8px;color:var(--acc)}
+.big{font-size:clamp(52px,12vw,76px);font-weight:800;line-height:1;margin:6px 0 8px;width:fit-content;background:linear-gradient(transparent 62%,var(--fluo,var(--acc)) 62% 94%,transparent 94%)}
+:root[data-theme=dark]{--fluo:#45617B}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fluo:#45617B}}
 .kick{font-weight:600;color:var(--mute);margin:0}
 .line{margin:4px 0}
 .rows{margin:18px 0 8px;display:grid;gap:12px}
@@ -47,8 +48,8 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row i{grid-column:1/-1;display:block;height:10px;border-radius:6px;background:var(--line);transition:width .25s}
 .row.c1 i{background:var(--ink)}
 .row.c2 i,.row.c3 i{background:var(--mute)}
-.row.c4 i{background:#F4A08E}
-.row.gain{color:var(--acc)}.row.gain b{font-weight:800}.row.gain i{background:var(--acc)}
+.row.c4 i{background:#C39A72}
+.row.gain,.row.gain b{font-weight:800}.row.gain i{background:var(--acc)}
 .row.perte{color:var(--bad)}.row.perte i{background:var(--bad)}
 .sum{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
 .sum p{margin:0}
@@ -89,6 +90,8 @@ details[open] summary{margin-bottom:12px}
           <small>du fournisseur, 0 si gratuite</small>
         </div>
       </div>
+      <label class="check"><input type="checkbox" id="chine"> Le colis part de Chine (+6 €)</label>
+      <p class="note" style="margin:-10px 0 16px">Droit de douane, frais de traitement et TVA, ajoutés au moment de payer sur AliExpress. Rien à ajouter si le vendeur expédie depuis l'Europe. Le montant exact est sur la page de paiement.</p>
       <div class="f">
         <label for="prix">Ton prix de vente</label>
         <input type="text" id="prix" inputmode="decimal" autocomplete="off">
@@ -105,7 +108,7 @@ details[open] summary{margin-bottom:12px}
       </div>
       <div class="ex">
         <button type="button" id="exemple">Remettre l'exemple</button>
-        <p class="note">Exemple : la fleur éternelle, achetée 6,59 €.</p>
+        <p class="note">Exemple : la fleur éternelle, envoyée d'Europe (prix vus le 15/12/2026).</p>
       </div>
     </section>
 
@@ -127,6 +130,11 @@ details[open] summary{margin-bottom:12px}
         <div class="f">
           <label for="nb">Articles dans le lot</label>
           <input type="text" id="nb" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="f">
+          <label for="lliv">Livraison du lot</label>
+          <input type="text" id="lliv" inputmode="decimal" autocomplete="off">
+          <small>du fournisseur, souvent offerte dès 2 articles</small>
         </div>
         <div class="f">
           <label for="plot">Prix du lot</label>
@@ -175,9 +183,11 @@ details[open] summary{margin-bottom:12px}
     return Number.isFinite(v) ? v : NaN;
   };
   const arr99 = p => p >= 50 ? Math.ceil((p + 0.01) / 10) * 10 - 0.01 : Math.ceil(p + 0.01) - 0.01;
-  const EX = {achat: '6,59', liv: '0', prix: '19,99', pub: '6', nb: '3', plot: '39,99', fp: '3', ff: '0,30', ur: '12,4', mg: '13', mult: '2,5'};
+  const EX = {achat: '6,59', liv: '1,99', prix: '19,99', pub: '6', nb: '3', lliv: '0', plot: '44,99', fp: '3', ff: '0,30', ur: '12,4', mg: '13', mult: '2,5'};
   const CLE = 'trouvaille-calculateur-v1';
-  const champs = [...Object.keys(EX), 'avec-lot'];
+  const champs = [...Object.keys(EX), 'avec-lot', 'chine'];
+  const DEPART = {...EX, 'avec-lot': true, chine: false};
+  const IMPORT = 6;   // colis de Chine : environ 6 € par type de produit (droit de douane 3 €, traitement 2 €, TVA)
 
   function minimum(cout, r) {
     const d = 1 - r.fp / 100 - r.ur / 100 - r.mg / 100;
@@ -188,7 +198,7 @@ details[open] summary{margin-bottom:12px}
     const frais = prix * r.fp / 100 + r.ff, cot = prix * r.ur / 100;
     const avant = prix - cout - frais - cot, apres = avant - r.pub;
     const parts = [
-      ['Produit + livraison', cout, 'c1'],
+      ['Produit, livraison, douane', cout, 'c1'],
       ['Frais de paiement', frais, 'c2'],
       ['URSSAF', cot, 'c3'],
       ['Pub', r.pub, 'c4'],
@@ -235,7 +245,7 @@ details[open] summary{margin-bottom:12px}
       $('alerte').hidden = true;
       return;
     }
-    const cout = achat + liv, mini = minimum(cout, r);
+    const imp = $('chine').checked ? IMPORT : 0, cout = achat + liv + imp, mini = minimum(cout, r);
     if (!Number.isFinite(mini)) {
       $('conseil').textContent = '–';
       $('mini').textContent = 'Frais + URSSAF + bénéfice visé dépassent 95 % du prix : baisse les pourcentages dans les réglages.';
@@ -253,7 +263,7 @@ details[open] summary{margin-bottom:12px}
 
     if ($('avec-lot').checked) {
       const n = Math.max(2, Math.round(num('nb')) || 3);
-      const coutLot = n * achat + liv, miniLot = minimum(coutLot, r), separe = n * prix;
+      const lliv = Number.isFinite(num('lliv')) ? num('lliv') : liv, coutLot = n * achat + lliv + imp, miniLot = minimum(coutLot, r), separe = n * prix;
       const plot = num('plot') > 0 ? num('plot') : arr99(Math.max(miniLot, separe * 0.7));
       $('plot').placeholder = nb(arr99(Math.max(miniLot, separe * 0.7)));
       $('lot-info').innerHTML = `Lot de ${n} vendu <b>${eur(plot)}</b> au lieu de ${eur(separe)} à l'unité, soit ${Math.round(100 * (1 - plot / separe))} % de moins. Minimum rentable : ${eur(miniLot)}.`;
@@ -282,7 +292,7 @@ details[open] summary{margin-bottom:12px}
     for (const b of document.querySelectorAll('#chips button')) b.classList.toggle('on', Number(b.dataset.v) === v);
   }
 
-  remplir({...EX, 'avec-lot': true});
+  remplir(DEPART);
   try {
     const o = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (o && typeof o === 'object') remplir(o);
@@ -297,7 +307,7 @@ details[open] summary{margin-bottom:12px}
     });
   }
   $('exemple').addEventListener('click', () => {
-    remplir({...EX, 'avec-lot': true});
+    remplir(DEPART);
     for (const id of champs) $(id).dispatchEvent(new Event('input', {bubbles: true}));
   });
   calc();

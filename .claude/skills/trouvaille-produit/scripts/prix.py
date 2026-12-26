@@ -3,7 +3,7 @@
 
     python3 prix.py --achat 6.59
     python3 prix.py --achat 6.59 --prix 19.99
-    python3 prix.py --achat 6.59 --prix 19.99 --lot 3 --prix-lot 39.99
+    python3 prix.py --achat 6.59 --livraison 1.99 --prix 19.99 --lot 3 --livraison-lot 0 --prix-lot 44.99
 
 Formule (même logique que le bot de recherche, avec les cotisations à part) :
     prix minimum = (achat + livraison + pub + frais fixes)

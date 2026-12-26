@@ -1,7 +1,7 @@
 {
   "handle": "fleur-eternelle-en-briques-sous-cloche-a-construire",
   "titre": "Fleur éternelle en briques sous cloche – à construire",
-  "description_html": "<p><strong>Une fleur qui ne fane jamais 🌹</strong></p><p>À construire soi-même, puis à exposer sous sa cloche transparente. Le cadeau parfait pour un anniversaire, la Saint-Valentin, la fête des mères ou juste pour faire plaisir.</p><p>✔️ Cloche transparente + socle inclus<br>✔️ Activité relaxante à faire seul, à deux ou en famille<br>✔️ Décoration élégante pour chambre, salon ou bureau<br>✔️ Aucun entretien : elle reste belle pour toujours</p><p>3 modèles au choix : roses rouges, pivoine rose ou fleurs roses. Ou <strong>le trio à 39,99 €</strong> au lieu de 59,97 € en achetant les 3 séparément : un pour toi, deux à offrir 🎁</p><p>📦 Dans la boîte : les briques de la fleur, la cloche transparente et son socle.</p><p>🚚 Livraison suivie offerte : expédiée sous 1 à 3 jours ouvrés, livrée en 7 à 15 jours ouvrés en France métropolitaine.</p><p>⚠️ Ne convient pas aux enfants de moins de 3 ans. Petits éléments : risque d'étouffement.</p>",
+  "description_html": "<p><strong>Une fleur qui ne fane jamais 🌹</strong></p><p>À construire soi-même, puis à exposer sous sa cloche transparente. Le cadeau parfait pour un anniversaire, la Saint-Valentin, la fête des mères ou juste pour faire plaisir.</p><p>✔️ Cloche transparente + socle inclus<br>✔️ Activité relaxante à faire seul, à deux ou en famille<br>✔️ Décoration élégante pour chambre, salon ou bureau<br>✔️ Aucun entretien : elle reste belle pour toujours</p><p>3 modèles au choix : roses rouges, pivoine rose ou fleurs roses. Ou <strong>le trio à 44,99 €</strong> au lieu de 59,97 € en achetant les 3 séparément : un pour toi, deux à offrir 🎁</p><p>📦 Dans la boîte : les briques de la fleur, la cloche transparente et son socle.</p><p>🚚 Livraison suivie offerte : expédiée sous 1 à 3 jours ouvrés, livrée en 7 à 15 jours ouvrés en France métropolitaine.</p><p>⚠️ Ne convient pas aux enfants de moins de 3 ans. Petits éléments : risque d'étouffement.</p>",
   "seo": {
     "titre": "Fleur éternelle en briques sous cloche | Trouvaille",
     "description": "Une fleur en briques qui ne fane jamais, livrée avec sa cloche. Le cadeau original pour la Saint-Valentin ou un anniversaire. Livraison suivie offerte."
@@ -39,9 +39,9 @@
       "remplace": "5-cadeau.jpg"
     },
     {
-      "source": "7-choisis-ton-modele-brun.jpg",
-      "alt": "Les 3 modèles au choix à 19,99 € et le trio à 39,99 €",
-      "remplace": "7-choisis-ton-modele.jpg"
+      "source": "7-choisis-ton-modele-trio44.jpg",
+      "alt": "Les 3 modèles au choix à 19,99 € et le trio à 44,99 €",
+      "remplace": "7-choisis-ton-modele-brun.jpg"
     },
     {
       "source": "6-comment-ca-marche-brun.jpg",
@@ -73,7 +73,7 @@
     },
     {
       "valeur": "Le trio (les 3 modèles)",
-      "prix": 39.99,
+      "prix": 44.99,
       "cout": 19.77,
       "poids_kg": 0.9,
       "image": "shopify:library-B040ABF6"

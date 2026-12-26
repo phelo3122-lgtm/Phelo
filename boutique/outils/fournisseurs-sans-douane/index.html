@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fournisseurs sans douane</title>
+<meta name="claude:search" content="Comparatif de fournisseurs de cadeaux et de déco pour une petite boutique en ligne, limité à ceux qui expédient depuis l'Europe sans douane ni abonnement. La page classe les produits selon le bénéfice par vente, avec ou sans publicité, puis dit chez qui commander maintenant, après le SIRET, et qui éviter. Fond crème et brun, grande photo d'affiches encadrées, barres bleu clair. Aussi appelé comparatif dropshipping Europe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6EEE3,#21130C);--ink:light-dark(#3B2418,#F6EEE3);--mute:light-dark(#6B4F3A,#CDB9A3);--sable:light-dark(#EADDCB,#33200F);--line:light-dark(#D9C7B0,#553A28);--bleu:#9CC4E8;--fluo:light-dark(#9CC4E8,#45617B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,68px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1120px;margin:auto}
+h1,h2,.logo{font-family:Poppins,Inter,sans-serif;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(32px,5.2vw,50px);line-height:1.08;margin:0 0 16px}
+h2{font-size:clamp(25px,3.4vw,36px);line-height:1.12;margin:0 0 10px}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.haut{background:#3B2418;color:#F6EEE3;padding-block:0;padding-inline:0}
+.haut .grille{display:grid;grid-template-columns:minmax(0,1fr)}
+.haut img{display:block;width:100%;height:clamp(300px,82vw,520px);object-fit:cover;object-position:30% 22%}
+.haut .txt{padding:26px max(5vw,16px) 38px}
+.logo{font-size:20px;margin:0 0 18px}.logo span{color:var(--bleu)}
+.cle{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:22px 0 0}
+.cle b{font:700 clamp(48px,9vw,68px)/1 Poppins,Inter,sans-serif;color:var(--bleu);white-space:nowrap}
+.cle span{max-width:24ch}
+@media(min-width:960px){.haut .grille{grid-template-columns:minmax(0,9fr) minmax(0,11fr);max-width:1400px;margin:auto}.haut .txt{padding:56px 48px 56px max(5vw,16px);align-self:center}.haut img{order:2;height:100%;min-height:560px;object-position:50% 40%}}
+.choix{display:inline-flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+button{font:600 16px/1.2 Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mute);outline-offset:3px}
+.barres{display:grid;gap:18px;margin:0;padding:0;list-style:none}
+.barres li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:end}
+.barres b{font-size:18px;line-height:1.3}.barres strong{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barres small{grid-column:1/-1;color:var(--mute);font-size:15px;line-height:1.4}
+.barres i{grid-column:1/-1;display:block;height:16px;border-radius:0 8px 8px 0;background:var(--bleu);min-width:3px;margin-top:6px;transition:width .3s}
+.barres .perte i{background:var(--mute)}.barres .perte strong{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.barres i{transition:none}}
+.note{color:var(--mute);font-size:15px;margin-top:22px}
+.sable{background:var(--sable)}
+.liste{display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:24px}
+.liste article{border-top:2px solid var(--ink);padding-top:14px}
+.liste p{margin-bottom:8px}
+.liste .vend{color:var(--mute)}
+mark{background:linear-gradient(transparent 55%,var(--fluo) 55% 95%,transparent 95%);color:inherit;font-weight:600}
+.eviter{display:grid;gap:0;margin:18px 0 0;padding:0;list-style:none}
+.eviter li{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;padding:12px 0;border-top:1px solid var(--line)}
+@media(min-width:640px){.eviter li{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+.fin{background:#3B2418;color:#F6EEE3}
+.fin ul{margin:0;padding-left:20px;max-width:70ch}.fin li{margin:0 0 10px}
+</style>
+</head>
+<body>
+<header class="haut">
+  <div class="grille">
+    <img src="cartes-du-ciel.jpg" width="1500" height="1523" alt="Trois affiches « carte du ciel » encadrées : une brune au nom de Léa et Tom, une crème au nom d'Inès, une bleue pour Maman">
+    <div class="txt">
+      <p class="logo">Trouvaille<span>.</span></p>
+      <h1>Ton meilleur bénéfice : une affiche imprimée en France</h1>
+      <p>La « carte du ciel » montre les vraies étoiles au-dessus d'un lieu, à la date choisie : une rencontre, une naissance, un mariage. Je crée l'image, l'imprimeur TPOP l'envoie chez ton client.</p>
+      <p>Pas de stock, pas de douane, pas d'abonnement.</p>
+      <p class="cle"><b>+20,35 €</b> <span>par vente en 42×59 cm à 44,90 €, avant la publicité</span></p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <h2>Ce qu'il te reste sur chaque vente</h2>
+    <p>Tout est déjà retiré : le produit, sa livraison, la TVA du fournisseur, les frais de paiement et l'URSSAF. Ton client, lui, ne paie pas la livraison.</p>
+    <div class="choix" role="group" aria-label="Publicité">
+      <button type="button" id="sans" aria-pressed="true">Vidéos gratuites</button>
+      <button type="button" id="avec" aria-pressed="false">Avec 6 € de pub</button>
+    </div>
+    <ul class="barres" id="barres"></ul>
+    <p class="note">Calcul : prix × (1 − 3 % de paiement − 12,4 % d'URSSAF) − 0,30 € − coût livré. Le coût du trio est une estimation : le vendeur vu le 15 décembre n'a plus de stock pour deux modèles sur trois. Celui de la lampe est le prix public, ta remise de revendeur viendra après l'inscription.</p>
+  </div>
+</section>
+
+<section class="band sable">
+  <div class="wrap">
+    <h2>Chez qui commander dès maintenant</h2>
+    <p>Tu peux préparer tes produits tout de suite. Vendre demande ton SIRET, quel que soit le fournisseur.</p>
+    <div class="liste">
+      <article>
+        <h3><a href="https://www.tpop.com/products/vertical-poster-premium">TPOP</a>, France</h3>
+        <p class="vend">Affiches, mugs, coussins, textile</p>
+        <p>L'affiche coûte 5 à 10,50 € selon la taille, et <a href="https://www.tpop.com/shipping">3,95 € de livraison</a>, plus 20 % de TVA. Envoi suivi : 2 à 4 jours pour imprimer, puis 2 à 3 jours ouvrés.</p>
+        <p><mark>À vendre : la carte du ciel.</mark> Comme elle est personnalisée, le client ne peut pas la renvoyer sous 14 jours, sauf défaut. Les mugs et les coussins laissent moins de 5 €.</p>
+      </article>
+      <article>
+        <h3>AliExpress, stock en Europe</h3>
+        <p class="vend">Fleurs en briques, déco, petits cadeaux</p>
+        <p>Les prix les plus bas, sans abonnement. Il faut choisir un pays d'Europe dans <b>Expédié depuis</b>. Un colis qui part de Chine coûte environ 6 € de plus : <a href="https://www.douane.gouv.fr/petits-colis-ce-qui-change-pour-vos-achats-en-ligne">3 € de douane, 2 € de traitement</a> et la TVA.</p>
+        <p><mark>À vendre : les fleurs sous cloche,</mark> surtout le trio à 44,99 €.</p>
+      </article>
+      <article>
+        <h3><a href="https://www.printful.com/fr/livraison">Printful</a>, Lettonie et Espagne</h3>
+        <p class="vend">Affiches, cadres, mugs</p>
+        <p>Sans abonnement et relié à Shopify, mais plus cher : une affiche 30×40 revient à environ 19,40 € livrée.</p>
+        <p>À garder en secours si TPOP a un problème.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>À ouvrir quand tu auras ton SIRET</h2>
+    <div class="liste">
+      <article>
+        <h3><a href="https://globizindustri.fr/revendeurs/">Globiz Industri</a>, Rennes</h3>
+        <p class="vend"><a href="https://globizindustri.fr/luminaires-imprimes-3d/">Lampes imprimées en 3D</a></p>
+        <p>Sans abonnement, départ en 48 h, colis à ta marque. Livraison 5,90 € en point relais, hors TVA. Ils vendent aussi directement au public : il faudra voir ta remise avant de fixer un prix.</p>
+        <p>Ils demandent un Kbis. Une micro-entreprise n'en a pas : on leur demandera s'ils acceptent ton avis Sirene.</p>
+      </article>
+      <article>
+        <h3><a href="https://www.aw-dropship.eu/faq">AW Dropship</a>, Slovaquie</h3>
+        <p class="vend">Roses de savon, dômes lumineux, lampes en pierre</p>
+        <p>Le style de Trouvaille. Le compte est gratuit, mais les prix ne s'affichent qu'après l'inscription. <a href="https://www.aw-dropship.eu/shipping">Livraison en France</a> : 9,36 € avec la TVA, jusqu'à 2 kg.</p>
+        <p>Intéressant pour les paniers de plus de 50 €, pas pour un petit objet seul.</p>
+      </article>
+      <article>
+        <h3><a href="https://hertwill.com/">Hertwill</a>, marques européennes</h3>
+        <p class="vend">Linge en lin, paniers en osier, objets faits main</p>
+        <p>Offre gratuite limitée à 5 produits. Les prix d'achat s'affichent après l'inscription.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band sable">
+  <div class="wrap">
+    <h2>Ceux que j'écarte</h2>
+    <ul class="eviter">
+      <li><b>BigBuy</b><span>Environ 89 € par mois, plus l'inscription.</span></li>
+      <li><b>Spocket, Syncee</b><span>Environ 40 $ par mois pour s'en servir vraiment.</span></li>
+      <li><b>Puckator</b><span>Expédie du Royaume-Uni : la douane revient.</span></li>
+      <li><b>Robotime Europe</b><span>Vente en gros, avec 60 € de livraison sous 1 000 €.</span></li>
+      <li><b>CJdropshipping</b><span>Gratuit, mais beaucoup de produits partent de Chine.</span></li>
+      <li><b>Cool Mini Prix, Ikonka</b><span>Articles de fête et jouets : pas le style de la boutique.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band fin">
+  <div class="wrap">
+    <h2>Ce qu'il reste à vérifier</h2>
+    <ul>
+      <li>Un vendeur de fleurs sous cloche avec du stock en Europe, et le vrai total du trio sur la page de paiement.</li>
+      <li>La qualité d'impression : commande une affiche pour toi avant d'en vendre. TPOP traite ses clients comme des professionnels et peut demander un justificatif, donc plutôt après ton SIRET.</li>
+      <li>La liaison TPOP et Shopify. Si elle ne marche pas, chaque commande se passe à la main sur leur site.</li>
+      <li>Les prix, relevés le 26 décembre 2026. Une carte du ciel se vend <a href="https://maisonsignee.fr/produit/affiche-carte-du-ciel/">36,90 € en 30×40 et 49,90 € en 50×70</a> chez Maison Signée.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script>
+{
+  const P = [
+    ['Carte du ciel, 42×59 cm', 'TPOP', 44.90, 17.34],
+    ['Le trio de fleurs sous cloche', 'AliExpress, stock Europe', 44.99, 19.87],
+    ['Carte du ciel, 30×42 cm', 'TPOP', 34.90, 14.34],
+        ['Carte du ciel, 21×30 cm', 'TPOP', 24.90, 10.74],
+    ['Une fleur sous cloche', 'AliExpress, stock Europe', 19.99, 8.58],
+    ['Lampe Lune', 'Globiz', 39.90, 28.44],
+    ['Mug cœur personnalisé', 'TPOP', 24.90, 15.84],
+    ['Coussin personnalisé', 'TPOP', 34.90, 25.32]
+  ];
+  const eur = x => x.toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
+  const gain = (p, c, pub) => p * (1 - .03 - .124) - .30 - c - pub;
+  const max = gain(P[0][2], P[0][3], 0);
+  const dessiner = pub => {
+    document.getElementById('barres').innerHTML = P.map(([n, f, p, c]) => {
+      const g = gain(p, c, pub);
+      return `<li class="${g < 0 ? 'perte' : ''}"><b>${n}</b><strong>${g < 0 ? '−' : '+'}${eur(Math.abs(g))}</strong><small>Vendu ${eur(p)}, coûte ${eur(c)} livré · ${f}</small><i style="width:${Math.max(0, 100 * g / max).toFixed(1)}%"></i></li>`;
+    }).join('');
+    document.getElementById('sans').setAttribute('aria-pressed', pub === 0);
+    document.getElementById('avec').setAttribute('aria-pressed', pub > 0);
+  };
+  document.getElementById('sans').addEventListener('click', () => dessiner(0));
+  document.getElementById('avec').addEventListener('click', () => dessiner(6));
+  dessiner(0);
+}
+</script>
+</body>
+</html>
