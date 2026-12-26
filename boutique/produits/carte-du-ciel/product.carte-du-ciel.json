@@ -889,7 +889,12 @@
         "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 0,
         "padding-block-end": 0
-      }
+      },
+      "custom_css": [
+        ".__character-label { clip-path: inset(50%); }",
+        ".__input-wrapper input { padding-bottom: var(--input-padding-y); }",
+        ".checkbox__label-text { white-space: normal; }"
+      ]
     },
     "product_recommendations_qggXJq": {
       "type": "product-recommendations",

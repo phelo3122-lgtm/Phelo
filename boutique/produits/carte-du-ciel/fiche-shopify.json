@@ -1,6 +1,6 @@
 {
   "handle": "carte-du-ciel-personnalisee",
-  "titre": "Carte du ciel personnalisée – les étoiles de votre plus beau jour",
+  "titre": "Carte du ciel personnalisée",
   "description_html": "<p><strong>Le vrai ciel d'un moment qui compte ✨</strong></p><p>Une rencontre, une naissance, un mariage : choisissez la date, l'heure et la ville. On dessine les étoiles qui étaient au-dessus de vous à cet instant, avec vos prénoms et votre phrase.</p><p>✔️ Plus de 10 000 étoiles, placées à partir d'un vrai catalogue d'astronomie<br>✔️ Imprimée en France sur papier mat épais (250 g/m²)<br>✔️ 3 couleurs : brun, crème ou bleu bébé<br>✔️ 3 tailles : 21 × 30, 30 × 42 ou 42 × 59 cm (A4, A3, A2)</p><p>🖼️ Affiche vendue <strong>sans cadre</strong>. Les photos encadrées sont des mises en scène.</p><p>📝 À nous indiquer : les prénoms, la date, l'heure (22 h si vous ne la connaissez pas), la ville et le pays. La phrase est facultative. Relisez bien : l'affiche est imprimée exactement comme vous l'écrivez.</p><p>🚚 Livraison suivie offerte : créée et imprimée pour vous, livrée en 5 à 10 jours ouvrés en France métropolitaine.</p><p>ℹ️ Article personnalisé : pas de rétractation sous 14 jours (art. L221-28 du Code de la consommation). Si l'affiche arrive abîmée ou avec une erreur de notre part, on la remplace.</p>",
   "seo": {
     "titre": "Carte du ciel personnalisée imprimée en France | Trouvaille",
@@ -9,6 +9,7 @@
   "type": "Décoration",
   "tags": [
     "cadeau",
+    "couple",
     "saint-valentin",
     "naissance",
     "mariage",
@@ -57,7 +58,7 @@
     {
       "valeurs": [
         "Brun",
-        "21 × 30 cm"
+        "21×30 cm"
       ],
       "prix": 24.9,
       "cout": 10.74,
@@ -66,7 +67,7 @@
     {
       "valeurs": [
         "Brun",
-        "30 × 42 cm"
+        "30×42 cm"
       ],
       "prix": 34.9,
       "cout": 14.34,
@@ -75,7 +76,7 @@
     {
       "valeurs": [
         "Brun",
-        "42 × 59 cm"
+        "42×59 cm"
       ],
       "prix": 44.9,
       "cout": 17.34,
@@ -84,7 +85,7 @@
     {
       "valeurs": [
         "Crème",
-        "21 × 30 cm"
+        "21×30 cm"
       ],
       "prix": 24.9,
       "cout": 10.74,
@@ -93,7 +94,7 @@
     {
       "valeurs": [
         "Crème",
-        "30 × 42 cm"
+        "30×42 cm"
       ],
       "prix": 34.9,
       "cout": 14.34,
@@ -102,7 +103,7 @@
     {
       "valeurs": [
         "Crème",
-        "42 × 59 cm"
+        "42×59 cm"
       ],
       "prix": 44.9,
       "cout": 17.34,
@@ -111,7 +112,7 @@
     {
       "valeurs": [
         "Bleu bébé",
-        "21 × 30 cm"
+        "21×30 cm"
       ],
       "prix": 24.9,
       "cout": 10.74,
@@ -120,7 +121,7 @@
     {
       "valeurs": [
         "Bleu bébé",
-        "30 × 42 cm"
+        "30×42 cm"
       ],
       "prix": 34.9,
       "cout": 14.34,
@@ -129,7 +130,7 @@
     {
       "valeurs": [
         "Bleu bébé",
-        "42 × 59 cm"
+        "42×59 cm"
       ],
       "prix": 44.9,
       "cout": 17.34,
