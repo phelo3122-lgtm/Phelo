@@ -1,0 +1,10 @@
+{
+  "marque": "Trouvaille",
+  "taille": 1600,
+  "visuels": [
+    {"type": "etapes", "fichier": "6-carte-du-ciel-etapes.jpg", "titre": ["Comment *ça marche ?*"],
+     "etapes": [["Choisissez votre moment", "La date, l'heure et la ville d'une rencontre, d'une naissance, d'un mariage."],
+                ["On dessine votre ciel", "Les étoiles au-dessus de vous à cet instant, avec vos prénoms et votre phrase."],
+                ["Imprimée en France", "Sur papier mat épais, puis envoyée chez vous avec un suivi."]]}
+  ]
+}

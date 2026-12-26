@@ -1,21 +1,25 @@
-"""Trois affiches encadrées sur un mur crème, pour la fiche produit (image presque carrée).
+"""Images de vente des cartes du ciel, à partir des affiches de carte_du_ciel.py.
 
-    python3 mise_en_scene.py grande.png petite_haut.png petite_bas.png sortie.jpg
+    python3 mise_en_scene.py seule AFFICHE sortie.jpg            # une affiche encadrée, près d'une fenêtre
+    python3 mise_en_scene.py trio GRANDE HAUT BAS sortie.jpg     # trois affiches au mur
+    python3 mise_en_scene.py tailles AFFICHE sortie.jpg          # A4, A3 et A2 à l'échelle, avec les prix
+    python3 mise_en_scene.py detail AFFICHE sortie.jpg X Y       # gros plan ; X et Y de 0 à 1
 
-Les affiches viennent de carte_du_ciel.py (n'importe quel format A). Les cadres sont une mise
-en scène : écrire sur la fiche « affiche vendue sans cadre ».
+Les cadres sont une mise en scène : écrire sur la fiche « affiche vendue sans cadre ».
 Dépendances : numpy, pillow, skia-python.
 """
 import sys
+from pathlib import Path
 
 import numpy as np
 import skia as sk
 from PIL import Image
 
-if len(sys.argv) != 5:
-    raise SystemExit(__doc__)
-GRANDE, HAUT, BAS, SORTIE = sys.argv[1:]
-W, H = 2000, 2500
+RACINE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RACINE / ".claude/skills/trouvaille-produit/scripts"))
+import charte  # noqa: E402
+
+TAILLES = [("21 × 30 cm", 297, "24,90 €"), ("30 × 42 cm", 420, "34,90 €"), ("42 × 59 cm", 594, "44,90 €")]
 
 
 def col(h, a=1.):
@@ -23,39 +27,128 @@ def col(h, a=1.):
     return sk.ColorSetARGB(round(a * 255), n >> 16 & 255, n >> 8 & 255, n & 255)
 
 
-surf = sk.Surface(W, H); c = surf.getCanvas()
-c.drawPaint(sk.Paint(Shader=sk.GradientShader.MakeLinear([(0, 0), (W, H)], [col("#F3E9DC"), col("#E2D2BE")])))
-c.drawPaint(sk.Paint(Shader=sk.GradientShader.MakeRadial((W*.24, H*.12), H*.95, [col("#FFFFFF", .38), col("#FFFFFF", 0)])))
+def lisse():
+    return sk.SamplingOptions(sk.FilterMode.kLinear, sk.MipmapMode.kLinear)
 
 
-def cadre(fichier, x, y, larg):
-    im = Image.open(fichier).convert("RGBA"); haut = larg * im.height / im.width; b = larg * .030
-    r = sk.Rect.MakeXYWH(x - b, y - b, larg + 2*b, haut + 2*b)
-    for dx, dy, f, a in ((10, 14, 9, .30), (26, 42, 38, .26), (44, 86, 90, .16)):
-        k = larg / 900
-        c.drawRect(r.makeOffset(dx*k, dy*k), sk.Paint(AntiAlias=True, Color=col("#2A180F", a), MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, f*k)))
+def mur(W, H):
+    surf = sk.Surface(W, H)
+    c = surf.getCanvas()
+    c.drawPaint(sk.Paint(Shader=sk.GradientShader.MakeLinear([(0, 0), (W, H)], [col("#F3E9DC"), col("#E2D2BE")])))
+    c.drawPaint(sk.Paint(Shader=sk.GradientShader.MakeRadial((W * .24, H * .12), H * .95, [col("#FFFFFF", .38), col("#FFFFFF", 0)])))
+    return surf, c
+
+
+def cadre(c, fichier, x, y, larg):
+    """Affiche dans un cadre en bois clair. (x, y) = coin haut gauche de l'affiche. Renvoie le bas du cadre."""
+    im = Image.open(fichier).convert("RGBA")
+    haut, b, k = larg * im.height / im.width, larg * .030, larg / 900
+    r = sk.Rect.MakeXYWH(x - b, y - b, larg + 2 * b, haut + 2 * b)
+    for dx, dy, f, a in ((10, 14, 9, .30), (26, 42, 38, .26), (44, 86, 90, .16)):          # ombre portée
+        c.drawRect(r.makeOffset(dx * k, dy * k), sk.Paint(AntiAlias=True, Color=col("#2A180F", a), MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, f * k)))
     c.drawRect(r, sk.Paint(AntiAlias=True, Shader=sk.GradientShader.MakeLinear([(r.left(), r.top()), (r.right(), r.bottom())], [col("#D9B98F"), col("#B98F63")])))
-    c.save(); c.clipRect(r)                     # veines du bois, onglets et chant intérieur
+    c.save()
+    c.clipRect(r)
     rng = np.random.default_rng(3)
-    for _ in range(26):                        # le fil du bois suit la longueur de chaque montant
+    for _ in range(26):                                                                    # fil du bois
         a, u = rng.uniform(.03, .09), rng.uniform(0, b)
         p = sk.Paint(AntiAlias=True, Color=col("#7A5433", a), StrokeWidth=1.1)
-        c.drawLine(r.left()+u, r.top()+u, r.left()+u, r.bottom()-u, p); c.drawLine(r.right()-u, r.top()+u, r.right()-u, r.bottom()-u, p)
-        c.drawLine(r.left()+u, r.top()+u, r.right()-u, r.top()+u, p); c.drawLine(r.left()+u, r.bottom()-u, r.right()-u, r.bottom()-u, p)
-    for (ax, ay, bx, by) in ((r.left(), r.top(), x, y), (r.right(), r.top(), x+larg, y), (r.left(), r.bottom(), x, y+haut), (r.right(), r.bottom(), x+larg, y+haut)):
+        c.drawLine(r.left() + u, r.top() + u, r.left() + u, r.bottom() - u, p)
+        c.drawLine(r.right() - u, r.top() + u, r.right() - u, r.bottom() - u, p)
+        c.drawLine(r.left() + u, r.top() + u, r.right() - u, r.top() + u, p)
+        c.drawLine(r.left() + u, r.bottom() - u, r.right() - u, r.bottom() - u, p)
+    for ax, ay, bx, by in ((r.left(), r.top(), x, y), (r.right(), r.top(), x + larg, y),   # coupes d'onglet
+                           (r.left(), r.bottom(), x, y + haut), (r.right(), r.bottom(), x + larg, y + haut)):
         c.drawLine(ax, ay, bx, by, sk.Paint(AntiAlias=True, Color=col("#6B4A2C", .55), StrokeWidth=1.4))
     c.restore()
-    img = sk.Image.fromarray(np.asarray(im), colorType=sk.ColorType.kRGBA_8888_ColorType)
-    c.drawImageRect(img, sk.Rect.MakeXYWH(x, y, larg, haut), sk.SamplingOptions(sk.FilterMode.kLinear, sk.MipmapMode.kLinear))
-    c.drawLine(x, y, x+larg, y, sk.Paint(Color=col("#1C0F08", .45), StrokeWidth=5*larg/900)); c.drawLine(x, y, x, y+haut, sk.Paint(Color=col("#1C0F08", .30), StrokeWidth=4*larg/900))
-    v = sk.Path(); v.moveTo(x, y); v.lineTo(x+larg*.55, y); v.lineTo(x, y+haut*.62); v.close()
-    c.save(); c.clipRect(sk.Rect.MakeXYWH(x, y, larg, haut)); c.drawPath(v, sk.Paint(AntiAlias=True, Shader=sk.GradientShader.MakeLinear([(x, y), (x+larg*.5, y+haut*.5)], [col("#FFFFFF", .07), col("#FFFFFF", 0)]))); c.restore()
+    zone = sk.Rect.MakeXYWH(x, y, larg, haut)
+    c.drawImageRect(sk.Image.fromarray(np.asarray(im), colorType=sk.ColorType.kRGBA_8888_ColorType), zone, lisse())
+    c.drawLine(x, y, x + larg, y, sk.Paint(Color=col("#1C0F08", .45), StrokeWidth=5 * k))
+    c.drawLine(x, y, x, y + haut, sk.Paint(Color=col("#1C0F08", .30), StrokeWidth=4 * k))
+    reflet = sk.Path()
+    reflet.moveTo(x, y); reflet.lineTo(x + larg * .55, y); reflet.lineTo(x, y + haut * .62); reflet.close()
+    c.save()
+    c.clipRect(zone)
+    c.drawPath(reflet, sk.Paint(AntiAlias=True, Shader=sk.GradientShader.MakeLinear([(x, y), (x + larg * .5, y + haut * .5)], [col("#FFFFFF", .07), col("#FFFFFF", 0)])))
+    c.restore()
+    return y + haut + b
 
 
-cadre(GRANDE, 150, 250, 1010)
-cadre(HAUT, 1330, 250, 520)
-cadre(BAS, 1330, 1115, 520)
-im = Image.fromarray(surf.makeImageSnapshot().toarray(colorType=sk.ColorType.kRGBA_8888_ColorType)[..., :3])
-im = im.crop((0, 0, W, 2030))
-im.save(SORTIE, quality=90)
-print("✅", SORTIE, im.size)
+def lumiere(c, W, H):
+    """Ombre douce de la pièce, sauf les carreaux de la fenêtre : la lumière tombe en biais sur le mur."""
+    ch = sk.Path()
+    ch.addRect(sk.Rect.MakeLTRB(-200, -200, W + 200, H + 200))
+    for i in range(2):
+        for j in range(3):
+            x, y, l, h = W * (.30 + .235 * i), H * (-.02 + .235 * j), W * .205, H * .20
+            pts = [(x, y), (x + l, y), (x + l, y + h), (x, y + h)]
+            ch.addPoly([sk.Point(px - .42 * (py - H * .2), py + .10 * (px - W * .4)) for px, py in pts], True)
+    ch.setFillType(sk.PathFillType.kEvenOdd)
+    c.drawPath(ch, sk.Paint(AntiAlias=True, Color=col("#E9E3DC"), BlendMode=sk.BlendMode.kMultiply, MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, 16)))
+
+
+def vers_pil(surf):
+    return Image.fromarray(surf.makeImageSnapshot().toarray(colorType=sk.ColorType.kRGBA_8888_ColorType)[..., :3])
+
+
+def seule(affiche, sortie):
+    W = H = 2000
+    surf, c = mur(W, H)
+    larg = 1130
+    cadre(c, affiche, (W - larg) / 2 - 10, 178, larg)
+    lumiere(c, W, H)
+    return vers_pil(surf), sortie
+
+
+def trio(grande, haut, bas, sortie):
+    surf, c = mur(2000, 2500)
+    cadre(c, grande, 150, 250, 1010)
+    cadre(c, haut, 1330, 250, 520)
+    cadre(c, bas, 1330, 1115, 520)
+    return vers_pil(surf).crop((0, 0, 2000, 2030)), sortie
+
+
+def tailles(affiche, sortie):
+    from PIL import ImageDraw
+    W = H = 2000
+    surf, c = mur(W, H)
+    ech, base = 1.80, 1500
+    largeurs = [h / 1.4142 * ech for _, h, _ in TAILLES]
+    ecart = (W - 2 * 95 - sum(largeurs)) / 2
+    x, centres = 95, []
+    for (_, h, _), l in zip(TAILLES, largeurs):
+        cadre(c, affiche, x, base - h * ech, l)
+        centres.append(x + l / 2)
+        x += l + ecart
+    im = vers_pil(surf).convert("RGBA")
+    charte.dessiner_titre(im, W / 2, 130, ["Choisissez *votre taille*"], 118, W - 200, centre=True)
+    d = ImageDraw.Draw(im)
+    for (nom, _, prix), cx in zip(TAILLES, centres):
+        d.text((cx, 1590), nom, font=charte.police("gras", 54), fill=charte.BRUN, anchor="ma")
+        f = charte.police("titre", 74)
+        l = d.textlength(prix, font=f)
+        d.rectangle((cx - l / 2 - 8, 1722, cx + l / 2 + 8, 1754), fill=charte.BLEU)
+        d.text((cx, 1680), prix, font=f, fill=charte.BRUN, anchor="ma")
+    d.text((W / 2, 1870), "Affiche vendue sans cadre, aux formats A4, A3 et A2", font=charte.police("texte", 44), fill=charte.GRIS, anchor="ma")
+    return im.convert("RGB"), sortie
+
+
+def detail(affiche, sortie, fx, fy):
+    im = Image.open(affiche).convert("RGB")
+    cote = round(im.width * .40)
+    x, y = round(im.width * float(fx) - cote / 2), round(im.height * float(fy) - cote / 2)
+    im = im.crop((x, y, x + cote, y + cote)).resize((2000, 2000), Image.LANCZOS).convert("RGBA")
+    voile = Image.new("L", (1, 2000), 0)
+    voile.putdata([round(225 * max(0, min(1, (v - 1250) / 420))) for v in range(2000)])
+    im.paste(Image.new("RGBA", im.size, (*charte.BRUN, 255)), (0, 0), voile.resize(im.size))
+    charte.dessiner_titre(im, 120, 1610, ["Les vraies étoiles,", "*à leur vraie place*"], 124, 1760, couleur=charte.CREME)
+    return im.convert("RGB"), sortie
+
+
+if __name__ == "__main__":
+    modes = {"seule": (seule, 2), "trio": (trio, 4), "tailles": (tailles, 2), "detail": (detail, 4)}
+    if len(sys.argv) < 2 or sys.argv[1] not in modes or len(sys.argv) - 2 != modes[sys.argv[1]][1]:
+        raise SystemExit(__doc__)
+    image, chemin = modes[sys.argv[1]][0](*sys.argv[2:])
+    image.save(chemin, quality=90)
+    print("✅", chemin, image.size)

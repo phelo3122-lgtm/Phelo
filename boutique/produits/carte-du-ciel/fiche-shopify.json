@@ -1,0 +1,138 @@
+{
+  "handle": "carte-du-ciel-personnalisee",
+  "titre": "Carte du ciel personnalisée – les étoiles de votre plus beau jour",
+  "description_html": "<p><strong>Le vrai ciel d'un moment qui compte ✨</strong></p><p>Une rencontre, une naissance, un mariage : choisissez la date, l'heure et la ville. On dessine les étoiles qui étaient au-dessus de vous à cet instant, avec vos prénoms et votre phrase.</p><p>✔️ Plus de 10 000 étoiles, placées à partir d'un vrai catalogue d'astronomie<br>✔️ Imprimée en France sur papier mat épais (250 g/m²)<br>✔️ 3 couleurs : brun, crème ou bleu bébé<br>✔️ 3 tailles : 21 × 30, 30 × 42 ou 42 × 59 cm (A4, A3, A2)</p><p>🖼️ Affiche vendue <strong>sans cadre</strong>. Les photos encadrées sont des mises en scène.</p><p>📝 À nous indiquer : les prénoms, la date, l'heure (22 h si vous ne la connaissez pas), la ville et le pays. La phrase est facultative. Relisez bien : l'affiche est imprimée exactement comme vous l'écrivez.</p><p>🚚 Livraison suivie offerte : créée et imprimée pour vous, livrée en 5 à 10 jours ouvrés en France métropolitaine.</p><p>ℹ️ Article personnalisé : pas de rétractation sous 14 jours (art. L221-28 du Code de la consommation). Si l'affiche arrive abîmée ou avec une erreur de notre part, on la remplace.</p>",
+  "seo": {
+    "titre": "Carte du ciel personnalisée imprimée en France | Trouvaille",
+    "description": "Les vraies étoiles d'une rencontre, d'une naissance ou d'un mariage. Date, ville et prénoms au choix. Affiche imprimée en France, livraison offerte."
+  },
+  "type": "Décoration",
+  "tags": [
+    "cadeau",
+    "saint-valentin",
+    "naissance",
+    "mariage",
+    "carte du ciel",
+    "personnalisé",
+    "décoration",
+    "imprimé en France"
+  ],
+  "vendeur": "Trouvaille",
+  "options": [
+    "Couleur",
+    "Taille"
+  ],
+  "images": [
+    {
+      "source": "1-carte-du-ciel-brun.jpg",
+      "alt": "Carte du ciel personnalisée brune, encadrée, avec les prénoms Léa et Tom"
+    },
+    {
+      "source": "2-carte-du-ciel-creme.jpg",
+      "alt": "Carte du ciel personnalisée crème pour une naissance, encadrée"
+    },
+    {
+      "source": "3-carte-du-ciel-bleu.jpg",
+      "alt": "Carte du ciel personnalisée bleu bébé pour une maman, encadrée"
+    },
+    {
+      "source": "4-carte-du-ciel-3-couleurs.jpg",
+      "alt": "Les 3 couleurs de la carte du ciel : brun, crème et bleu bébé"
+    },
+    {
+      "source": "5-carte-du-ciel-tailles.jpg",
+      "alt": "Les 3 tailles : 21 × 30 cm à 24,90 €, 30 × 42 cm à 34,90 €, 42 × 59 cm à 44,90 €"
+    },
+    {
+      "source": "6-carte-du-ciel-etapes.jpg",
+      "alt": "Comment ça marche : choisir le moment, on dessine le ciel, l'affiche est imprimée en France"
+    },
+    {
+      "source": "7-carte-du-ciel-etoiles.jpg",
+      "alt": "Gros plan sur les étoiles et les constellations de la carte du ciel"
+    }
+  ],
+  "variantes": [
+    {
+      "valeurs": [
+        "Brun",
+        "21 × 30 cm"
+      ],
+      "prix": 24.9,
+      "cout": 10.74,
+      "image": "1-carte-du-ciel-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "30 × 42 cm"
+      ],
+      "prix": 34.9,
+      "cout": 14.34,
+      "image": "1-carte-du-ciel-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "42 × 59 cm"
+      ],
+      "prix": 44.9,
+      "cout": 17.34,
+      "image": "1-carte-du-ciel-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Crème",
+        "21 × 30 cm"
+      ],
+      "prix": 24.9,
+      "cout": 10.74,
+      "image": "2-carte-du-ciel-creme.jpg"
+    },
+    {
+      "valeurs": [
+        "Crème",
+        "30 × 42 cm"
+      ],
+      "prix": 34.9,
+      "cout": 14.34,
+      "image": "2-carte-du-ciel-creme.jpg"
+    },
+    {
+      "valeurs": [
+        "Crème",
+        "42 × 59 cm"
+      ],
+      "prix": 44.9,
+      "cout": 17.34,
+      "image": "2-carte-du-ciel-creme.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "21 × 30 cm"
+      ],
+      "prix": 24.9,
+      "cout": 10.74,
+      "image": "3-carte-du-ciel-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "30 × 42 cm"
+      ],
+      "prix": 34.9,
+      "cout": 14.34,
+      "image": "3-carte-du-ciel-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "42 × 59 cm"
+      ],
+      "prix": 44.9,
+      "cout": 17.34,
+      "image": "3-carte-du-ciel-bleu.jpg"
+    }
+  ]
+}

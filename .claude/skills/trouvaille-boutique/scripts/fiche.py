@@ -13,6 +13,8 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
   "seo": {"titre": "... (≤ 60)", "description": "... (≤ 155)"},
   "type": "Décoration", "tags": ["cadeau"], "vendeur": "Trouvaille",
   "option": "Modèle",                     # absent = produit sans variante
+                                          # deux options : "options": ["Couleur", "Taille"], et dans
+                                          # chaque variante "valeurs": ["Brun", "30 × 42 cm"]
   "images": [                             # ordre voulu de la galerie
     {"source": "1-roses-rouges.jpg", "alt": "..."},      # fichier local ou https://
     {"source": "shopify:library-B040", "alt": "..."},    # image déjà sur Shopify (début du nom)
@@ -106,6 +108,15 @@ PRODUIT = """query($q: String!) { products(first: 1, query: $q) { nodes {
   variants(first: 50) { nodes { id title price taxable
     inventoryItem { tracked unitCost { amount } measurement { weight { value unit } } }
     media(first: 1) { nodes { id } } } } } } }"""
+
+
+def noms_options(fiche):
+    return fiche.get("options") or [fiche.get("option") or "Title"]
+
+
+def valeurs_de(spec):
+    """Valeurs d'une variante, dans l'ordre des options."""
+    return spec.get("valeurs") or [spec.get("valeur", "Default Title")]
 
 
 def lire_produit(handle):
@@ -222,9 +233,10 @@ def mettre_a_jour(p, fiche, dossier):
     par_titre = {v["title"]: v for v in p["variants"]["nodes"]}
     maj = []
     for spec in fiche.get("variantes", []):
-        v = par_titre.get(spec.get("valeur", "Default Title"))
+        nom = " / ".join(valeurs_de(spec))   # Shopify nomme ainsi une variante à deux options
+        v = par_titre.get(nom)
         if not v:
-            raise SystemExit(f"Variante introuvable : {spec.get('valeur')}")
+            raise SystemExit(f"Variante introuvable : {nom}")
         entree, item = {"id": v["id"]}, {}
         if "prix" in spec and float(v["price"]) != float(spec["prix"]):
             entree["price"] = f"{spec['prix']:.2f}"
@@ -253,8 +265,10 @@ def mettre_a_jour(p, fiche, dossier):
 
 
 def creer(fiche, dossier):
-    option = fiche.get("option") or "Title"
+    options = noms_options(fiche)
     variantes = fiche.get("variantes") or [{"valeur": "Default Title"}]
+    if any(len(valeurs_de(v)) != len(options) for v in variantes):
+        raise SystemExit(f"Chaque variante doit avoir {len(options)} valeur(s) : {', '.join(options)}.")
     files = []
     for img in fiche.get("images", []):
         files.append({"originalSource": source_shopify(img, dossier), "alt": img.get("alt", ""), "contentType": "IMAGE"})
@@ -269,14 +283,15 @@ def creer(fiche, dossier):
         "title": fiche["titre"], "handle": fiche.get("handle"), "descriptionHtml": fiche.get("description_html", ""),
         "productType": fiche.get("type", ""), "vendor": fiche.get("vendeur", "Trouvaille"),
         "tags": fiche.get("tags", []), "status": "DRAFT",
-        "productOptions": [{"name": option, "values": [{"name": v["valeur"]} for v in variantes]}],
+        "productOptions": [{"name": o, "values": [{"name": x} for x in dict.fromkeys(valeurs_de(v)[i] for v in variantes)]}
+                           for i, o in enumerate(options)],
         "files": files,
         "variants": [],
     }
     if fiche.get("seo"):
         entree["seo"] = {"title": fiche["seo"].get("titre"), "description": fiche["seo"].get("description")}
     for spec in variantes:
-        v = {"optionValues": [{"optionName": option, "name": spec["valeur"]}], "taxable": False,
+        v = {"optionValues": [{"optionName": o, "name": x} for o, x in zip(options, valeurs_de(spec))], "taxable": False,
              "inventoryItem": {"tracked": False}}
         if "prix" in spec:
             v["price"] = f"{spec['prix']:.2f}"
