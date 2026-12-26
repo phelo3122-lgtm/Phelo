@@ -37,7 +37,8 @@ FAQ = [
     ("La livraison est-elle payante ?",
      "<p>Non : la livraison suivie est offerte sur toutes les commandes, sans minimum d'achat.</p>"),
     ("Puis-je retourner un article ?",
-     "<p>" + RETOUR_DETAIL + "</p>"),
+     "<p>" + RETOUR_DETAIL + " Un article personnalisé, fabriqué avec vos informations, n'est pas repris "
+     "pour un simple changement d'avis : c'est toujours précisé sur sa page.</p>"),
     ("Le paiement est-il sécurisé ?",
      "<p>" + PAIEMENT_DETAIL + "</p>"),
     ("Mon colis est en retard ou abîmé, que faire ?",
@@ -113,7 +114,8 @@ ann = d[S]["header_announcements_9jGBFp"]
 modele = ann[B]["announcement_BxgCk9"]
 modele["settings"]["text"] = "Livraison suivie offerte en France 🚚"
 deuxieme = copy.deepcopy(modele)
-deuxieme["settings"]["text"] = "14 jours pour changer d'avis · Paiement sécurisé 🔒"
+# Un article personnalisé (carte du ciel) n'a pas de droit de rétractation : ne rien promettre de trop ici.
+deuxieme["settings"]["text"] = "Retours sous 14 jours (hors articles personnalisés)"
 ann[B]["annonce_retours"] = deuxieme
 ann["block_order"] = ["announcement_BxgCk9", "annonce_retours"]
 hs = d[S]["header_section"]["settings"]
@@ -158,7 +160,8 @@ for gid, ic, titre, detail in [
         ("reassurance_livraison", "truck", LIVRAISON_COURT, LIVRAISON_DETAIL),
         ("reassurance_paiement", "lock", PAIEMENT_COURT, PAIEMENT_DETAIL),
         ("reassurance_retours", "return", RETOUR_COURT,
-         "Rétractation possible sous 14 jours après réception (voir nos conditions).")]:
+         "Rétractation possible sous 14 jours après réception, hors articles personnalisés "
+         "(voir nos conditions).")]:
     g = copy.deepcopy(preset["blocks"]["group_1"])
     g["blocks"]["icon"]["settings"]["icon"] = ic
     g["blocks"]["group"]["blocks"]["heading"]["settings"]["text"] = f"<h3>{titre}</h3>"
@@ -217,6 +220,8 @@ det[B]["infos_produit"] = accordeon([
      "nous vous répondons avec plaisir.</p>", "chat_bubble"),
 ], "info_produit", preset_titres="h6")
 ordre = det["block_order"]
+# Relançable sur un thème déjà optimisé : on retire d'abord ce que ce script ajoute.
+ordre[:] = [x for x in ordre if x not in ("reassurance_produit", "icones_paiement", "infos_produit")]
 i = ordre.index("buy_buttons_eYQEYi") + 1
 ordre[i:i] = ["reassurance_produit", "icones_paiement"]
 ordre.insert(ordre.index("text_aEtTtq") + 1, "infos_produit")
@@ -285,7 +290,10 @@ print("Textes du panier modifiés :", trouves)
 # « réduire les animations ».
 entete, d = lire("config/settings_data.json")
 d["current"].update({"page_transition_enabled": True, "transition_to_main_product": True,
-                     "add_to_cart_animation": True, "card_hover_effect": "subtle-zoom"})
+                     "add_to_cart_animation": True, "card_hover_effect": "subtle-zoom",
+                     # Bouton « Choisir » au survol des cartes (ordinateur) : sa fenêtre cache les cases à
+                     # remplir de la carte du ciel, et le client ne peut plus rien ajouter au panier.
+                     "quick_add": False})
 ecrire("config/settings_data.json", entete, d)
 
 # ---------------------------------------------------------------- 8. couleurs et logo (21/12/2026)
