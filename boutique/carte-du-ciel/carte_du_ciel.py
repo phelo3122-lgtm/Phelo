@@ -121,8 +121,8 @@ def date_longue(d):
 
 
 # ---------- dessin ----------
-def voie_lactee(jj, lat, lon, n):
-    """Intensité de la Voie lactée (0 à 1) sur un carré n × n centré sur le zénith."""
+def fond_lacte():
+    """Intensité de la Voie lactée (0 à 1) pour tout le ciel : déclinaison de haut en bas, ascension droite de gauche à droite."""
     from PIL import Image, ImageDraw, ImageFilter
     L, H = 1440, 720
     somme = np.zeros((H, L), np.float32)
@@ -144,7 +144,13 @@ def voie_lactee(jj, lat, lon, n):
     im = Image.fromarray((somme / max(somme.max(), 1) * 255).astype(np.uint8))
     large = Image.new("L", (L + 80, H))
     large.paste(im, (40, 0)); large.paste(im.crop((L - 40, 0, L, H)), (0, 0)); large.paste(im.crop((0, 0, 40, H)), (L + 40, 0))
-    doux = np.asarray(large.filter(ImageFilter.GaussianBlur(9)).crop((40, 0, L + 40, H)), np.float32) / 255
+    return np.asarray(large.filter(ImageFilter.GaussianBlur(9)).crop((40, 0, L + 40, H)), np.float32) / 255
+
+
+def voie_lactee(jj, lat, lon, n, doux=None):
+    """Intensité de la Voie lactée (0 à 1) sur un carré n × n centré sur le zénith."""
+    doux = fond_lacte() if doux is None else doux
+    H, L = doux.shape
     # projection inverse : pour chaque point du disque, quelle zone du ciel ?
     v = np.linspace(-1, 1, n)
     X, Y = np.meshgrid(v, v)

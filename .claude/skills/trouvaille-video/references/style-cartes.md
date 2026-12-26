@@ -101,3 +101,41 @@ importent leurs voisins : lance-les avec
   - Active l'étiquette « Contenu généré par l'IA ».
   - Écris dans la description : « Voix IA : Kokoro, données SIWIS (CC BY 4.0) ».
   - Demande l'accord du vendeur pour ses photos (message type dans `tournage.md`).
+
+## Vidéo de la carte du ciel (`film_ciel.py`, 26/12/2026)
+Même marque et mêmes règles, mais sans photo : tout est dessiné à partir de
+`boutique/carte-du-ciel`. Une seule idée, un long recul sans coupe de 17 s :
+
+1. La roue des mois recule et les étoiles tournent. À chaque « 14 » du mois, elles sont à
+   leur vraie place.
+2. La date se verrouille et les constellations se dessinent.
+3. Les prénoms et la phrase s'écrivent.
+4. L'affiche apparaît au mur, puis une naissance, puis un cadeau pour maman.
+5. Les 3 affiches, le prix avec sa taille, la question, la marque.
+
+```
+export CINETIC_SCRIPTS=.../cinetic-studio/scripts
+film_ciel.py images ctrl 0 2.5 4.3 6.5 8.2 13 17   # contrôle
+film_ciel.py film image.mp4                        # environ 2 min avec 4 cœurs
+film_ciel.py son voix son.wav                      # 6 phrases, voir plus bas
+film_ciel.py final image.mp4 son.wav video.mp4
+```
+
+Phrases de voix (Kokoro, toutes comprises par Whisper) :
+« Tu te souviens du soir où tout a commencé ? », « Voici le vrai ciel de ce soir-là. »,
+« Avec vos prénoms, et votre phrase. », « Une rencontre... une naissance... ou un cadeau pour
+maman. », « Imprimée en France, dès vingt-quatre euros quatre-vingt-dix. », « Et toi, ce serait
+quelle date ? ».
+
+- **Autre date ou autres prénoms** : changer `AFFICHES`, la date de la roue (`DATE`, `mois`,
+  `tour`) et vider le dossier `CIEL_AFFICHES`. Toujours des prénoms inventés, jamais ceux d'un client.
+- **À garder** : la taille sous le prix (« dès 24,90 € » est le prix du petit format) et la mention
+  « Affiche vendue sans cadre ». Ne pas écrire « tout le ciel » : la Lune et les planètes n'y sont pas.
+- **Titres** : ils s'effacent avant chaque mouvement de caméra, sinon ils passent devant les affiches.
+- **Compression de TikTok** : à tester avant d'envoyer, surtout les 2 premières secondes :
+  `ffmpeg -i video.mp4 -b:v 2200k -maxrate 3000k -bufsize 4000k essai.mp4`, puis regarder. Le premier
+  filé d'étoiles (traînées courtes, étoiles fines, un ciel qui tourne à 360° par seconde) devenait
+  pixelisé. Peu d'étoiles, des traînées longues d'un éclat constant et un ciel deux fois plus lent
+  restent nets (écart de 30 à 35 dB).
+- **Flou de bougé** : au plus 2,5 px entre deux copies de l'image. Avec 5 copies fixes, les textes
+  des affiches se dédoublaient pendant les glissements.

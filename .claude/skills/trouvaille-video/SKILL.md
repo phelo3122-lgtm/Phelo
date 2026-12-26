@@ -26,6 +26,7 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
 |---|---|
 | Pas encore le produit en main, seulement des photos | `diaporama.py` (photos + textes + zoom), avec 3 accroches à tester |
 | Vidéo soignée avec les photos du fournisseur (style préféré de l'utilisateur) | `scripts/cartes/` : photos rendues nettes, voix IA, cartes sur fond brun chocolat (`references/style-cartes.md`) |
+| Carte du ciel personnalisée (ciel animé, puis affiche au mur) | `scripts/cartes/film_ciel.py` (`references/style-cartes.md`, partie « Vidéo de la carte du ciel ») |
 | Clips filmés et envoyés | `monter_clips.py` |
 | Impossible d'envoyer les clips | plan de montage à faire dans TikTok (`references/tournage.md`, partie 7) |
 | Vidéo finie, il manque le son | `audio.py` |

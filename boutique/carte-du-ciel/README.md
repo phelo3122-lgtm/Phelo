@@ -17,6 +17,7 @@ python3 carte_du_ciel.py --ville Paris --date 2025-02-14 --heure 21:30 \
 - Heure inconnue : prendre 22:00 et le dire au client.
 - Le programme prévient si l'heure tombe pendant un changement d'heure.
 - `mise_en_scene.py` fait les photos de la fiche produit : `seule` (une affiche encadrée), `trio` (les 3 couleurs), `tailles` (les 3 formats et leurs prix) et `detail` (gros plan sur les étoiles).
+- La vidéo TikTok se fait avec `.claude/skills/trouvaille-video/scripts/cartes/film_ciel.py`.
 
 Avant d'imprimer : relire les noms, la date, la ville **et le pays** affichés par le programme.
 Ne jamais mettre dans ce dépôt les noms ou les fichiers d'un client : il est public.
