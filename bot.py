@@ -15,6 +15,7 @@ Usage :
     python3 bot.py --demo                       # test sans clé API
     python3 bot.py --mots-cles "gadget cuisine" --pages 3
     python3 bot.py --categories 15,44 --pays FR --devise EUR
+    python3 bot.py --fichier export.xls         # sans clé : fichier exporté depuis Portals
 """
 
 import argparse
@@ -132,6 +133,75 @@ def produits_tendance(config, mots_cles="", categories="", pays="FR", devise="EU
         print(f"  page {page} : {len(produits)} produits")
         time.sleep(1)  # reste poli avec l'API
     return resultats
+
+
+# --------------------------------------------------------------------------
+# Fichiers exportés depuis AliExpress Portals (sans clé API)
+# Centre publicitaire -> Tout sélectionner -> Exporter la sélection
+# --------------------------------------------------------------------------
+
+def lignes_tableau(chemin):
+    """Lignes d'un tableau .xls, .xlsx ou .csv, en dictionnaires {colonne: valeur}."""
+    ext = os.path.splitext(chemin)[1].lower()
+    try:
+        if ext == ".xls":
+            import xlrd
+            feuille = xlrd.open_workbook(chemin).sheet_by_index(0)
+            lignes = [feuille.row_values(i) for i in range(feuille.nrows)]
+        elif ext == ".xlsx":
+            import openpyxl
+            feuille = openpyxl.load_workbook(chemin, read_only=True).worksheets[0]
+            lignes = [list(ligne) for ligne in feuille.iter_rows(values_only=True)]
+        elif ext == ".csv":
+            with open(chemin, newline="", encoding="utf-8-sig") as f:
+                entete = f.readline()
+                f.seek(0)
+                lignes = list(csv.reader(f, delimiter=max(",;\t", key=entete.count)))
+        else:
+            sys.exit(f"Format non pris en charge : {chemin} (attendu : .xls, .xlsx ou .csv)")
+    except ImportError as e:
+        sys.exit(f"Il manque un outil pour lire ce fichier : pip install {e.name}")
+    if not lignes:
+        return []
+    titres = [str(t or "").strip() for t in lignes[0]]
+    return [dict(zip(titres, ligne)) for ligne in lignes[1:]]
+
+
+def montant(texte):
+    """« EUR 1,234.50 » -> 1234.5"""
+    m = re.search(r"\d[\d.,]*", str(texte or ""))
+    if not m:
+        return 0.0
+    n = m.group().rstrip(".,")
+    return nombre(n.replace(",", "") if "," in n and "." in n else n)
+
+
+def lire_exports_portals(chemins):
+    """Met les exports de Portals au format de l'API, sans doublon entre les fichiers."""
+    bruts, vus = [], set()
+    for chemin in chemins:
+        lignes = lignes_tableau(chemin)
+        if not lignes or not {"ProductId", "Product Desc", "Sales180Day"} <= set(lignes[0]):
+            sys.exit(f"{chemin} n'est pas un export de produits AliExpress Portals.")
+        for l in lignes:
+            numero = l["ProductId"]
+            numero = str(int(numero)) if isinstance(numero, (int, float)) else str(numero or "").strip()
+            if not numero or numero in vus:
+                continue
+            vus.add(numero)
+            bruts.append({
+                "product_id": numero,
+                "product_title": str(l["Product Desc"] or ""),
+                "target_sale_price": montant(l.get("Discount Price")) or montant(l.get("Origin Price")),
+                # Portals donne les ventes sur 180 jours, le bot raisonne sur 30 jours
+                "lastest_volume": round(nombre(l["Sales180Day"]) / 6),
+                "evaluate_rate": l.get("Positive Feedback"),
+                "product_main_image_url": l.get("Image Url") or "",
+                "product_video_url": l.get("Video Url") or "",
+                "product_detail_url": f"https://fr.aliexpress.com/item/{numero}.html",
+                "_recherche": "export Portals",
+            })
+    return bruts
 
 
 # --------------------------------------------------------------------------
@@ -442,6 +512,8 @@ def export_html(produits, chemin, devise):
 def main():
     ap = argparse.ArgumentParser(description="Bot de recherche de produits gagnants AliExpress")
     ap.add_argument("--demo", action="store_true", help="utilise des données d'exemple (sans clé API)")
+    ap.add_argument("--fichier", nargs="+", default=[], metavar="EXPORT",
+                    help="fichiers exportés depuis AliExpress Portals (.xls, .xlsx, .csv), sans clé API")
     ap.add_argument("--mots-cles", default="", help='ex : "gadget cuisine"')
     ap.add_argument("--categories", default="", help="IDs de catégories AliExpress, séparés par des virgules")
     ap.add_argument("--pays", default="FR")
@@ -459,6 +531,10 @@ def main():
         print("Mode démo : données d'exemple")
         with open(os.path.join(DOSSIER, "exemple_produits.json"), encoding="utf-8") as f:
             bruts = json.load(f)
+    elif args.fichier:
+        recherches = ["export Portals"]
+        bruts = lire_exports_portals(args.fichier)
+        print(f"{len(bruts)} produits lus dans {len(args.fichier)} fichier(s) Portals")
     else:
         if not cfg["app_key"] or not cfg["app_secret"]:
             sys.exit("Il manque app_key / app_secret : remplis config.json (voir LISEZMOI.md) "

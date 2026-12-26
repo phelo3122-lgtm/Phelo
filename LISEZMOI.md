@@ -40,6 +40,21 @@ python3 bot.py --mots-cles "accessoire chien" --pays FR --devise EUR
 python3 bot.py --pages 5          # meilleures ventes, toutes catégories
 ```
 
+### En attendant les clés : partir d'un fichier Portals
+
+Avec un compte Portals accepté, le bot peut déjà travailler sans clé API :
+
+1. Sur https://portals.aliexpress.com, ouvre **Centre publicitaire** → **Produits vedettes** et choisis une catégorie.
+2. Clique sur **Tout sélectionner**, puis **Exporter la sélection**. Le fichier se télécharge dans **Historique d'exportation**.
+3. Lance le bot avec un ou plusieurs fichiers :
+
+```bash
+pip install xlrd                                  # une seule fois, pour lire les .xls
+python3 bot.py --fichier export1.xls export2.xls
+```
+
+Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer les ventes sur 30 jours. Ces exports contiennent tes liens d'affiliation, ils ne sont donc jamais envoyés sur GitHub.
+
 ## 3. Régler les prix (`config.json`)
 
 | Réglage | Par défaut | Rôle |
