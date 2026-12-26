@@ -12,6 +12,7 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
   "titre": "...", "description_html": "...",
   "seo": {"titre": "... (≤ 60)", "description": "... (≤ 155)"},
   "type": "Décoration", "tags": ["cadeau"], "vendeur": "Trouvaille",
+  "modele": "carte-du-ciel",              # facultatif : page templates/product.carte-du-ciel.json du thème
   "option": "Modèle",                     # absent = produit sans variante
                                           # deux options : "options": ["Couleur", "Taille"], et dans
                                           # chaque variante "valeurs": ["Brun", "30 × 42 cm"]
@@ -103,7 +104,7 @@ def attendre_medias(pid, nb_min):
 
 
 PRODUIT = """query($q: String!) { products(first: 1, query: $q) { nodes {
-  id title handle status descriptionHtml productType vendor tags seo { title description }
+  id title handle status descriptionHtml productType vendor tags templateSuffix seo { title description }
   media(first: 50) { nodes { id alt status ... on MediaImage { image { url } } } }
   variants(first: 50) { nodes { id title price taxable
     inventoryItem { tracked unitCost { amount } measurement { weight { value unit } } }
@@ -144,7 +145,8 @@ def mettre_a_jour(p, fiche, dossier):
     pid = p["id"]
     # 1. Textes
     champs = {"title": fiche.get("titre"), "descriptionHtml": fiche.get("description_html"),
-              "productType": fiche.get("type"), "vendor": fiche.get("vendeur"), "tags": fiche.get("tags")}
+              "productType": fiche.get("type"), "vendor": fiche.get("vendeur"), "tags": fiche.get("tags"),
+              "templateSuffix": fiche.get("modele")}
     seo = fiche.get("seo")
     def pareil(k, v):  # Shopify range les balises par ordre alphabétique
         return sorted(v) == sorted(p[k]) if k == "tags" else v == p[k]
@@ -288,6 +290,8 @@ def creer(fiche, dossier):
         "files": files,
         "variants": [],
     }
+    if fiche.get("modele"):
+        entree["templateSuffix"] = fiche["modele"]
     if fiche.get("seo"):
         entree["seo"] = {"title": fiche["seo"].get("titre"), "description": fiche["seo"].get("description")}
     for spec in variantes:
