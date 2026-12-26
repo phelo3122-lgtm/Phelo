@@ -3,6 +3,7 @@
   "app_secret": "",
   "tracking_id": "",
   "livraison_par_defaut": 2.5,
+  "frais_import": 6.0,
   "frais_paiement_pct": 0.03,
   "frais_fixe_commande": 0.3,
   "cout_pub_par_vente": 6.0,

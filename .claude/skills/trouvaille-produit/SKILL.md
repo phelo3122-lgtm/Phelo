@@ -55,9 +55,10 @@ trouver les plus récentes.
 python3 scripts/prix.py --achat 6.59                    # prix conseillé
 python3 scripts/prix.py --achat 6.59 --prix 19.99 --lot 3 --prix-lot 39.99
 ```
-`--achat` et `--livraison` se lisent sur la **page de paiement** AliExpress (livraison en
-France, frais de douane compris), pas sur une liste ni un export Portals : le total y est
-souvent plus haut.
+Les chiffres se lisent sur la **page de paiement** AliExpress (livraison en France), pas sur
+une liste ni un export Portals. Dans `--livraison`, additionne « Frais de livraison » et
+« Frais d'import estimés » : environ 6 € de plus si le colis part de Chine, 0 s'il est déjà
+en Europe. Si l'import apparaît, cherche d'abord le même produit expédié depuis l'Europe.
 
 Résume en 3 lignes : prix conseillé, bénéfice par vente sans pub et avec pub, et
 coût de pub maximum par vente. Les réglages par défaut sont prudents (frais de

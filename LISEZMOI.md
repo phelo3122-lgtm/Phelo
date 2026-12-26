@@ -2,7 +2,7 @@
 
 Le bot :
 1. **cherche** les produits les plus vendus sur AliExpress (triés par ventes récentes), par mot-clé ou par catégorie ;
-2. **calcule le prix de revente** qui couvre le produit, la livraison, les frais de paiement et la pub, et qui garde ta marge ;
+2. **calcule le prix de revente** qui couvre le produit, la livraison, les frais d'import, les frais de paiement et la pub, et qui garde ta marge ;
 3. **note chaque produit sur 100** (demande, avis, bénéfice, prix « d'achat impulsif » entre 15 et 45 €) ;
 4. **signale les risques** et met en bas du classement ce qu'il faut écarter : marques et licences (contrefaçon), santé, cosmétique, produits pas rentables ;
 5. **crée 3 fichiers** dans `resultats/` :
@@ -44,14 +44,16 @@ python3 bot.py --pages 5          # meilleures ventes, toutes catégories
 
 Avec un compte Portals accepté, le bot peut déjà travailler sans clé API :
 
-1. Sur https://portals.aliexpress.com, ouvre **Centre publicitaire** → **Produits vedettes** et choisis une catégorie.
+1. Sur https://portals.aliexpress.com, ouvre **Centre publicitaire** → **Produits vedettes** et choisis une catégorie. Dans **Expédié depuis**, choisis un pays d'Europe : pas de frais d'import, et une livraison plus rapide.
 2. Clique sur **Tout sélectionner**, puis **Exporter la sélection**. Le fichier se télécharge dans **Historique d'exportation**.
 3. Lance le bot avec un ou plusieurs fichiers :
 
 ```bash
 pip install xlrd                                  # une seule fois, pour lire les .xls
-python3 bot.py --fichier export1.xls export2.xls
+python3 bot.py --stock-europe --fichier export1.xls export2.xls
 ```
+
+Sans `--stock-europe`, le bot ajoute 6 € de frais d'import à chaque produit, comme pour un colis de Chine. Le fichier ne dit pas d'où part le colis : c'est le filtre **Expédié depuis** qui compte.
 
 Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer les ventes sur 30 jours. Ces exports contiennent tes liens d'affiliation, ils ne sont donc jamais envoyés sur GitHub.
 
@@ -64,6 +66,7 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 | `multiplicateur_min` | 2.5 | le prix de vente vaut au moins 2,5 × le prix d'achat |
 | `frais_paiement_pct` / `frais_fixe_commande` | 3 % + 0,30 € | frais Stripe, PayPal ou Shopify Payments |
 | `livraison_par_defaut` | 2,50 € | coût de livraison quand l'API ne le donne pas |
+| `frais_import` | 6 € | frais ajoutés par AliExpress au paiement quand le colis part de Chine (douane 3 € + traitement 2 € + TVA) ; `--stock-europe` les met à 0 |
 | `prix_achat_min` / `max` | 2 € – 40 € | fourchette de prix d'achat retenue |
 | `ventes_min` | 100 | ventes minimum sur 30 jours |
 | `note_min_pct` | 90 | pourcentage d'avis positifs minimum |
@@ -72,7 +75,7 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 | `prix_barre_shopify` | `false` | mettre le prix barré dans l'export Shopify |
 
 Formule utilisée :
-`prix = (achat + livraison + pub + frais fixe) / (1 − frais % − marge %)`. Le prix est arrondi en X,99 et ne descend jamais sous 2,5 × le prix d'achat. Le « prix barré » vaut prix × 1,6. Il n'est **pas** mis dans l'export Shopify par défaut : en France, un prix barré doit être le prix le plus bas pratiqué dans les 30 jours avant la promo, sinon c'est une pratique commerciale trompeuse.
+`prix = (achat + livraison + frais d'import + pub + frais fixe) / (1 − frais % − marge %)`. Le prix est arrondi en X,99 et ne descend jamais sous 2,5 × le prix d'achat. Le « prix barré » vaut prix × 1,6. Il n'est **pas** mis dans l'export Shopify par défaut : en France, un prix barré doit être le prix le plus bas pratiqué dans les 30 jours avant la promo, sinon c'est une pratique commerciale trompeuse.
 
 Les produits qui citent une marque ou une licence (LEGO, Apple, Bugatti, Disney, Pokémon, One Piece, Harry Potter…) sont signalés, mis en bas du classement, et retirés du top et de l'export Shopify : ce sont presque toujours des contrefaçons. Le bot ne lit que les titres : **regarde toujours la photo**, un vendeur peut appeler « robot mignon » un personnage de film.
 

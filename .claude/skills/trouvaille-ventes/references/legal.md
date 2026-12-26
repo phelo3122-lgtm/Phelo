@@ -48,13 +48,15 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
   produit** (depuis le 1er juillet 2026, colis jusqu'à 150 €) **+ 2 € de frais de
   traitement** (depuis le 1er novembre 2026). Source : douane.gouv.fr, « Petits
   colis : ce qui change pour vos achats en ligne ». À revérifier : mesure transitoire.
-- C'est la plateforme ou le vendeur qui paie, et il peut le répercuter dans le prix.
-  Sur un panier AliExpress vérifié en décembre 2026, tout était déjà compris
-  (« Prix TTC »). Toujours prendre comme coût le **total de la page de paiement** pour
-  une livraison en France, jamais le prix affiché dans une liste ou un export.
+- AliExpress l'ajoute **au paiement**, ligne « Frais d'import estimés », avec la TVA :
+  environ **6 € par type de produit**. Vérifié le 26/12/2026 : un bracelet affiché 3,39 €
+  + 1,99 € de livraison + 6,01 € d'import = 11,39 €. Un petit article envoyé de Chine
+  n'est donc presque plus rentable.
 - Ces frais visent les ventes faites avant l'arrivée du produit dans l'UE. Un produit
-  **déjà stocké en Europe** est livré plus vite et n'est en principe pas concerné : à
-  prix proche, le préférer (filtre « Expédié depuis »).
+  **déjà stocké en Europe** n'en a pas et arrive plus vite. Vérifié en décembre 2026 : la
+  fleur en briques, livrée en 4 à 8 jours, était à 13,28 € les deux, sans rien de plus.
+- En pratique : filtre **« Expédié depuis »** un pays d'Europe, puis toujours prendre
+  comme coût le **total de la page de paiement** pour une livraison en France.
 
 ## Produits à éviter quand on débute
 Cosmétiques, compléments alimentaires, produits pour bébés de moins de 3 ans,

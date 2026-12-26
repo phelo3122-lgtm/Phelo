@@ -49,6 +49,9 @@ def charger_config(chemin):
         "tracking_id": os.environ.get("ALI_TRACKING_ID", ""),
         # Paramètres de prix (modifiables dans config.json)
         "livraison_par_defaut": 2.50,   # coût livraison estimé si inconnu
+        # Ajoutés par AliExpress au paiement si le colis part de Chine :
+        # douane 3 € + traitement 2 € + TVA. 0 pour un produit déjà en Europe (--stock-europe).
+        "frais_import": 6.00,
         "frais_paiement_pct": 0.03,     # Stripe/PayPal/Shopify Payments ~3 %
         "frais_fixe_commande": 0.30,    # frais fixe par transaction
         "cout_pub_par_vente": 6.00,     # coût d'acquisition (Facebook/TikTok Ads)
@@ -224,6 +227,7 @@ class Produit:
     lien_produit: str = ""                       # page produit AliExpress (sans affiliation)
     boutique: str = ""
     recherche: str = ""                          # mots-clés qui ont trouvé le produit
+    frais_import: float = 0.0
     prix_vente: float = 0.0
     prix_barre: float = 0.0
     benefice_net: float = 0.0
@@ -231,6 +235,11 @@ class Produit:
     multiplicateur: float = 0.0
     score: float = 0.0
     alertes: list = field(default_factory=list)
+
+    @property
+    def cout(self):
+        """Ce que le produit coûte vraiment, livré chez le client."""
+        return self.prix_achat + self.livraison + self.frais_import
 
 
 def nombre(val, defaut=0.0):
@@ -248,7 +257,7 @@ def arrondi_psychologique(prix):
 
 
 def calculer_prix(p: Produit, cfg):
-    cout = p.prix_achat + p.livraison
+    cout = p.cout
     # Prix minimum pour couvrir : coût + pub + frais fixes, et garder la marge cible
     denom = 1 - cfg["frais_paiement_pct"] - cfg["marge_nette_cible_pct"]
     prix = (cout + cfg["cout_pub_par_vente"] + cfg["frais_fixe_commande"]) / denom
@@ -297,6 +306,7 @@ def analyser(bruts, cfg):
             lien_produit=b.get("product_detail_url", "") or "",
             boutique=b.get("shop_url", "") or "",
             recherche=b.get("_recherche", ""),
+            frais_import=cfg["frais_import"],
         )
         if not (cfg["prix_achat_min"] <= p.prix_achat <= cfg["prix_achat_max"]):
             continue
@@ -423,11 +433,11 @@ def export_csv(produits, chemin):
     with open(chemin, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["Rang", "Score", "Titre", "Catégorie", "Prix achat", "Livraison",
-                    "Prix de vente", "Prix barré", "Bénéfice net", "Marge %", "x coût",
+                    "Frais import", "Prix de vente", "Prix barré", "Bénéfice net", "Marge %", "x coût",
                     "Ventes 30j", "Avis %", "Alertes", "Lien fournisseur", "Image"])
         for i, p in enumerate(produits, 1):
             w.writerow([i, p.score, p.titre, p.categorie, p.prix_achat, p.livraison,
-                        p.prix_vente, p.prix_barre, p.benefice_net, p.marge_pct,
+                        p.frais_import, p.prix_vente, p.prix_barre, p.benefice_net, p.marge_pct,
                         p.multiplicateur, p.ventes_30j, p.note_pct, ", ".join(p.alertes),
                         p.lien_fournisseur, p.image])
 
@@ -451,7 +461,7 @@ def export_shopify(produits, chemin, top=20, prix_barre=False):
                 "Vendor": "Trouvaille", "Type": p.categorie, "Published": "FALSE",
                 "Variant Price": f"{p.prix_vente:.2f}",
                 "Variant Compare At Price": f"{p.prix_barre:.2f}" if prix_barre else "",
-                "Variant Cost": f"{p.prix_achat + p.livraison:.2f}",
+                "Variant Cost": f"{p.cout:.2f}",
                 "Variant Inventory Policy": "continue",
                 "Variant Fulfillment Service": "manual",
                 "Variant Requires Shipping": "TRUE",
@@ -478,13 +488,13 @@ def export_markdown(produits, chemin, devise, demo=False, top=10):
         titre = p.titre[:70].replace("[", "(").replace("]", ")")
         ventes = f"{p.ventes_30j:,}".replace(",", " ")
         lignes.append(f"### {i}. [{titre}]({p.lien_fournisseur})")
-        lignes.append(f"💶 Achat **{p.prix_achat + p.livraison:.2f}{s}** → Vente **{p.prix_vente:.2f}{s}** "
+        lignes.append(f"💶 Achat **{p.cout:.2f}{s}** → Vente **{p.prix_vente:.2f}{s}** "
                       f"→ Bénéfice **{p.benefice_net:+.2f}{s}**  ")
         lignes.append(f"📈 {ventes} ventes/30 j · ⭐ {p.note_pct:g} % d'avis positifs · Score **{p.score}**/100")
         if p.alertes:
             lignes.append(f"⚠️ {', '.join(p.alertes)}")
         lignes.append("")
-    lignes.append("\nAchat = produit + livraison. Bénéfice net = après frais de paiement et pub.")
+    lignes.append("\nAchat = produit + livraison + frais d'import. Bénéfice net = après frais de paiement et pub.")
     with open(chemin, "w", encoding="utf-8") as f:
         f.write("\n".join(lignes) + "\n")
 
@@ -504,7 +514,7 @@ def export_html(produits, chemin, devise):
           <td><b style="color:{couleur}">{p.score}</b></td>
           <td>{p.ventes_30j:,}</td>
           <td>{p.note_pct:g} %</td>
-          <td>{p.prix_achat + p.livraison:.2f} {s}</td>
+          <td>{p.cout:.2f} {s}</td>
           <td><b>{p.prix_vente:.2f} {s}</b><div class="barre">{p.prix_barre:.2f} {s}</div></td>
           <td style="color:{'#1a7f37' if p.benefice_net > 0 else '#cf222e'}">{p.benefice_net:+.2f} {s}<div class="cat">{p.marge_pct} %</div></td>
         </tr>""")
@@ -529,7 +539,7 @@ def export_html(produits, chemin, devise):
 <h1>Produits gagnants</h1>
 <p class="sub">{len(produits)} produits analysés le {time.strftime('%d/%m/%Y à %H:%M')} — triés par score
 (demande, avis, rentabilité, prix d'achat impulsif), les produits à écarter en bas.
-Coût = produit + livraison.</p>
+Coût = produit + livraison + frais d'import.</p>
 <div class="wrap"><table>
 <tr><th>#</th><th></th><th>Produit</th><th>Score</th><th>Ventes 30j</th><th>Avis</th>
 <th>Coût</th><th>Prix de vente</th><th>Bénéfice net</th></tr>
@@ -548,6 +558,8 @@ def main():
     ap.add_argument("--demo", action="store_true", help="utilise des données d'exemple (sans clé API)")
     ap.add_argument("--fichier", nargs="+", default=[], metavar="EXPORT",
                     help="fichiers exportés depuis AliExpress Portals (.xls, .xlsx, .csv), sans clé API")
+    ap.add_argument("--stock-europe", action="store_true",
+                    help="produits expédiés depuis l'Europe : pas de frais d'import")
     ap.add_argument("--mots-cles", default="", help='ex : "gadget cuisine"')
     ap.add_argument("--categories", default="", help="IDs de catégories AliExpress, séparés par des virgules")
     ap.add_argument("--pays", default="FR")
@@ -558,6 +570,8 @@ def main():
     args = ap.parse_args()
 
     cfg = charger_config(args.config)
+    if args.stock_europe:
+        cfg["frais_import"] = 0.0
     os.makedirs(args.sortie, exist_ok=True)
 
     recherches = ["démo"]
@@ -603,7 +617,7 @@ def main():
           f"({len(produits) - len(bons)} à écarter : contrefaçon, santé…). Top 10 :\n")
     print(f"{'Score':>5}  {'Coût':>7}  {'Vente':>7}  {'Bénéf.':>7}  {'Ventes':>7}  Produit")
     for p in bons[:10]:
-        print(f"{p.score:>5}  {p.prix_achat + p.livraison:>7.2f}  {p.prix_vente:>7.2f}  "
+        print(f"{p.score:>5}  {p.cout:>7.2f}  {p.prix_vente:>7.2f}  "
               f"{p.benefice_net:>+7.2f}  {p.ventes_30j:>7}  {p.titre[:50]}")
     print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, "
           f"top.md, produits.json")
