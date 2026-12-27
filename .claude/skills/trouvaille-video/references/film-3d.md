@@ -51,8 +51,23 @@ objets/DiffuseTransmissionTeacup/      tasse CC0, dépôt KhronosGroup/glTF-Samp
    fois plus vite. S'il s'arrête, relancer la même commande : les images déjà faites sont
    gardées. Ne jamais en lancer deux à la fois, et supprimer les images si `prise.py` ou
    `scene.py` a changé.
-6. `film.py film FINAL film.mp4 --l 1080`, `son.py piste son.wav`, `son.py final film.mp4
-   son.wav sortie.mp4`, puis `mouvement.py` et `apercu.py --zones`.
+6. Les passages rapides où un objet proche passe devant (feuilles, branches, anse) :
+   `scene.py direct FINAL/direct 96 97 98 … --ech .75 --rayons 9 --vite`, une image calculée
+   par image du film, flou de bougé compris (environ 38 s chacune). Reconstruits, ces objets
+   ont des bords déchirés. `film.py` prend ces images tout seul quand elles existent.
+7. `film.py film FINAL film.mp4 --carre carre.mp4 --l 1080` (environ 10 min), `son.py piste
+   son.wav`, `son.py final film.mp4 son.wav sortie.mp4`, puis `mouvement.py` et
+   `apercu.py --zones`.
+
+## Version pour la fiche Shopify
+- `--carre` fait en même temps un film carré, sans titres, avec seulement « Affiche vendue
+  sans cadre » à la fin. Carré comme les photos : sur téléphone, la galerie prend la hauteur
+  du média le plus haut, donc une vidéo verticale repousserait le titre et le prix.
+- Le thème Horizon lit la vidéo d'un produit sans le son, après un appui sur « lecture » :
+  choisir une belle image d'attente (les étoiles autour de l'affiche).
+- Envoi avec `fiche.py` (skill trouvaille-boutique) : `{"source": "film.mp4", "alt": "…",
+  "apercu": "film.jpg"}` dans `images`, avec `FICHE_MEDIAS` = dossier des vidéos, qui
+  restent hors du dépôt.
 
 ## Ce qui fait gagner du temps (et du réalisme)
 - **Une couche par lumière** (lune, bougie, lampe, halo des étoiles…). On règle les
@@ -64,8 +79,8 @@ objets/DiffuseTransmissionTeacup/      tasse CC0, dépôt KhronosGroup/glTF-Samp
 - **L'encre à part** (couche « imprime ») : les étoiles peuvent quitter le papier, puis
   revenir.
 - Étoiles, flamme et poussières sont dessinées au montage, avec le même flou d'objectif.
-  Un point rapide est tracé comme une traînée, pas comme une suite de points (sinon on voit
-  des pointillés).
+  Un point rapide est tracé comme une seule traînée, pas comme une suite de points ni de
+  morceaux (sinon on voit des pointillés ou des ronds superposés).
 - Étalonnage AgX « Medium High Contrast », grain léger, vignettage léger.
 - Nuit : lune bleue faible, bougie chaude. Une nuit trop claire efface les étoiles.
 - La lumière d'une bougie doit avoir un rayon d'au moins 1,5 cm, sinon le cadre fait une

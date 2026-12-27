@@ -19,9 +19,14 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
   "images": [                             # ordre voulu de la galerie
     {"source": "1-roses-rouges.jpg", "alt": "..."},      # fichier local ou https://
     {"source": "shopify:library-B040", "alt": "..."},    # image déjà sur Shopify (début du nom)
-    {"source": "5-cadeau-brun.jpg", "alt": "...", "remplace": "5-cadeau.jpg"}
+    {"source": "5-cadeau-brun.jpg", "alt": "...", "remplace": "5-cadeau.jpg"},
+    {"source": "8-film.mp4", "alt": "...", "apercu": "8-film.jpg"}
   ],                                      # « remplace » : nouvelle version d'une image ; l'ancienne
                                           # est retirée du produit (elle reste dans Contenu → Fichiers)
+                                          # vidéo (.mp4, .mov) : « apercu » = image affichée avant la lecture.
+                                          # Une vidéo gardée hors du dépôt : export FICHE_MEDIAS=<dossier>.
+                                          # Vidéo carrée si les photos sont carrées : une vidéo verticale
+                                          # agrandit toute la galerie sur téléphone.
   "variantes": [
     {"valeur": "Roses rouges", "prix": 19.99, "cout": 6.59, "poids_kg": 0.3, "image": "1-roses-rouges.jpg"}
   ]
@@ -64,13 +69,17 @@ def nom_fichier(url):
     return os.path.basename(urllib.parse.urlparse(url or "").path)
 
 
+def est_video(source):
+    return os.path.splitext(source)[1].lower() in (".mp4", ".mov")
+
+
 def televerser(chemin):
     """Envoie un fichier local à Shopify (staged upload) et renvoie son resourceUrl."""
     taille = os.path.getsize(chemin)
     mime = mimetypes.guess_type(chemin)[0] or "image/jpeg"
     d = gql("""mutation($i: [StagedUploadInput!]!) { stagedUploadsCreate(input: $i) {
               stagedTargets { url resourceUrl parameters { name value } } userErrors { field message } } }""",
-            {"i": [{"resource": "IMAGE", "filename": os.path.basename(chemin), "mimeType": mime,
+            {"i": [{"resource": "VIDEO" if est_video(chemin) else "IMAGE", "filename": os.path.basename(chemin), "mimeType": mime,
                     "httpMethod": "POST", "fileSize": str(taille)}]})
     cible = verifier(d["stagedUploadsCreate"], "stagedUploadsCreate")["stagedTargets"][0]
     commande = ["curl", "-sS", "-f", "-o", "/dev/null", "-w", "%{http_code}"]
@@ -89,23 +98,41 @@ def source_shopify(img, dossier):
     if src.startswith("https://"):
         return src
     chemin = os.path.join(dossier, src)
+    if not os.path.exists(chemin) and os.environ.get("FICHE_MEDIAS"):
+        chemin = os.path.join(os.environ["FICHE_MEDIAS"], src)
     if not os.path.exists(chemin):
-        raise SystemExit(f"Image introuvable : {chemin}")
+        raise SystemExit(f"Fichier introuvable : {chemin}")
     return televerser(chemin) if APPLIQUER else f"(envoi de {src})"
 
 
-def attendre_medias(pid, nb_min):
-    for _ in range(30):
-        d = gql("""query($id: ID!) { product(id: $id) { media(first: 50) { nodes { id status } } } }""", {"id": pid})
+def attendre_medias(pid, nb_min, tours=30):
+    for _ in range(tours):
+        d = gql("""query($id: ID!) { product(id: $id) { media(first: 50) { nodes { id status mediaErrors { code details } } } } }""", {"id": pid})
         nodes = d["product"]["media"]["nodes"]
         if len(nodes) >= nb_min and all(n["status"] in ("READY", "FAILED") for n in nodes):
+            for n in nodes:
+                if n["status"] == "FAILED":
+                    print("⚠️ Média refusé par Shopify :", n["id"], json.dumps(n["mediaErrors"], ensure_ascii=False))
             return
         time.sleep(3)
+    print("⚠️ Shopify prépare encore un média : relancer la commande dans quelques minutes.")
+
+
+def poser_apercus(medias, fiche, dossier, ids):
+    """Image affichée avant la lecture d'une vidéo (sinon Shopify prend la première image du film)."""
+    for img in fiche.get("images", []):
+        m = trouver_media(medias, img["source"])
+        if not (img.get("apercu") and est_video(img["source"]) and m and (m["id"] in ids or "--apercus" in sys.argv)):
+            continue
+        d = gql("""mutation($f: [FileUpdateInput!]!) { fileUpdate(files: $f) { files { id } userErrors { field message } } }""",
+                {"f": [{"id": m["id"], "previewImageSource": source_shopify({"source": img["apercu"]}, dossier)}]})
+        verifier(d["fileUpdate"], "fileUpdate (aperçu de la vidéo)")
+        print("Aperçu de la vidéo posé :", img["apercu"])
 
 
 PRODUIT = """query($q: String!) { products(first: 1, query: $q) { nodes {
   id title handle status descriptionHtml productType vendor tags templateSuffix seo { title description }
-  media(first: 50) { nodes { id alt status ... on MediaImage { image { url } } } }
+  media(first: 50) { nodes { id alt status ... on MediaImage { image { url } } ... on Video { filename } } }
   variants(first: 50) { nodes { id title price taxable
     inventoryItem { tracked unitCost { amount } measurement { weight { value unit } } }
     media(first: 1) { nodes { id } } } } } } }"""
@@ -133,10 +160,10 @@ def prefixe_de(source):
 
 
 def trouver_media(medias, source):
-    """Image Shopify correspondant à une source (même nom de fichier, ou préfixe « shopify: »)."""
+    """Image ou vidéo Shopify correspondant à une source (même nom de fichier, ou préfixe « shopify: »)."""
     prefixe = prefixe_de(source)
     for m in medias:
-        if nom_fichier((m.get("image") or {}).get("url")).startswith(prefixe):
+        if (m.get("filename") or nom_fichier((m.get("image") or {}).get("url"))).startswith(prefixe):
             return m
     return None
 
@@ -167,16 +194,18 @@ def mettre_a_jour(p, fiche, dossier):
             if img["source"].startswith("shopify:"):
                 raise SystemExit(f"Image Shopify introuvable : {img['source']}")
             nouvelles.append({"originalSource": source_shopify(img, dossier), "alt": img.get("alt", ""),
-                              "mediaContentType": "IMAGE"})
-    print("Images à ajouter :", len(nouvelles))
+                              "mediaContentType": "VIDEO" if est_video(img["source"]) else "IMAGE"})
+    print("Images et vidéos à ajouter :", len(nouvelles))
     if nouvelles and APPLIQUER:
         d = gql("""mutation($p: ProductUpdateInput!, $m: [CreateMediaInput!]) { productUpdate(product: $p, media: $m) {
                    product { id } userErrors { field message } } }""", {"p": {"id": pid}, "m": nouvelles})
         verifier(d["productUpdate"], "productUpdate (images)")
-        attendre_medias(pid, len(medias) + len(nouvelles))
+        attendre_medias(pid, len(medias) + len(nouvelles), 120 if any(n["mediaContentType"] == "VIDEO" for n in nouvelles) else 30)
     if APPLIQUER:
+        avant = {m["id"] for m in medias}
         p = lire_produit(p["handle"])
         medias = p["media"]["nodes"]
+        poser_apercus(medias, fiche, dossier, {m["id"] for m in medias} - avant)
 
     # 2 bis. Anciennes versions remplacées : retirées du produit, gardées dans Contenu → Fichiers
     anciennes = []
@@ -273,7 +302,8 @@ def creer(fiche, dossier):
         raise SystemExit(f"Chaque variante doit avoir {len(options)} valeur(s) : {', '.join(options)}.")
     files = []
     for img in fiche.get("images", []):
-        files.append({"originalSource": source_shopify(img, dossier), "alt": img.get("alt", ""), "contentType": "IMAGE"})
+        files.append({"originalSource": source_shopify(img, dossier), "alt": img.get("alt", ""),
+                      "contentType": "VIDEO" if est_video(img["source"]) else "IMAGE"})
     def fichier_variante(spec):
         if not spec.get("image"):
             return None
@@ -312,7 +342,12 @@ def creer(fiche, dossier):
         return
     d = gql("""mutation($i: ProductSetInput!) { productSet(synchronous: true, input: $i) {
                product { id handle } userErrors { field message code } } }""", {"i": entree})
-    print("Créé :", verifier(d["productSet"], "productSet")["product"])
+    neuf = verifier(d["productSet"], "productSet")["product"]
+    print("Créé :", neuf)
+    if any(img.get("apercu") for img in fiche.get("images", [])):
+        attendre_medias(neuf["id"], len(files), 120)
+        medias = lire_produit(neuf["handle"])["media"]["nodes"]
+        poser_apercus(medias, fiche, dossier, {m["id"] for m in medias})
 
 
 def main():

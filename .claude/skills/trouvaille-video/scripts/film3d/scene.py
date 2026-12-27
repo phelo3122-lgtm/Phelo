@@ -1,7 +1,8 @@
 """Scène Blender (Cycles, processeur) : l'affiche sur un meuble en chêne, la nuit.
 
   python scene.py image SORTIE.png t [--ech 0.5] [--rayons 64] [--groupes lune=1,bougie=1,...]
-  python scene.py suite DOSSIER i0 i1 [--pas 1] ...        images EXR (une couche par lumière + profondeur)
+  python scene.py suite DOSSIER i0 i1 ... [--vite]         images clés EXR (une couche par lumière + profondeur)
+  python scene.py direct DOSSIER/direct i0 i1 ... [--vite] images complètes, flou de bougé compris
 """
 import argparse
 import math
@@ -594,6 +595,27 @@ def suite(sc, dossier, images, ech, rayons):
         print(f"image {nom} : {a:.1f} + {b:.1f} + {z:.1f} s", flush=True)
 
 
+def direct(sc, dossier, images, ech, rayons):
+    """Images complètes, avec le vrai flou de bougé : pour les passages rapides où des objets passent devant."""
+    dossier = Path(dossier); dossier.mkdir(parents=True, exist_ok=True)
+    g, fo = couches(sc, dossier, ech)["l"]
+    sc.compositing_node_group = g
+    r = sc.render
+    r.use_motion_blur, r.motion_blur_shutter = True, .5
+    (r if hasattr(r, "motion_blur_position") else sc.cycles).motion_blur_position = "START"
+    r.resolution_percentage = round(100 * ech)
+    sc.cycles.samples = rayons
+    for i in images:
+        nom = f"{i:07.2f}"
+        if (dossier / (nom + ".exr")).exists():
+            continue
+        sc.frame_set(int(i), subframe=i % 1)
+        fo.file_name = nom
+        d = time.time()
+        bpy.ops.render.render()
+        print(f"image {nom} : {time.time() - d:.1f} s", flush=True)
+
+
 if __name__ == "__main__":
     try:
         bpy.ops.preferences.addon_enable(module="cycles")
@@ -629,4 +651,9 @@ if __name__ == "__main__":
         if a.vite:
             sc.cycles.max_bounces, sc.cycles.diffuse_bounces = 3, 2
         suite(sc, a.sortie, a.args, a.ech, a.rayons)
+        print("fini", flush=True)
+    if a.mode == "direct":
+        if a.vite:
+            sc.cycles.max_bounces, sc.cycles.diffuse_bounces = 3, 2
+        direct(sc, a.sortie, a.args, a.ech, a.rayons)
         print("fini", flush=True)

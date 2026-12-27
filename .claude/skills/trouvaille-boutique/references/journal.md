@@ -116,3 +116,13 @@ L'utilisateur a demandé le meilleur bénéfice possible, sans douane ni frais e
 - **Piège** : ne jamais couper la sortie de `fiche.py --appliquer` avec `| head` : le script s'arrête en plein envoi. Le relancer en entier, puis relire la fiche.
 - **À chaque commande** : lire les cases dans la commande, créer le fichier avec `boutique/carte-du-ciel/carte_du_ciel.py`, le relire, puis passer la commande chez TPOP. Les noms des clients ne vont jamais dans ce dépôt.
 - **Reste à faire par l'utilisateur** : un seul tarif de livraison à 0 € pour la France. Relu ce jour : Standard 7,99 € (gratuite dès 65 €) et Express 10,99 €, alors que la fiche annonce la livraison offerte.
+
+## 27/12/2026 : film 3D sur la fiche carte du ciel (toujours en brouillon)
+
+L'utilisateur a trouvé le film « incroyable » et a demandé de le mettre sur Shopify.
+- **Vidéo ajoutée en 2ᵉ position** avec `fiche.py`, qui sait maintenant envoyer une vidéo (`.mp4`, `.mov`) et choisir l'image affichée avant la lecture (`apercu`). Shopify l'a préparée en moins de 30 secondes. Relu après l'envoi : 8 médias dans le bon ordre, prix et variantes inchangés, produit toujours en brouillon.
+- **Version carrée 1080 × 1080, sans titres.** Sur téléphone, la galerie prend la hauteur du média le plus haut : une vidéo verticale aurait repoussé le titre et le prix. Vérifié sur la vraie page (iPhone simulé et ordinateur) : la galerie garde sa hauteur, la vidéo se lit après un appui, sans le son, et s'arrête sur l'affiche.
+- La description précise que la vidéo est en images de synthèse ; « Affiche vendue sans cadre » s'affiche à la fin du film.
+- Le fichier vidéo n'est pas dans ce dépôt public. Il est dans **Contenu** → **Fichiers** de la boutique (`carte-du-ciel-film.mp4`).
+- **Adresse d'aperçu** : son nom d'hôte change avec le temps. Avant de demander une nouvelle autorisation réseau, essayer la nouvelle clé (`preview_key`) avec l'hôte déjà autorisé pour cette boutique : cela a marché ce jour.
+- **Page d'accueil** : la section « hero » accepte une vidéo différente sur téléphone (`custom_mobile_media`, `video_1_mobile`). À faire sur une copie, et à publier quand le produit sera actif, sinon le bouton ne mènerait nulle part.

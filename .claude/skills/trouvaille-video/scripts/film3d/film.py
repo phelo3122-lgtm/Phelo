@@ -223,6 +223,15 @@ class Decor:
         tot = ims[0][1] + ims[1][1]
         return (ims[0][0] * (ims[0][1] / tot)[..., None] + ims[1][0] * (ims[1][1] / tot)[..., None])
 
+    def direct(self, i, reg):
+        """Image calculée en entier pour cet instant (passages rapides, flou de bougé compris), ou None."""
+        f = self.d / "direct" / f"{i:07.2f}.exr"
+        if not f.exists():
+            return None
+        g = post.charger(f)
+        im = sum(np.maximum(g[c], 0) * reg[c].astype(np.float32) for c in reg)
+        return im if im.shape[1] == self.l else np.maximum(cv2.resize(im, (self.l, self.h), interpolation=cv2.INTER_CUBIC), 0)
+
     def visible(self, P, t):
         """Vrai si rien du décor ne cache le point."""
         a, b, u = self.voisins(t)
@@ -310,9 +319,15 @@ def etoiles(decor, t, pose, l, h):
         q = TEINTE[i] * e[i]
         if math.hypot(X[n][0][i] - X[0][0][i], X[n][1][i] - X[0][1][i]) < max(1.0, .5 * r[i]):
             disque(c, x[i], y[i], r[i], q)
+            continue
+        px, py = [X[k][0][i] for k in range(n + 1)], [X[k][1][i] for k in range(n + 1)]
+        dx, dy = px[n] - px[0], py[n] - py[0]
+        ecart = max(abs((px[k] - px[0]) * dy - (py[k] - py[0]) * dx) for k in range(1, n)) / math.hypot(dx, dy)
+        if ecart < max(.5, .35 * r[i]):               # trajet presque droit : une seule traînée, bien unie
+            file(c, px[0], py[0], px[n], py[n], r[i], q)
         else:
             for k in range(n):
-                file(c, X[k][0][i], X[k][1][i], X[k + 1][0][i], X[k + 1][1][i], r[i], q / n)
+                file(c, px[k], py[k], px[k + 1], py[k + 1], r[i], q / n)
     im = buf[..., :3] / ECH
     tr = np.zeros_like(im)
 
@@ -447,6 +462,27 @@ def textes(img, t):
     return rgba[..., :3]
 
 
+def carre(x, t):
+    """Version boutique, 1080 × 1080 : même film sans titres, le cadre remonte doucement quand la lampe s'allume.
+    Une vidéo verticale agrandirait toute la galerie du téléphone ; le carré garde la taille des photos."""
+    l = x.shape[1]
+    s = l / 1080
+    y = (470 - 70 * float(lisse((t - 6.6) / 2.2))) * s
+    if abs(y - round(y)) < 1e-6:
+        c = x[round(y):round(y) + l].copy()
+    else:
+        c = cv2.warpAffine(x, np.array([[1, 0, 0], [0, 1, y]], np.float64), (l, l), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP)
+    a = float(lisse((t - 8.7) / .35))
+    if a <= 0:
+        return c
+    rgba = np.dstack([c, np.full((l, l), 255, np.uint8)]).copy()
+    k = sk.Surface.MakeRasterDirect(sk.ImageInfo.Make(l, l, sk.ColorType.kRGBA_8888_ColorType, sk.AlphaType.kOpaque_AlphaType), rgba, rgba.strides[0]).getCanvas()
+    f = sk.Font(POLICE, 38 * s); f.setSubpixel(True)
+    txt = "Affiche vendue sans cadre"
+    k.drawString(txt, l / 2 - f.measureText(txt) / 2, 92 * s, f, sk.Paint(AntiAlias=True, Color=sk.ColorSetARGB(int(255 * a), 59, 36, 24)))
+    return rgba[..., :3]
+
+
 def voile(t, l, h):
     a = float(lisse((t - 4.35) / .5) * (1 - lisse((t - 6.75) / .4)))
     yy, xx = np.mgrid[0:1920:h * 1j, 0:1080:l * 1j].astype(np.float32)
@@ -458,7 +494,7 @@ def voile(t, l, h):
 _D = {}
 
 
-def image(dossier, i, l, titres=True):
+def image(dossier, i, l, titres=True, deux=False):
     h = l * 16 // 9
     if (dossier, l) not in _D:
         _D[dossier, l] = Decor(dossier, l, h)
@@ -469,7 +505,9 @@ def image(dossier, i, l, titres=True):
     a, b = prise.projeter(P, t, l, h), prise.projeter(P, t + .5 / FPS, l, h)
     v = float(np.nanmax(np.hypot(np.clip(a[0], -l, 2 * l) - np.clip(b[0], -l, 2 * l), np.clip(a[1], -h, 2 * h) - np.clip(b[1], -h, 2 * h))))
     n = int(np.clip(math.ceil(v / (3 * h / 1920)), 1, 14))
-    im = d.image(t, lumieres(t), n)
+    im = d.direct(i, lumieres(t))
+    if im is None:
+        im = d.image(t, lumieres(t), n)
     lum = etoiles(d, t, .5 / FPS, l, h)
     if titres:                                       # le ciel se calme derrière les titres
         v = 1 - .72 * voile(t, l, h)
@@ -485,6 +523,8 @@ def image(dossier, i, l, titres=True):
     lu = x.mean(-1)
     x = x + (gr / gr.std() * .0075 * (1 - .55 * lu))[..., None]
     x = np.clip(x * 255 + g.random((h, l, 1), np.float32), 0, 255).astype(np.uint8)
+    if deux:
+        return textes(x, t), carre(x, t)
     return textes(x, t) if titres else x
 
 
@@ -495,6 +535,7 @@ def _une(a):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("mode"); a.add_argument("cles"); a.add_argument("sortie"); a.add_argument("t", nargs="*", type=float)
+    a.add_argument("--carre", help="fait en même temps la version carrée de la boutique (mp4)")
     a.add_argument("--l", type=int, default=540); a.add_argument("--crf", type=int, default=14); a.add_argument("--col", type=int, default=6)
     a = a.parse_args()
     if a.mode == "planche":
@@ -507,13 +548,17 @@ if __name__ == "__main__":
         cv2.imwrite(a.sortie, np.vstack([np.hstack(v[i:i + a.col]) for i in range(0, len(v), a.col)])[..., ::-1])
     else:
         n = round(prise.DUREE * FPS)
-        h = a.l * 16 // 9
-        p = sp.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-video_size", f"{a.l}x{h}", "-framerate", str(FPS), "-i", "-",
-                      "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p",
-                      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", a.sortie], stdin=sp.PIPE)
+
+        def encodeur(sortie, h):
+            return sp.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-video_size", f"{a.l}x{h}", "-framerate", str(FPS), "-i", "-",
+                             "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p",
+                             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", sortie], stdin=sp.PIPE)
+        flux = [encodeur(a.sortie, a.l * 16 // 9)] + ([encodeur(a.carre, a.l)] if a.carre else [])
         with ProcessPoolExecutor(4) as x:
-            for k, im in enumerate(x.map(_une, [(a.cles, i, a.l) for i in range(n)], chunksize=6)):
-                p.stdin.write(im.tobytes())
+            for k, im in enumerate(x.map(_une, [(a.cles, i, a.l, True, bool(a.carre)) for i in range(n)], chunksize=6)):
+                for f, v in zip(flux, im if a.carre else (im,)):
+                    f.stdin.write(v.tobytes())
                 if k % 24 == 0:
                     print(k, "/", n, flush=True)
-        p.stdin.close(); p.wait()
+        for f in flux:
+            f.stdin.close(); f.wait()
