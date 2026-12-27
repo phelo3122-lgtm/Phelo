@@ -4,6 +4,8 @@
     python3 mise_en_scene.py trio GRANDE HAUT BAS sortie.jpg     # trois affiches au mur
     python3 mise_en_scene.py tailles AFFICHE sortie.jpg          # A4, A3 et A2 à l'échelle, avec les prix
     python3 mise_en_scene.py detail AFFICHE sortie.jpg X Y       # gros plan ; X et Y de 0 à 1
+    python3 mise_en_scene.py legende AFFICHE sortie.jpg          # à quoi sert chaque partie de l'affiche
+    python3 mise_en_scene.py photo SANS ROND COEUR HAUT sortie.jpg   # les 3 mises en page avec une photo
 
 Les cadres sont une mise en scène : écrire sur la fiche « affiche vendue sans cadre ».
 Dépendances : numpy, pillow, skia-python.
@@ -145,8 +147,76 @@ def detail(affiche, sortie, fx, fy):
     return im.convert("RGB"), sortie
 
 
+def legende(affiche, sortie):
+    """L'affiche telle qu'elle est livrée (sans cadre), avec un trait vers chaque élément."""
+    from PIL import ImageDraw
+    W = H = 2000
+    X, Y, larg = 90, 340, 1050
+    k, haut = larg / 297, larg * 420 / 297
+    surf = sk.Surface(W, H)
+    c = surf.getCanvas()
+    c.clear(col("#F6EEE3"))
+    zone = sk.Rect.MakeXYWH(X, Y, larg, haut)
+    for dy, f, a in ((8, 8, .22), (34, 44, .20)):
+        c.drawRect(zone.makeOffset(0, dy), sk.Paint(AntiAlias=True, Color=col("#2A180F", a), MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, f)))
+    c.drawImageRect(sk.Image.fromarray(np.asarray(Image.open(affiche).convert("RGBA")), colorType=sk.ColorType.kRGBA_8888_ColorType), zone, lisse())
+    # (x, y) du point sur l'affiche en mm sur un A3, hauteur du texte, titre, détail
+    points = [(262, 112, 700, "Le vrai ciel", ["les étoiles et les", "constellations au-dessus", "de la ville, à cette heure-là"]),
+              (214, 321, 1238, "Les prénoms", []),
+              (210, 345.5, 1392, "Votre phrase", []),
+              (199.5, 371, 1546, "Ville, date et heure", []),
+              (184.5, 382.6, 1700, "Position de la ville", [])]
+    XT = 1260
+    for dans in (True, False):                    # trait bleu sur l'affiche brune, brun sur le fond crème
+        c.save()
+        c.clipRect(zone, sk.ClipOp.kIntersect if dans else sk.ClipOp.kDifference, True)
+        coul = col("#9CC4E8" if dans else "#6B4F3A")
+        for x, y, yt, _, _ in points:
+            px, py = X + x * k, Y + y * k
+            ch = sk.Path()
+            ch.moveTo(px, py)
+            ch.lineTo(X + larg - 118 if x < 250 else px + 60, py if x < 250 else py - 20)
+            ch.lineTo(XT - 62, yt)
+            ch.lineTo(XT - 26, yt)
+            c.drawPath(ch, sk.Paint(AntiAlias=True, Color=coul, Style=sk.Paint.kStroke_Style, StrokeWidth=5, StrokeJoin=sk.Paint.kRound_Join, StrokeCap=sk.Paint.kRound_Cap))
+            c.drawCircle(px, py, 11, sk.Paint(AntiAlias=True, Color=coul))
+        c.restore()
+    im = vers_pil(surf).convert("RGBA")
+    charte.dessiner_titre(im, 90, 120, ["Sur *votre affiche*"], 124, W - 180)
+    d = ImageDraw.Draw(im)
+    for _, _, yt, titre, detail in points:
+        d.text((XT, yt), titre, font=charte.police("titre", 66), fill=charte.BRUN, anchor="lm")
+        for i, l in enumerate(detail):
+            d.text((XT, yt + 74 + 62 * i), l, font=charte.police("texte", 51), fill=charte.GRIS, anchor="lm")
+    return im.convert("RGB"), sortie
+
+
+def photo(sans, rond, coeur, haut, sortie):
+    """L'affiche actuelle et les 3 mises en page avec une photo, numérotées."""
+    from PIL import ImageDraw
+    W, H, larg = 2000, 3120, 800
+    surf, c = mur(W, H)
+    cases = [(sans, "", "Sans photo"), (rond, "1", "Photo au milieu"), (coeur, "2", "Photo en cœur"), (haut, "3", "Photo en haut")]
+    lieux = [(120 + i % 2 * 960, 330 + i // 2 * 1340) for i in range(4)]
+    for (f, _, _), (x, y) in zip(cases, lieux):
+        cadre(c, f, x, y, larg)
+    im = vers_pil(surf).convert("RGBA")
+    charte.dessiner_titre(im, W / 2, 110, ["Avec *votre photo*"], 124, W - 200, centre=True)
+    d = ImageDraw.Draw(im)
+    for (_, n, nom), (x, y) in zip(cases, lieux):
+        cx, yt = x + larg / 2, y + larg * 420 / 297 + 92
+        f = charte.police("titre", 62)
+        l = d.textlength(nom, font=f)
+        g = 100 if n else 0
+        if n:
+            charte.pastille_numero(im, cx - (l + g) / 2 + 38, yt, 38, n)
+        ImageDraw.Draw(im).text((cx - (l + g) / 2 + g, yt), nom, font=f, fill=charte.BRUN if n else charte.GRIS, anchor="lm")
+    ImageDraw.Draw(im).text((W / 2, H - 92), "Photo d’exemple dessinée. Affiche vendue sans cadre.", font=charte.police("texte", 46), fill=charte.GRIS, anchor="mm")
+    return im.convert("RGB"), sortie
+
+
 if __name__ == "__main__":
-    modes = {"seule": (seule, 2), "trio": (trio, 4), "tailles": (tailles, 2), "detail": (detail, 4)}
+    modes = {"legende": (legende, 2), "photo": (photo, 5), "seule": (seule, 2), "trio": (trio, 4), "tailles": (tailles, 2), "detail": (detail, 4)}
     if len(sys.argv) < 2 or sys.argv[1] not in modes or len(sys.argv) - 2 != modes[sys.argv[1]][1]:
         raise SystemExit(__doc__)
     image, chemin = modes[sys.argv[1]][0](*sys.argv[2:])

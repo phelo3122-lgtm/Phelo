@@ -9,6 +9,9 @@ Exemple :
   ou avec --lat, --lon et --fuseau (ex. Europe/Paris) + --lieu pour le texte affiché.
 - L'heure est l'heure locale du lieu ; l'heure d'été est prise en compte (zoneinfo).
 - Sortie : PNG à 300 points par pouce, au format A4, A3 ou A2, prêt pour l'imprimeur.
+- Avec --photo, la photo du client entre dans l'affiche : --disposition centre (rond au milieu des
+  étoiles), coeur (même place, en forme de cœur) ou haut (en grand, au-dessus d'un ciel plus petit).
+  Le programme prévient si la photo est trop petite pour être nette une fois imprimée.
 
 Dépendances : numpy, pillow, skia-python, geonamescache (seulement pour --ville).
 Données : d3-celestial (Olaf Frohn, licence BSD 3 clauses), voir donnees/LICENCE-d3-celestial.txt.
@@ -166,8 +169,52 @@ def voie_lactee(jj, lat, lon, n, doux=None):
     return np.where(r <= 1, doux[i, j], 0)
 
 
-def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300, constellations=True):
-    """Renvoie une image Pillow. `quand` : datetime avec fuseau horaire."""
+def ouvrir_photo(chemin):
+    """Photo du client, tournée dans le bon sens et ramenée aux couleurs standard (sRGB)."""
+    import io
+    from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
+    try:
+        im = Image.open(chemin)
+    except UnidentifiedImageError:
+        raise SystemExit("Photo illisible (format HEIC de l'iPhone ?) : demander un JPEG ou un PNG.")
+    profil = im.info.get("icc_profile")
+    im = ImageOps.exif_transpose(im)
+    if im.mode in ("RGBA", "LA", "P"):                     # transparence : sur du blanc
+        im = im.convert("RGBA")
+        fond = Image.new("RGBA", im.size, "white")
+        fond.alpha_composite(im)
+        im = fond
+    im = im.convert("RGB")
+    if profil:                                             # photos d'iPhone : Display P3
+        try:
+            im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(profil)), ImageCms.createProfile("sRGB"))
+        except ImageCms.PyCMSError:
+            pass
+    return im
+
+
+def teinter(im):
+    """Photo en tons bruns, pour aller avec toutes les couleurs d'affiche."""
+    from PIL import Image
+    a = np.asarray(im, np.float32) / 255
+    g = a @ np.array([.30, .59, .11], np.float32)
+    bas, haut = np.percentile(g, (1, 99))
+    g = np.clip((g - bas) / max(haut - bas, .05), 0, 1)
+    pts = np.array([(0, 30, 17, 10), (.30, 92, 60, 40), (.62, 178, 138, 106), (1, 250, 240, 224)], np.float32)
+    return Image.fromarray(np.stack([np.interp(g, pts[:, 0], pts[:, k]) for k in (1, 2, 3)], -1).astype(np.uint8))
+
+
+def recadrer(im, rapport, x=.5, y=.5, zoom=1.):
+    """Morceau de la photo au bon rapport largeur / hauteur. (x, y) = point à garder au milieu, de 0 à 1."""
+    larg = min(im.width, im.height * rapport) / max(zoom, 1)
+    haut = larg / rapport
+    g, h = (min(max(c * t - d / 2, 0), t - d) for c, t, d in ((x, im.width, larg), (y, im.height, haut)))
+    return g, h, larg, haut
+
+
+def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300, constellations=True,
+           photo=None, disposition="centre", cadrage=(.5, .5, 1.), teinte="couleur"):
+    """Renvoie une image Pillow. `quand` : datetime avec fuseau horaire. `photo` : image Pillow ou None."""
     import skia as sk
     from PIL import Image
     s = STYLES[style]
@@ -186,6 +233,29 @@ def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300,
     c = surf.getCanvas()
     c.clear(coul(s["fond"]))
     cx, cy, R = W / 2, 158 * mm, 122 * mm
+    en_haut = photo is not None and disposition == "haut"
+    if en_haut:                                # le ciel passe sous la photo, en plus petit
+        cy, R = 221 * mm, 68 * mm
+    fin = max(R / (122 * mm), .72)             # traits et étoiles plus fins quand le ciel est petit
+
+    def poser_photo(x, y, larg, haut):
+        """Dessine la photo dans ce rectangle, sans la déformer, et dit si elle est assez grande."""
+        im = teinter(photo) if teinte == "brun" else photo
+        g, h, l, t = recadrer(im, larg / haut, *cadrage)
+        nette = l / larg * dpi                 # points de la photo par pouce de papier
+        print(f"   photo : {l:.0f} × {t:.0f} points pour {larg / dpi * 2.54:.1f} × {haut / dpi * 2.54:.1f} cm, soit {nette:.0f} points par pouce"
+              + (" ⚠️  trop petite : demander une photo plus grande au client" if nette < 120 else " (juste, à regarder de près)" if nette < 170 else " ✅"))
+        rgba = np.dstack([np.asarray(im), np.full((im.height, im.width), 255, np.uint8)])
+        choix = sk.SamplingOptions(sk.CubicResampler.Mitchell()) if nette < dpi else sk.SamplingOptions(sk.FilterMode.kLinear, sk.MipmapMode.kLinear)
+        c.drawImageRect(sk.Image.fromarray(rgba, colorType=sk.ColorType.kRGBA_8888_ColorType), sk.Rect.MakeXYWH(g, h, l, t),
+                        sk.Rect.MakeXYWH(x, y, larg, haut), choix)
+
+    if en_haut:                                # la photo se fond dans la couleur de l'affiche
+        bas = 206 * mm
+        poser_photo(0, 0, W, bas)
+        c.drawRect(sk.Rect.MakeXYWH(0, 0, W, bas + 1), sk.Paint(Shader=sk.GradientShader.MakeLinear(
+            [(0, bas - 78 * mm), (0, bas - 4 * mm)], [coul(s["fond"], 0), coul(s["fond"])])))
+        c.drawCircle(cx, cy, R + 9.5 * mm, sk.Paint(AntiAlias=True, Color=coul(s["fond"])))
 
     # disque du ciel
     c.drawCircle(cx, cy, R, sk.Paint(AntiAlias=True, Color=coul(s["ciel"])))
@@ -212,7 +282,7 @@ def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300,
 
     # constellations
     if constellations:
-        p = sk.Paint(AntiAlias=True, Color=coul(s["ligne"], .72), Style=sk.Paint.kStroke_Style, StrokeWidth=.33 * mm,
+        p = sk.Paint(AntiAlias=True, Color=coul(s["ligne"], .72), Style=sk.Paint.kStroke_Style, StrokeWidth=.33 * mm * fin,
                      StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join)
         for f in json.loads((DONNEES / "constellations.lines.json").read_text())["features"]:
             for ligne in f["geometry"]["coordinates"]:
@@ -234,14 +304,43 @@ def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300,
     mag = et["mag"]
     alt, az = horizontal(et["ra"], et["dec"], jj, lat, lon)
     x, y = projeter(alt, az)
-    for i in np.where(alt > 0)[0]:
-        rayon = max(.085, 1.15 * 10 ** (-.15 * (mag[i] + 1.0))) * mm
+    limite = 7.4 + 2 * math.log(R / (122 * mm)) / math.log(3)       # petit ciel : moins d'étoiles faibles, même densité
+    for i in np.where((alt > 0) & (mag <= limite + 1e-6))[0]:
+        rayon = max(.085, 1.15 * 10 ** (-.15 * (mag[i] + 1.0)) * fin) * mm
         px, py = cx + x[i] * R, cy + y[i] * R
         if mag[i] < 2.2:
             c.drawCircle(px, py, rayon * 3.2, sk.Paint(AntiAlias=True, Shader=sk.GradientShader.MakeRadial(
                 (px, py), rayon * 3.2, [coul(s["etoile"], .34), coul(s["etoile"], 0)])))
         c.drawCircle(px, py, rayon, sk.Paint(AntiAlias=True, Color=coul(s["etoile"], float(np.interp(mag[i], (4.5, 7.4), (1, .45))))))
     c.restore()
+
+    # photo au milieu des étoiles, dans un rond ou dans un cœur
+    if photo is not None and not en_haut:
+        def contour(marge=0.):
+            ch = sk.Path()
+            if disposition == "coeur":
+                l, h = (118 + 2 * marge) * mm, (108 + 2 * marge) * mm
+                y0 = cy + 3 * mm
+                ch.moveTo(cx, y0 + .5 * h)
+                for q in (-1, 1):
+                    pts = [(.20, .30), (.50, .09), (.50, -.19), (.50, -.385), (.385, -.5), (.255, -.5), (.145, -.5), (.045, -.435), (0, -.315)]
+                    if q == 1:
+                        pts = [(.045, -.435), (.145, -.5), (.255, -.5), (.385, -.5), (.50, -.385), (.50, -.19), (.50, .09), (.20, .30), (0, .5)]
+                    for k in range(0, 9, 3):
+                        ch.cubicTo(*[v for px, py in pts[k:k + 3] for v in (cx + q * px * l, y0 + py * h)])
+                ch.close()
+            else:
+                ch.addCircle(cx, cy, (55 + marge) * mm)
+            return ch
+        c.drawPath(contour(2.6), sk.Paint(AntiAlias=True, Color=coul(s["ciel"])))
+        c.save()
+        c.clipPath(contour(), sk.ClipOp.kIntersect, True)
+        b = contour().computeTightBounds()
+        poser_photo(b.left(), b.top(), b.width(), b.height())
+        c.restore()
+        for marge, trait in ((0, .55), (2.6, .22)):
+            c.drawPath(contour(marge), sk.Paint(AntiAlias=True, Color=coul(s["grille"]), Style=sk.Paint.kStroke_Style,
+                                                StrokeWidth=trait * mm, StrokeJoin=sk.Paint.kRound_Join))
 
     # couronne : anneau, graduations, points cardinaux
     trait = sk.Paint(AntiAlias=True, Color=coul(s["bord"]), Style=sk.Paint.kStroke_Style, StrokeWidth=.55 * mm)
@@ -280,6 +379,7 @@ def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300,
 
     # textes (sans phrase, le bloc se resserre)
     d = 0 if phrase else 7
+    c.translate(0, 4 * mm if en_haut else 0)
     texte(noms, (330 + d) * mm, 31, serif, s["texte"], largeur_max=240)
     if phrase:
         texte(phrase, 348 * mm, 8.2, inter, s["texte"], largeur_max=230)
@@ -298,6 +398,10 @@ def main():
     p.add_argument("--date", required=True, help="AAAA-MM-JJ"); p.add_argument("--heure", default="22:00", help="heure locale, HH:MM")
     p.add_argument("--noms", required=True); p.add_argument("--phrase", default="")
     p.add_argument("--style", choices=STYLES, default="brun"); p.add_argument("--format", choices=FORMATS, default="A3")
+    p.add_argument("--photo", help="photo du client (jamais dans ce dépôt)")
+    p.add_argument("--disposition", choices=("centre", "coeur", "haut"), default="centre")
+    p.add_argument("--cadrage", default="0.5,0.5,1", help="point de la photo à garder au milieu (x,y de 0 à 1) et zoom")
+    p.add_argument("--teinte", choices=("couleur", "brun"), default="couleur", help="couleurs de la photo")
     p.add_argument("--dpi", type=int, default=300); p.add_argument("--sans-constellations", action="store_true")
     p.add_argument("--sortie", required=True)
     a = p.parse_args()
@@ -312,7 +416,8 @@ def main():
     quand = dt.datetime.fromisoformat(f"{a.date}T{a.heure}").replace(tzinfo=ZoneInfo(a.fuseau or fuseau))
     if heure_douteuse(quand):
         print("⚠️ ", heure_douteuse(quand))
-    im = rendre(lat, lon, quand, a.noms, a.phrase, a.lieu or nom, a.style, a.format, a.dpi, not a.sans_constellations)
+    im = rendre(lat, lon, quand, a.noms, a.phrase, a.lieu or nom, a.style, a.format, a.dpi, not a.sans_constellations,
+                ouvrir_photo(a.photo) if a.photo else None, a.disposition, tuple(map(float, a.cadrage.split(","))), a.teinte)
     im.save(a.sortie, dpi=(a.dpi, a.dpi))
     print(f"✅ {a.sortie}  {im.width}x{im.height}  {a.lieu or nom}{f' ({pays})' if pays else ''}, {date_longue(quand)} ({quand.tzname()})")
 

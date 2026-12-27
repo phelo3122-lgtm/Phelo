@@ -137,3 +137,11 @@ L'utilisateur a demandé à voir le rendu final. Rien n'est publié : le thème 
 - **Fichiers ajoutés dans Contenu → Fichiers** : `accueil-ciel-brun.jpg`, `accueil-etoiles-carre.mp4`, `accueil-etoiles-telephone.mp4`. Les vidéos ne sont pas dans ce dépôt. `accueil-etoiles-mobile.mp4`, un premier essai, ne sert à rien : l'API refuse de le supprimer (droit `write_files` absent), l'utilisateur peut l'effacer ou le laisser.
 - **Vérifié en simulation** (téléphones de 360 à 430 points de large, tablette, ordinateur 1366 et 1920) : rien ne déborde, bouton visible sans faire défiler, texte lisible pendant toute la boucle (contraste d'au moins 4,7 pour le titre et 10 pour la ligne de prix). Pas encore vu sur le vrai téléphone de l'utilisateur.
 - **À publier en même temps que l'activation de la carte du ciel**, après un « oui » : le bouton et « Nos trouvailles » ont besoin d'un produit actif. N'envoyer que ces deux fichiers sur le thème en ligne.
+
+## 27/12/2026 : carte du ciel expliquée, et essais avec une photo
+
+L'utilisateur ne savait pas bien en quoi consiste la carte du ciel et a demandé si on pouvait y mettre une photo.
+- **Image « Sur votre affiche » ajoutée en 3ᵉ position** sur la fiche (toujours en brouillon) : un trait relie chaque partie de l'affiche à son nom. Si le vendeur se pose la question, les clients aussi. Relu après l'envoi : 9 médias dans le bon ordre, prix et variantes inchangés.
+- **Option photo dans le générateur** (`boutique/carte-du-ciel/`, section « Avec une photo du client ») : rond au milieu, cœur, ou photo en haut. Sans `--photo`, l'affiche est identique à avant (fichiers comparés). Essayé avec des photos tournées, transparentes, en noir et blanc, trop petites et d'iPhone, dans les 3 couleurs et jusqu'au fichier A2 pour l'imprimeur.
+- **Rien n'est changé dans le thème** : pas de case pour envoyer une photo tant que l'utilisateur n'a pas choisi sa mise en page. Même coût d'impression avec ou sans photo ; 5 € de plus sur le prix = environ 4,20 € de bénéfice en plus.
+- **À savoir** : les pages d'aide de Shopify ne s'ouvrent pas depuis ce conteneur ; l'envoi de fichier a été lu dans des résultats de recherche. Taille maximale et types de fichiers acceptés : non trouvés, à tester.
