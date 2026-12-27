@@ -893,7 +893,8 @@
       "custom_css": [
         ".__character-label { clip-path: inset(50%); }",
         ".__input-wrapper input { padding-bottom: var(--input-padding-y); }",
-        ".checkbox__label-text { white-space: normal; }"
+        ".checkbox__label-text { white-space: normal; }",
+        "@media (hover: none) { .video-interaction-hint { opacity: 0; } }"
       ]
     },
     "product_recommendations_qggXJq": {

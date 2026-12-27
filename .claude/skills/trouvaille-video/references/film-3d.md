@@ -69,6 +69,12 @@ objets/DiffuseTransmissionTeacup/      tasse CC0, dépôt KhronosGroup/glTF-Samp
   "apercu": "film.jpg"}` dans `images`, avec `FICHE_MEDIAS` = dossier des vidéos, qui
   restent hors du dépôt.
 
+## Version pour la page d'accueil
+1. `film.py film FINAL nu.mp4 --nu --l 1080 --crf 12` : le film vertical sans aucun titre (environ 7 min).
+2. `accueil.py mobile nu.mp4 telephone.mp4` et `accueil.py carre carre.mp4 ordinateur.mp4` : boucles sans coupure
+   et sans son. Sur téléphone, le bas de l'image est réservé au titre et au bouton de la page.
+3. Suite dans le skill trouvaille-boutique, « Accueil avec un film ».
+
 ## Ce qui fait gagner du temps (et du réalisme)
 - **Une couche par lumière** (lune, bougie, lampe, halo des étoiles…). On règle les
   intensités et les couleurs au montage, sans recalculer.

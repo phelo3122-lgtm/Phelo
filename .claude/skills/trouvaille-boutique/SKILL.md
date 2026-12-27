@@ -99,6 +99,25 @@ Pour changer le logo ou l'icône d'onglet :
 
 Les sources du logo sont dans `boutique/marque/` (page HTML et rendu Playwright).
 
+## Accueil avec un film
+
+`scripts/accueil_film.py` remplace la bannière de l'accueil par le film de la carte du ciel : vidéo verticale plein écran sur téléphone, texte sur fond brun et film carré sur ordinateur.
+1. Boucles vidéo sans son : `trouvaille-video/scripts/film3d/accueil.py`. Les envoyer avec `python3 scripts/fichier.py <video.mp4> --alt "…"` (images et vidéos, le script affiche la valeur `shopify://…` à utiliser).
+2. `python3 scripts/accueil_film.py <copie>/templates/index.json <sortie.json>`, puis envoyer ce seul fichier avec `--only templates/index.json`. `optimiser.py` remet l'ancienne bannière : le lancer avant, jamais après.
+3. Lisibilité : mesurer le contraste du texte sur toute la boucle, pas sur une seule image (`scripts/rendu/`).
+
+À savoir :
+- Le CSS d'une section (`custom_css`) est limité à 500 caractères, et Shopify y refuse la propriété `content`.
+- Shopify limite la hauteur d'une vidéo à 1080 points. En format 2:3, il reste 720 points de large ; en 9:16, seulement 607.
+- `full-screen` veut dire « hauteur de l'écran moins l'en-tête ». Sur une tablette tenue debout, c'est trop haut : la règle `min(…, 56vw)` du script corrige.
+- Tant qu'aucun produit n'est actif, « Nos trouvailles » affiche des t-shirts d'exemple de Shopify, et un bouton vers un brouillon ne mène nulle part. Le dire avant de montrer l'aperçu.
+
+## Montrer un rendu sans publier
+
+L'adresse d'aperçu d'un produit affiche toujours le thème **en ligne**, jamais une copie (`preview_theme_id` y est ignoré). Pour montrer une copie :
+- **L'utilisateur** l'ouvre dans l'app (étape 8 ci-dessus) : c'est le vrai rendu.
+- **Ici**, `scripts/rendu/` pose la section de la copie sur la vraie page d'accueil, dans le navigateur du conteneur seulement, puis la photographie ou la filme. Le dire : c'est une simulation fidèle, pas la page servie par Shopify.
+
 ## Importer les meilleurs produits du bot
 
 Le bot (`bot.py`) tourne chaque matin sur GitHub Actions et ne cherche que la niche cadeaux et déco (`config.json`).

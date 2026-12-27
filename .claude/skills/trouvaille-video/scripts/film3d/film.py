@@ -536,6 +536,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("mode"); a.add_argument("cles"); a.add_argument("sortie"); a.add_argument("t", nargs="*", type=float)
     a.add_argument("--carre", help="fait en même temps la version carrée de la boutique (mp4)")
+    a.add_argument("--nu", action="store_true", help="sans aucun titre (fond de la page d'accueil)")
     a.add_argument("--l", type=int, default=540); a.add_argument("--crf", type=int, default=14); a.add_argument("--col", type=int, default=6)
     a = a.parse_args()
     if a.mode == "planche":
@@ -555,7 +556,7 @@ if __name__ == "__main__":
                              "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", sortie], stdin=sp.PIPE)
         flux = [encodeur(a.sortie, a.l * 16 // 9)] + ([encodeur(a.carre, a.l)] if a.carre else [])
         with ProcessPoolExecutor(4) as x:
-            for k, im in enumerate(x.map(_une, [(a.cles, i, a.l, True, bool(a.carre)) for i in range(n)], chunksize=6)):
+            for k, im in enumerate(x.map(_une, [(a.cles, i, a.l, not a.nu, bool(a.carre)) for i in range(n)], chunksize=6)):
                 for f, v in zip(flux, im if a.carre else (im,)):
                     f.stdin.write(v.tobytes())
                 if k % 24 == 0:

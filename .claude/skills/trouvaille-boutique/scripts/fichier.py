@@ -1,12 +1,12 @@
-"""Envoie des images dans Shopify (Contenu → Fichiers) pour le thème : logo, icône d'onglet…
+"""Envoie des images ou des vidéos dans Shopify (Contenu → Fichiers) pour le thème : logo, bannière, film…
 
 Usage :
     export SHOPIFY_FLAG_STORE=<boutique>.myshopify.com
     source scripts/env.sh
     python3 scripts/fichier.py <image.png> [<image2.png> ...] [--alt "texte alternatif"]
 
-Pour chaque image, affiche la valeur à mettre dans config/settings_data.json du thème,
-par exemple "logo": "shopify://shop_images/trouvaille-logo-brun.png".
+Pour chaque fichier, affiche la valeur à mettre dans les réglages du thème, par exemple
+"logo": "shopify://shop_images/trouvaille-logo-brun.png" ou "shopify://files/videos/film.mp4".
 Une image dont le nom existe déjà dans Fichiers n'est pas renvoyée (Shopify ajouterait un
 suffixe au nom) : donner un nouveau nom à chaque nouvelle version (…-brun.png, …-v2.png).
 Rien n'est visible des clients tant que le thème ne s'en sert pas.
@@ -18,8 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fiche  # noqa: E402  (connexion, envoi de fichier)
 
 TROUVER = """query($q: String!) { files(first: 10, query: $q) { nodes {
-  id fileStatus ... on MediaImage { image { url } } } } }"""
-ETAT = """query($id: ID!) { node(id: $id) { ... on MediaImage { fileStatus image { url } } } }"""
+  id fileStatus ... on MediaImage { image { url } } ... on Video { filename } } } }"""
+ETAT = """query($id: ID!) { node(id: $id) { ... on MediaImage { fileStatus image { url } } ... on Video { fileStatus filename } } }"""
 CREER = """mutation($f: [FileCreateInput!]!) { fileCreate(files: $f) {
   files { id fileStatus } userErrors { field message } } }"""
 
@@ -30,7 +30,7 @@ def nom_cdn(url):
 
 def deja_la(nom):
     for n in fiche.gql(TROUVER, {"q": f"filename:{nom}"})["files"]["nodes"]:
-        if nom_cdn((n.get("image") or {}).get("url")) == nom:
+        if (n.get("filename") or nom_cdn((n.get("image") or {}).get("url"))) == nom:
             return n
     return None
 
@@ -42,10 +42,12 @@ def envoyer(chemin, alt):
         print(f"Déjà dans Fichiers : {nom}")
         return nom
     source = fiche.televerser(chemin)
-    d = fiche.gql(CREER, {"f": [{"originalSource": source, "contentType": "IMAGE", "alt": alt}]})
+    d = fiche.gql(CREER, {"f": [{"originalSource": source, "contentType": "VIDEO" if fiche.est_video(chemin) else "IMAGE", "alt": alt}]})
     fid = fiche.verifier(d["fileCreate"], "fileCreate")["files"][0]["id"]
-    for _ in range(40):
+    for _ in range(100 if fiche.est_video(chemin) else 40):
         n = fiche.gql(ETAT, {"id": fid})["node"] or {}
+        if n.get("fileStatus") == "READY" and n.get("filename"):
+            return n["filename"]
         if n.get("fileStatus") == "READY" and (n.get("image") or {}).get("url"):
             return nom_cdn(n["image"]["url"])
         if n.get("fileStatus") == "FAILED":
@@ -67,9 +69,9 @@ def main():
         raise SystemExit(__doc__)
     for chemin in images:
         if not os.path.isfile(chemin):
-            raise SystemExit(f"Image introuvable : {chemin}")
+            raise SystemExit(f"Fichier introuvable : {chemin}")
         nom = envoyer(chemin, alt=alt)
-        print(f"✅ {os.path.basename(chemin)} → shopify://shop_images/{nom}")
+        print(f"✅ {os.path.basename(chemin)} → shopify://{'files/videos' if fiche.est_video(chemin) else 'shop_images'}/{nom}")
 
 
 if __name__ == "__main__":

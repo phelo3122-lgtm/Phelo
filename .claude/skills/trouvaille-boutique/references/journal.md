@@ -125,4 +125,15 @@ L'utilisateur a trouvé le film « incroyable » et a demandé de le mettre sur 
 - La description précise que la vidéo est en images de synthèse ; « Affiche vendue sans cadre » s'affiche à la fin du film.
 - Le fichier vidéo n'est pas dans ce dépôt public. Il est dans **Contenu** → **Fichiers** de la boutique (`carte-du-ciel-film.mp4`).
 - **Adresse d'aperçu** : son nom d'hôte change avec le temps. Avant de demander une nouvelle autorisation réseau, essayer la nouvelle clé (`preview_key`) avec l'hôte déjà autorisé pour cette boutique : cela a marché ce jour.
-- **Page d'accueil** : la section « hero » accepte une vidéo différente sur téléphone (`custom_mobile_media`, `video_1_mobile`). À faire sur une copie, et à publier quand le produit sera actif, sinon le bouton ne mènerait nulle part.
+- **Page d'accueil** : la section « hero » accepte une vidéo différente sur téléphone (`custom_mobile_media`, `video_1_mobile`). Fait le même jour sur une copie, voir ci-dessous.
+
+## 27/12/2026 : accueil avec le film des étoiles (copie non publiée)
+
+L'utilisateur a demandé à voir le rendu final. Rien n'est publié : le thème en ligne a été comparé fichier par fichier, aucun des 511 n'a changé.
+- **Copie « Trouvaille accueil étoiles (essai) »**, faite avec `shopify theme duplicate`. Deux fichiers seulement diffèrent du thème en ligne :
+  - `templates/index.json`, produit par `scripts/accueil_film.py` : film vertical plein écran sur téléphone, texte et film carré côte à côte sur ordinateur. Titre « Le vrai ciel de votre plus beau soir », ligne « Affiche personnalisée dès 24,90 €, sans cadre », bouton **Créer mon affiche** vers la fiche.
+  - `templates/product.carte-du-ciel.json` : l'icône « pause » ne reste plus affichée sur la vidéo après un appui (un téléphone garde l'état « survolé »).
+- **Délais corrigés dans la copie** : l'accueil n'annonçait que 1 à 3 jours puis 7 à 15 jours. Il donne maintenant aussi ceux de la carte du ciel (5 à 10 jours ouvrés), comme sa fiche.
+- **Fichiers ajoutés dans Contenu → Fichiers** : `accueil-ciel-brun.jpg`, `accueil-etoiles-carre.mp4`, `accueil-etoiles-telephone.mp4`. Les vidéos ne sont pas dans ce dépôt. `accueil-etoiles-mobile.mp4`, un premier essai, ne sert à rien : l'API refuse de le supprimer (droit `write_files` absent), l'utilisateur peut l'effacer ou le laisser.
+- **Vérifié en simulation** (téléphones de 360 à 430 points de large, tablette, ordinateur 1366 et 1920) : rien ne déborde, bouton visible sans faire défiler, texte lisible pendant toute la boucle (contraste d'au moins 4,7 pour le titre et 10 pour la ligne de prix). Pas encore vu sur le vrai téléphone de l'utilisateur.
+- **À publier en même temps que l'activation de la carte du ciel**, après un « oui » : le bouton et « Nos trouvailles » ont besoin d'un produit actif. N'envoyer que ces deux fichiers sur le thème en ligne.
