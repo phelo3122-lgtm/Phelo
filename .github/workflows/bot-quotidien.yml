@@ -73,7 +73,7 @@ jobs:
           cd resultats
           git init -q -b resultats
           git add produits.json top.md resultats.csv
-          if [ -f historique.json ]; then git add historique.json; fi
+          for f in historique.json radar.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Résultats du $(TZ=Europe/Paris date +%d/%m/%Y)"
@@ -87,6 +87,10 @@ jobs:
         run: |
           if [ "$EVENEMENT" = "schedule" ] && [ "$(TZ=Europe/Paris date +%u)" != "1" ]; then
             echo "Le message part seulement le lundi."
+            exit 0
+          fi
+          if [ "$(jq '.produits | length' resultats/produits.json)" = 0 ]; then
+            echo "Aucun produit prêt aujourd'hui : pas de message. Le radar est dans la branche « resultats »."
             exit 0
           fi
           {

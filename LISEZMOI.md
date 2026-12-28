@@ -2,7 +2,7 @@
 
 Chaque matin, le bot :
 1. **cherche** les produits les plus vendus, par les accès officiels dont il a la clé :
-   - **CJdropshipping** : les produits que le plus de boutiques vendent, **en stock en Europe** (pas de douane), et ceux qui montent d'une semaine à l'autre ;
+   - **CJdropshipping** : les produits que le plus de boutiques vendent, **en stock en Europe** (pas de douane), et ceux qui montent d'une semaine à l'autre. Il tient aussi un **radar** : ce que les boutiques du monde entier vendent le plus, pour savoir quoi chercher chez un fournisseur européen ;
    - **AliExpress** : les produits triés par ventes récentes ;
 2. **calcule le prix de revente** qui couvre le produit, la livraison, les frais d'import, les frais de paiement, l'URSSAF et la pub, et qui garde ta marge ;
 3. **note chaque produit sur 100** (demande, avis, bénéfice, prix « d'achat impulsif » entre 15 et 45 €) ;
@@ -13,7 +13,8 @@ Chaque matin, le bot :
    - `resultats.csv` : tout le tableau, à ouvrir dans Excel ou Google Sheets ;
    - `shopify_import.csv` : les 20 meilleurs produits, prêts à importer dans Shopify **en brouillon** ;
    - `top.md` : le top 10 en résumé (sert à la notification quotidienne) ;
-   - `produits.json` : le top 30 avec toutes les photos du vendeur, pour créer les fiches Shopify.
+   - `produits.json` : le top 30 avec toutes les photos du vendeur, pour créer les fiches Shopify ;
+   - `radar.json` : les 40 objets que le plus de boutiques vendent dans le monde. Ce sont des **idées**, pas des produits à importer : la plupart partent de Chine.
 
 Il signale aussi les **catégories réglementées** : électrique (marquage CE + DEEE) et jouet ou enfant (CE jouet) perdent 10 points chacune, parce qu'elles demandent des formalités. Cosmétique, alimentaire, santé et « argent 925 » sont à écarter.
 
@@ -93,6 +94,7 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 | `cj_pays` | vide | vide = tous les pays de l'Union européenne où CJ a un entrepôt ; sinon par exemple `["FR", "DE"]` |
 | `cj_stock_min` / `cj_jours_max` | 20 / 12 | pièces en stock au minimum, et jours de livraison en France au maximum |
 | `cj_details` | 40 | produits vérifiés un par un (stock, port jusqu'en France, avis) |
+| `cj_radar` | `true` | suivre aussi ce que les boutiques du monde entier vendent le plus (`false` = seulement les produits en Europe) |
 | `maxi_par_rayon` | 2 | variété : pas plus de 2 objets du même rayon (fleurs, lumière, bijoux, cuisine…) dans le top 10 |
 | `cj_tva_pct` / `cj_change_pct` | 0.20 / 0.02 | TVA ajoutée par prudence aux prix de CJ, et frais de change de la carte |
 | `usd_eur` | 0.95 | valeur d'un dollar en euros si le taux du jour de la BCE est indisponible |
@@ -108,7 +110,7 @@ Le dépôt contient `.github/workflows/bot-quotidien.yml`. Chaque matin entre 8 
 1. vérifie que le bot marche (tests), puis lance la recherche ;
 2. publie les résultats dans la branche **`resultats`** du dépôt : Claude les y lit plusieurs fois par semaine, contrôle les photos et crée les meilleures fiches dans ta boutique, **en brouillon** (mode d'emploi : `.claude/skills/trouvaille-produit/references/recherche-continue.md`) ;
 3. garde le rapport complet et le fichier `shopify_import.csv` à télécharger pendant 30 jours (onglet **Actions** → le lancement du jour → **Artifacts**) ;
-4. **le lundi**, crée une « issue » avec le top 10 : tu reçois une notification dans l'appli GitHub et par e-mail.
+4. **le lundi**, crée une « issue » avec le top 10 : tu reçois une notification dans l'appli GitHub et par e-mail. Les jours où aucun produit n'est prêt, il n'envoie rien.
 
 Sans aucune clé, il vérifie seulement qu'il marche et n'envoie rien.
 

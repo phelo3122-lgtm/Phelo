@@ -61,6 +61,7 @@
   ],
   "cj_pays": [],
   "cj_details": 40,
+  "cj_radar": true,
   "maxi_par_rayon": 2,
   "cj_stock_min": 20,
   "cj_jours_max": 12,

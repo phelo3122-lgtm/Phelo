@@ -49,6 +49,24 @@ CATALOGUE = {
 }
 
 
+def fournisseur(numero, titre, boutiques, vendeur, prix="12.00"):
+    return {"pid": numero, "productNameEn": titre, "productName": '["mug"]', "listedNum": boutiques, "sellPrice": prix,
+            "productImage": f"https://img.test/{numero}.jpg", "categoryName": "Drinkware", "supplierId": vendeur,
+            "productType": "SUPPLIER_SHIPPED_PRODUCT"}
+
+
+# Produits envoyés par des fournisseurs européens, comme les renverrait /product/list
+FOURNISSEURS = {
+    "RO": [fournisseur("F-TASSE", "Handmade Ceramic Mushroom Mug Set", 36, "S-RO"),
+           fournisseur("F-RUPTURE", "Handmade Ceramic Heart Bowl Candle Holder", 30, "S-RO")],
+    "DE": [fournisseur(f"F-DE{i}", f"Glass Candle Holder Model {i}", 90 - i, "S-DE", "8.00 -- 9.50") for i in range(5)]
+          + [fournisseur("F-CHER", "Crystal Chandelier Lamp", 500, "S-DE", "310.00")],
+}
+# Ce que les boutiques du monde entier vendent (radar)
+MONDE = [liste("M-ROSE", "Eternal Rose Gift Box", 3385), liste("M-LEGO", "LEGO Roses Building Blocks", 9000),
+         liste("M-LAMPE", "Flame Aroma Diffuser Lamp", "12,047"), liste("P-VASE", "Nordic Ceramic Vase Home Decor", 850)]
+
+
 def variante(vid, prix, pays, stock, **autres):
     return {"vid": vid, "variantSku": vid, "variantKey": "White", "variantSellPrice": prix,
             "variantWeight": 420, "variantLength": 200, "variantWidth": 120, "variantHeight": 120,
@@ -58,6 +76,12 @@ def variante(vid, prix, pays, stock, **autres):
 
 
 def fiche(numero, pays):
+    if numero.startswith("F-"):
+        stock = 3 if numero == "F-RUPTURE" else 40
+        v = {"vid": numero.replace("F-", "V-FR-" if pays == "RO" else "V-SANS-"), "variantSku": numero, "variantKey": "Beige",
+             "variantSellPrice": 12.0 if pays == "RO" else 8.0, "variantWeight": 400, "inventoryNum": stock, "inventories": None}
+        return {"pid": numero, "productType": "SUPPLIER_SHIPPED_PRODUCT", "productImageSet": [f"https://img.test/{numero}-1.jpg"],
+                "description": "<p>Mug</p>", "variants": [v]}
     v = {"P-VASE": [variante("V-GRAND", 6.30, pays, 80), variante("V-PETIT", 4.10, pays, 60),
                     variante("V-RUPTURE", 2.00, pays, 1)],
          "P-ROSE": [variante("V-ROSE", "7.50", pays, 140)],
@@ -115,10 +139,15 @@ class FauxCJ(BaseHTTPRequestHandler):
                            {"areaId": 6, "countryCode": "PL", "disabled": True}], result=None, success=True, code=0)
         elif u.path == "/product/listV2":
             self.server.recherches.append(q)
-            produits = CATALOGUE.get(q["countryCode"], [])
+            produits = CATALOGUE.get(q["countryCode"], []) if "countryCode" in q else MONDE
             if q.get("productFlag") == "0":
                 produits = [p for p in produits if p["id"] == "P-ROSE"]
-            self.repondre({"pageNumber": 1, "totalRecords": len(produits), "content": [{"productList": produits}]})
+            self.repondre({"pageNumber": 1, "totalRecords": self.server.total or len(produits),
+                           "content": [{"productList": produits}]})
+        elif u.path == "/product/list":
+            self.server.listes.append(q)
+            produits = FOURNISSEURS.get(q["countryCode"], [])
+            self.repondre({"pageNum": 1, "pageSize": 200, "total": self.server.total or len(produits), "list": produits})
         elif u.path == "/product/query":
             self.server.fiches.append(q["pid"])
             self.repondre(fiche(q["pid"], q["countryCode"]))
@@ -140,7 +169,7 @@ class FauxCJ(BaseHTTPRequestHandler):
                 self.repondre({"accessToken": "jeton-test", "accessTokenExpiryDate": "2027-06-01T00:00:00+08:00"})
         elif chemin == "/logistic/freightCalculate":
             self.server.ports.append(corps)
-            if corps["products"][0]["vid"] == "V-LENT":
+            if corps["products"][0]["vid"] == "V-LENT" or "SANS" in corps["products"][0]["vid"]:
                 self.repondre([])                                  # aucun transporteur vers la France
             elif corps["startCountryCode"] == "ES":
                 self.repondre([{"logisticName": "Correos", "logisticPrice": 9.0, "logisticAging": "3-5"}])
@@ -154,8 +183,8 @@ class FauxCJ(BaseHTTPRequestHandler):
 class AvecFauxCJ(unittest.TestCase):
     def setUp(self):
         self.serveur = ThreadingHTTPServer(("127.0.0.1", 0), FauxCJ)
-        self.serveur.points, self.serveur.pannes = 40000, []
-        for nom in ("appels", "recherches", "fiches", "ports"):
+        self.serveur.points, self.serveur.pannes, self.serveur.total = 40000, [], 0
+        for nom in ("appels", "recherches", "listes", "fiches", "ports"):
             setattr(self.serveur, nom, [])
         threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
         self.base = f"http://127.0.0.1:{self.serveur.server_port}"
@@ -182,9 +211,10 @@ class AvecFauxCJ(unittest.TestCase):
 
     def test_recherche_complete(self):
         bruts, bilan, _ = self.recolter(decides={"P-VU"})
-        self.assertEqual(set(bruts), {"P-VASE", "P-ROSE"})
+        self.assertEqual(set(bruts), {"P-VASE", "P-ROSE", "F-TASSE"})
         # Seulement l'Europe ouverte : ni Chine, ni États-Unis, ni Royaume-Uni, ni entrepôt fermé
-        self.assertEqual({q["countryCode"] for q in self.serveur.recherches}, {"DE", "ES"})
+        self.assertEqual({q["countryCode"] for q in self.serveur.recherches if "countryCode" in q}, {"DE", "ES"})
+        self.assertTrue(all(q["isWarehouse"] == "true" for q in self.serveur.recherches if "countryCode" in q))
         self.assertTrue(all(q["orderBy"] == "1" and q["sort"] == "desc" for q in self.serveur.recherches))
         # Marque, hors niche et déjà vu : écartés avant de dépenser des points
         self.assertFalse({"P-LEGO", "P-ROBE", "P-VU"} & set(self.serveur.fiches))
@@ -203,8 +233,38 @@ class AvecFauxCJ(unittest.TestCase):
         rose = bruts["P-ROSE"]
         self.assertEqual((rose["_boutiques"], rose["_tendance"], rose["evaluate_rate"]), (1240, True, 95.0))
         self.assertIsNone(rose["_progression"])                    # premier jour : pas de recul
-        self.assertEqual(bilan["livrables"], 2)
+        self.assertEqual(bilan["livrables"], 3)
         self.assertAlmostEqual(bilan["usd_eur"], .8)
+
+    def test_fournisseurs_europeens(self):
+        bruts, bilan, _ = self.recolter()
+        # Les 27 pays de l'UE sont demandés, une seule page suffit : pas de recherche par mot
+        self.assertEqual({q["countryCode"] for q in self.serveur.listes}, set(cj.UE))
+        self.assertEqual(len(self.serveur.listes), len(cj.UE))
+        tasse = bruts["F-TASSE"]
+        self.assertEqual((tasse["_pays_stock"], tasse["_stock"], tasse["_boutiques"]), ("RO", 40, 36))
+        self.assertNotIn("F-RUPTURE", bruts)                       # 3 pièces : pas assez de stock
+        # Un fournisseur qui ne livre pas en France : 2 essais, puis on ne dépense plus de points
+        self.assertEqual([f for f in self.serveur.fiches if f.startswith("F-DE")], ["F-DE0", "F-DE1"])
+        self.assertNotIn("F-CHER", self.serveur.fiches)            # au-dessus du prix d'achat maximum
+        self.assertEqual(bilan["resultats_par_pays"]["RO"], {"fournisseurs": 2})
+
+    def test_recherches_par_mot_si_la_page_ne_suffit_pas(self):
+        self.serveur.total = 21140
+        self.recolter()
+        self.assertEqual({q.get("productNameEn", "") for q in self.serveur.listes}, {"", "vase"})
+        self.assertIn("vase", {q.get("keyWord") for q in self.serveur.recherches if "countryCode" in q})
+
+    def test_radar_mondial(self):
+        bruts, bilan, _ = self.recolter()
+        self.assertEqual([r["id"] for r in bilan["radar"]], ["M-LAMPE", "M-ROSE", "P-VASE"])   # sans la marque
+        self.assertFalse({"M-LAMPE", "M-ROSE"} & (set(bruts) | set(self.serveur.fiches)))      # jamais importés
+        with open(self.chemin("historique.json")) as f:
+            self.assertEqual(json.load(f)["M-LAMPE"], {"2027-01-08": 12047})
+        self.serveur.recherches.clear()
+        self.cfg["cj_radar"] = False
+        self.assertEqual(self.recolter()[1]["radar"], [])
+        self.assertTrue(all("countryCode" in q for q in self.serveur.recherches))
 
     def test_les_rayons_alternent(self):
         for titre, attendu in (("LED Mushroom Night Light", "Lumière"), ("Flower Building Blocks Set", "À monter et à jouer"),
@@ -295,9 +355,25 @@ class AvecFauxCJ(unittest.TestCase):
             top = f.read()
         self.assertIn("En stock : Allemagne (140 pièces), livré en 4-7 jours", top)
         self.assertNotIn("Mode démo", top)
+        self.assertIn("Lumière : [Flame Aroma Diffuser Lamp]", top)
+        self.assertIn("12 047 boutiques", top)
+        self.assertNotIn("radar", resultat["bilan"]["cj"])         # rangé dans son propre fichier
         self.assertEqual(sorted(os.listdir(self.chemin("sortie"))),
-                         ["historique.json", "produits.json", "rapport.html", "resultats.csv",
+                         ["historique.json", "produits.json", "radar.json", "rapport.html", "resultats.csv",
                           "shopify_import.csv", "top.md"])
+
+    def test_aucun_produit_pret(self):
+        """Rien à vendre en Europe ce jour-là : le rapport le dit et montre quand même le radar."""
+        with open(self.chemin("decisions.json"), "w") as f:
+            json.dump({n: {"decision": "refusé"} for n in ("P-VASE", "P-ROSE", "P-VU", "F-TASSE")}, f)
+        r = self.lancer("--decisions", self.chemin("decisions.json"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(self.chemin("sortie/produits.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["produits"], [])
+        with open(self.chemin("sortie/top.md"), encoding="utf-8") as f:
+            top = f.read()
+        self.assertIn("Aucun produit prêt aujourd'hui", top)
+        self.assertIn("Eternal Rose Gift Box", top)
 
     def test_programme_mauvaise_cle(self):
         r = self.lancer(cle="CJ1@api@fausse-cle")

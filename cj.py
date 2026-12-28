@@ -13,9 +13,16 @@ CJ ne donne pas le nombre de ventes. Le robot se sert de ce que CJ donne vraimen
   40 boutiques de plus en une semaine est en train de monter.
 
 Seuls les produits en stock dans l'Union européenne sont gardés : pas de douane, livraison courte.
+CJ les range dans deux listes, que le robot lit toutes les deux :
+- /product/listV2 : les entrepôts de CJ (fin 2026, presque uniquement du maquillage en Europe) ;
+- /product/list : des fournisseurs installés en Europe. Beaucoup ne livrent que leur propre pays :
+  seul le calcul du port jusqu'en France dit lesquels sont utilisables.
+
+Le « radar » regarde en plus ce que les boutiques du monde entier vendent le plus, d'où que parte le
+colis. Il dit quel genre d'objet chercher en Europe ; rien n'y est à importer tel quel.
 
 Règles de CJ pour un compte gratuit : 1 appel par seconde et 50 000 points par jour (une liste coûte
-50 points, une fiche ou un calcul de port 10). Une recherche complète en utilise moins de 10 000.
+50 points, une fiche ou un calcul de port 10). Une recherche complète en utilise moins de 12 000.
 Sans aucun achat pendant 30 jours, CJ met l'accès en pause (code 1600014) ; il se rouvre dans My CJ, page API.
 """
 
@@ -240,35 +247,58 @@ def lire_liste(data):
     return produits
 
 
-def chercher(client, cfg, trouves, pays, taux, mots="", tendance=False):
-    """Ajoute à « trouves » les produits d'une recherche, les plus vendus par les boutiques d'abord."""
+def noter_produit(trouves, b, pays, nom, tendance=False, fournisseur=""):
+    numero, titre = str(b.get("id") or b.get("pid") or ""), str(b.get("nameEn") or b.get("productNameEn") or "")
+    if not numero or not titre:
+        return
+    f = trouves.setdefault(numero, {
+        "id": numero, "titre": " ".join(titre.split()), "boutiques": 0, "tendance": False,
+        "prix_usd": nombre(b.get("sellPrice") or b.get("nowPrice")),
+        "image": b.get("bigImage") or b.get("productImage") or "",
+        "categorie": b.get("twoCategoryName") or b.get("threeCategoryName") or b.get("oneCategoryName")
+        or b.get("categoryName") or "",
+        "stock": 0, "pays": [], "recherches": [], "fournisseur": fournisseur})
+    f["boutiques"] = max(f["boutiques"], int(nombre(b.get("listedNum"))))
+    f["stock"] = max(f["stock"], int(nombre(b.get("warehouseInventoryNum"))))
+    f["tendance"] = f["tendance"] or tendance
+    if pays and pays not in f["pays"]:
+        f["pays"].append(pays)
+    if nom not in f["recherches"]:
+        f["recherches"].append(nom)
+
+
+def total_annonce(data, recus):
+    """Nombre de produits que CJ dit avoir pour cette recherche, toutes pages comprises."""
+    data = data if isinstance(data, dict) else {}
+    return int(nombre(data.get("totalRecords", data.get("total")), recus))
+
+
+def chercher(client, cfg, trouves, pays, taux, mots="", tendance=False, taille=100):
+    """Entrepôts de CJ, produits repris par le plus de boutiques d'abord. Sans pays : le monde entier (radar)."""
     data = client.lire(
-        "/product/listV2", page=1, size=100, countryCode=pays, isWarehouse="true",
+        "/product/listV2", page=1, size=taille, countryCode=pays, isWarehouse="true" if pays else None,
         keyWord=mots, productFlag=0 if tendance else None, orderBy=1, sort="desc",
-        startWarehouseInventory=cfg["cj_stock_min"],
+        startWarehouseInventory=cfg["cj_stock_min"] if pays else None,
         # Les prix de CJ sont en dollars HT, ceux des réglages en euros TTC
         startSellPrice=round(cfg["prix_achat_min"] / taux, 2),
         endSellPrice=round(cfg["prix_achat_max"] / taux, 2),
         features="enable_category")
     produits = lire_liste(data)
     for b in produits:
-        numero, titre = str(b.get("id") or b.get("pid") or ""), str(b.get("nameEn") or b.get("productNameEn") or "")
-        if not numero or not titre:
-            continue
-        f = trouves.setdefault(numero, {
-            "id": numero, "titre": " ".join(titre.split()), "boutiques": 0, "tendance": False,
-            "prix_usd": nombre(b.get("sellPrice") or b.get("nowPrice")), "image": b.get("bigImage") or "",
-            "categorie": b.get("twoCategoryName") or b.get("threeCategoryName") or b.get("oneCategoryName") or "",
-            "stock": 0, "pays": [], "recherches": []})
-        f["boutiques"] = max(f["boutiques"], int(nombre(b.get("listedNum"))))
-        f["stock"] = max(f["stock"], int(nombre(b.get("warehouseInventoryNum"))))
-        f["tendance"] = f["tendance"] or tendance
-        if pays not in f["pays"]:
-            f["pays"].append(pays)
-        nom = mots or "tendances CJ"
-        if nom not in f["recherches"]:
-            f["recherches"].append(nom)
-    return produits
+        noter_produit(trouves, b, pays, mots or ("tendances CJ" if tendance else "entrepôt CJ"), tendance)
+    return len(produits), total_annonce(data, len(produits))
+
+
+def chercher_fournisseurs(client, cfg, trouves, pays, taux, mots=""):
+    """Produits envoyés par des fournisseurs installés dans ce pays."""
+    data = client.lire("/product/list", pageNum=1, pageSize=200, countryCode=pays, productNameEn=mots,
+                       orderBy="listedNum", sort="desc")
+    produits = [b for b in en_liste(data) if isinstance(b, dict)]
+    for b in produits:
+        if cfg["prix_achat_min"] <= nombre(b.get("sellPrice")) * taux <= cfg["prix_achat_max"]:
+            noter_produit(trouves, b, pays, mots or "fournisseurs CJ",
+                          fournisseur=str(b.get("supplierId") or b.get("supplierName") or "inconnu"))
+    return len(produits), total_annonce(data, len(produits))
 
 
 # --------------------------------------------------------------------------
@@ -294,6 +324,10 @@ def stocks_par_variante(source, pays):
 def lire_variantes(client, detail, numero, pays, stock_min):
     variantes = [v for v in en_liste(detail.get("variants") or detail.get("variantList")) if isinstance(v, dict)]
     stocks = stocks_par_variante(detail, pays)
+    if not stocks and str(detail.get("productType")) == "SUPPLIER_SHIPPED_PRODUCT":
+        # Produit d'un fournisseur : CJ donne un seul stock, celui du fournisseur
+        stocks = {str(v.get("vid")): int(nombre(v["inventoryNum"])) for v in variantes
+                  if v.get("inventoryNum") is not None}
     if variantes and not stocks:
         try:
             stocks = stocks_par_variante(client.lire("/product/stock/getInventoryByPid", pid=numero), pays)
@@ -349,8 +383,10 @@ def lire_avis(client, numero):
 
 
 def completer(client, f, cfg, taux):
-    """Produit prêt pour l'analyse du robot, ou None s'il n'est pas livrable depuis l'Europe."""
+    """Produit prêt pour l'analyse du robot, ou None s'il n'est pas livrable depuis l'Europe.
+    f["refus"] dit alors pourquoi : « stock » ou « port »."""
     meilleur = None
+    f["refus"] = "stock"
     for pays in f["pays"][:2]:
         detail = client.lire("/product/query", pid=f["id"], countryCode=pays)
         detail = detail[0] if isinstance(detail, list) and detail else detail
@@ -361,6 +397,8 @@ def completer(client, f, cfg, taux):
             continue
         base = min(variantes, key=lambda v: v["prix_usd"])
         port = choisir_port(client, pays, base["vid"], cfg["cj_jours_max"])
+        if not port:
+            f["refus"] = "port"
         if port and (meilleur is None or base["prix_usd"] + port["prix_usd"] < meilleur["total"]):
             meilleur = {"total": base["prix_usd"] + port["prix_usd"], "pays": pays, "detail": detail,
                         "variantes": variantes, "base": base, "port": port}
@@ -441,41 +479,74 @@ def progression(histo, numero, jour):
 # Tout enchaîner
 # --------------------------------------------------------------------------
 
+def chercher_en_europe(client, cfg, trouves, taux):
+    """Remplit « trouves ». Les recherches par mot ne servent que si une seule page ne montre pas tout."""
+    bilan = {}
+    for pays in pays_europe(client, cfg):
+        n, total = chercher(client, cfg, trouves, pays, taux)
+        chercher(client, cfg, trouves, pays, taux, tendance=True)
+        if total > n:
+            for mots in cfg["cj_recherches"]:
+                chercher(client, cfg, trouves, pays, taux, mots=mots)
+        bilan[pays] = {"entrepot": total}
+    for pays in [c for c in UE if not cfg.get("cj_pays") or c in cfg["cj_pays"]]:
+        n, total = chercher_fournisseurs(client, cfg, trouves, pays, taux)
+        if total > n:
+            for mots in cfg["cj_recherches"]:
+                chercher_fournisseurs(client, cfg, trouves, pays, taux, mots=mots)
+        if total:
+            bilan.setdefault(pays, {})["fournisseurs"] = total
+    for pays, b in bilan.items():
+        print(f"  {UE[pays]} : {b.get('entrepot', 0)} produits en entrepôt, {b.get('fournisseurs', 0)} chez des fournisseurs")
+    return bilan
+
+
+def interet(f):
+    """Ce qui marche le mieux d'abord ; une tendance ou une forte progression passe devant."""
+    return (math.log10(max(f["boutiques"], 1)) + (0.3 if f["tendance"] else 0)
+            + min(max(f.get("progression") or 0, 0) / 50, 0.6))
+
+
 def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=None):
     """Produits CJ au format du robot. « garder(numero, titre) » écarte marques et déjà vus ;
-    « melanger(fiches) » fait alterner les rayons, pour ne pas vérifier 40 lampes."""
+    « melanger(fiches) » fait alterner les rayons, pour ne pas vérifier 40 lampes.
+    Le bilan contient le « radar » : les objets que le plus de boutiques vendent dans le monde."""
     client = client or ClientCJ(cle)
     client.connecter()
     taux = taux_dollar(cfg["usd_eur"])
-    trouves, par_pays, quota = {}, {}, False
+    trouves, monde, par_pays, quota = {}, {}, {}, False
     try:
-        for pays in pays_europe(client, cfg):
-            par_pays[pays] = len(chercher(client, cfg, trouves, pays, taux, tendance=True))
-            for mots in cfg["cj_recherches"]:
-                par_pays[pays] += len(chercher(client, cfg, trouves, pays, taux, mots=mots))
-            print(f"  {UE[pays]} : {par_pays[pays]} résultats")
+        par_pays = chercher_en_europe(client, cfg, trouves, taux)
+        for mots in cfg["cj_recherches"] if cfg.get("cj_radar", True) else []:
+            chercher(client, cfg, monde, "", taux, mots=mots, taille=50)
     except QuotaCJ as e:
         quota = True
         print(f"  CJ demande une pause ({e}) : je continue avec ce qui est trouvé")
 
-    histo = noter_historique(lire_historique(chemin_historique), trouves, jour)
+    histo = noter_historique(lire_historique(chemin_historique), {**monde, **trouves}, jour)
     os.makedirs(os.path.dirname(os.path.abspath(chemin_historique)), exist_ok=True)
     with open(chemin_historique, "w", encoding="utf-8") as f:
         json.dump(histo, f, separators=(",", ":"))
 
-    candidats = [f for f in trouves.values()
-                 if dans_la_niche(f["titre"]) and garder(f["id"], f["titre"])]
-    for f in candidats:
-        f["progression"] = progression(histo, f["id"], jour)
-    # D'abord ce qui marche le mieux ; une tendance ou une forte progression passe devant
-    candidats.sort(key=lambda f: -(math.log10(max(f["boutiques"], 1)) + (0.3 if f["tendance"] else 0)
-                                   + min(max(f["progression"] or 0, 0) / 50, 0.6)))
+    listes = []
+    for source in (trouves, monde):
+        fiches = [f for f in source.values() if dans_la_niche(f["titre"]) and garder(f["id"], f["titre"])]
+        for f in fiches:
+            f["progression"] = progression(histo, f["id"], jour)
+        listes.append(sorted(fiches, key=interet, reverse=True))
+    candidats, radar = listes
     if melanger:
-        candidats = melanger(candidats)
+        candidats, radar = melanger(candidats), melanger(radar)
     print(f"  {len(trouves)} produits différents, {len(candidats)} dans la niche cadeaux et déco")
 
-    bruts, refuses = [], 0
-    for f in candidats[:cfg["cj_details"]]:
+    bruts, verifies, refuses, sans_livraison = [], 0, 0, {}
+    for f in candidats:
+        if verifies >= cfg["cj_details"]:
+            break
+        # Deux objets sans transporteur vers la France : le fournisseur ne livre que chez lui
+        if f["fournisseur"] and sans_livraison.get(f["fournisseur"], 0) >= 2:
+            continue
+        verifies += 1
         try:
             b = completer(client, f, cfg, taux)
         except QuotaCJ as e:
@@ -490,8 +561,14 @@ def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=No
             bruts.append(b)
         else:
             refuses += 1
+            if f.get("refus") == "port":
+                sans_livraison[f["fournisseur"]] = sans_livraison.get(f["fournisseur"], 0) + 1
     print(f"  {len(bruts)} produits livrables en France depuis l'Europe, {refuses} écartés")
     bilan = {"appels": client.appels, "points": client.points, "resultats_par_pays": par_pays,
-             "produits_differents": len(trouves), "dans_la_niche": len(candidats),
-             "livrables": len(bruts), "quota_atteint": quota, "usd_eur": round(taux, 4)}
+             "produits_differents": len(trouves), "dans_la_niche": len(candidats), "verifies": verifies,
+             "livrables": len(bruts), "quota_atteint": quota, "usd_eur": round(taux, 4),
+             "radar": [{"id": f["id"], "titre": f["titre"], "boutiques": f["boutiques"],
+                        "progression": f["progression"], "prix_usd": f["prix_usd"], "image": f["image"],
+                        "recherche": f["recherches"][0], "lien": lien_produit(f["id"], f["titre"])}
+                       for f in radar[:40]]}
     return bruts, bilan

@@ -76,6 +76,7 @@ def charger_config(chemin):
         "cj_recherches": ["gift", "home decor", "music box", "vase", "puzzle"],
         "cj_pays": [],                  # vide = tous les pays de l'UE où CJ a un entrepôt
         "cj_details": 40,               # produits vérifiés en détail (stock, port, avis)
+        "cj_radar": True,               # suit aussi ce que les boutiques du monde entier vendent le plus
         "maxi_par_rayon": 2,            # variété : pas plus de 2 lampes, 2 vases… dans le top 10
         "cj_stock_min": 20,             # pièces en stock dans le pays de départ
         "cj_jours_max": 12,             # livraison en France, en jours
@@ -592,7 +593,23 @@ def export_json(produits, chemin, recherches, demo=False, top=30, bilan=None):
                   f, ensure_ascii=False, indent=1)
 
 
-def export_markdown(produits, chemin, devise, demo=False, top=10):
+def lignes_radar(radar, maxi=8):
+    """Ce que les boutiques vendent le plus dans le monde : des idées à trouver en Europe."""
+    if not radar:
+        return []
+    lignes = ["\n## Radar : ce que les boutiques vendent le plus\n",
+              "Objets repris par le plus de boutiques sur CJdropshipping, tous pays de départ. "
+              "À ne pas importer tels quels : ils partent souvent de Chine (douane, TVA à l'importation). "
+              "Ils disent quoi chercher chez un fournisseur européen.\n"]
+    for r in radar[:maxi]:
+        monte = f", {r['progression']:+d} en une semaine" if r.get("progression") else ""
+        titre = r["titre"][:70].replace("[", "(").replace("]", ")")
+        nombre_boutiques = f"{r['boutiques']:,}".replace(",", " ")
+        lignes.append(f"- {r['rayon']} : [{titre}]({r['lien']}), {nombre_boutiques} boutiques{monte}")
+    return lignes
+
+
+def export_markdown(produits, chemin, devise, demo=False, top=10, radar=()):
     """Résumé du top produits en Markdown (utilisé pour la notification GitHub)."""
     s = "€" if devise == "EUR" else " " + devise
     lignes = []
@@ -615,6 +632,9 @@ def export_markdown(produits, chemin, devise, demo=False, top=10):
         if p.alertes:
             lignes.append(f"⚠️ {', '.join(p.alertes)}")
         lignes.append("")
+    if not produits:
+        lignes[-1] = "**Aucun produit prêt aujourd'hui** : rien n'est à la fois en Europe, livrable et rentable.\n"
+    lignes.extend(lignes_radar(radar))
     lignes.append("\nAchat = produit + livraison + frais d'import. Bénéfice = après frais de paiement et "
                   "URSSAF (12,4 %) ; « avec pub » compte 6 € de publicité par vente. Prix CJ convertis en "
                   "euros, TVA de 20 % ajoutée par prudence.")
@@ -769,9 +789,13 @@ def main():
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
     export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
     bons = varier([p for p in produits if not a_ecarter(p)], lambda p: p.rayon, cfg["maxi_par_rayon"])
+    radar = [dict(r, rayon=rayon(r["titre"])) for r in bilan.get("cj", {}).pop("radar", [])]
+    if radar:
+        with open(os.path.join(args.sortie, "radar.json"), "w", encoding="utf-8") as f:
+            json.dump({"date": jour, "produits": radar}, f, ensure_ascii=False, indent=1)
     export_shopify(bons, os.path.join(args.sortie, "shopify_import.csv"),
                    prix_barre=cfg["prix_barre_shopify"])
-    export_markdown(bons, os.path.join(args.sortie, "top.md"), args.devise, args.demo)
+    export_markdown(bons, os.path.join(args.sortie, "top.md"), args.devise, args.demo, radar=radar)
     export_json(bons, os.path.join(args.sortie, "produits.json"), recherches, args.demo, bilan=bilan)
 
     print(f"\n{len(bons)} produits retenus sur {len(bruts)} "
@@ -782,7 +806,7 @@ def main():
         print(f"{p.score:>5}  {p.cout:>7.2f}  {p.prix_vente:>7.2f}  {p.benefice_sans_pub:>+8.2f}  "
               f"{p.benefice_net:>+8.2f}  {p.titre[:50]} — {p.demande}")
     print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, "
-          f"top.md, produits.json")
+          f"top.md, produits.json" + (", radar.json" if radar else ""))
 
 
 if __name__ == "__main__":
