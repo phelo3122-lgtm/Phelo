@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""
+Tests du robot, sans clé et sans Internet : une fausse boutique CJ répond sur cet ordinateur,
+avec les mêmes noms de champs que la documentation officielle.
+
+    python3 -m unittest discover -s tests -v
+"""
+
+import contextlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RACINE)
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"
+
+import bot  # noqa: E402
+import cj   # noqa: E402
+
+CLE = "CJ0000000@api@cle-de-test-secrete"
+
+
+def liste(numero, titre, boutiques, prix="6.00", **autres):
+    return {"id": numero, "nameEn": titre, "sku": "CJ" + numero, "bigImage": f"https://img.test/{numero}.jpg",
+            "sellPrice": prix, "nowPrice": prix, "listedNum": boutiques, "warehouseInventoryNum": 500,
+            "twoCategoryName": "Home Decor", **autres}
+
+
+# Produits en stock par pays, comme les renverrait /product/listV2
+CATALOGUE = {
+    "DE": [liste("P-VASE", "Nordic Ceramic Vase Home Decor", 850, "4.10-6.30"),
+           liste("P-ROSE", "Preserved Rose Gift Box", "1,240", "7.50"),
+           liste("P-LEGO", "LEGO Flower Bouquet Building Blocks", 3000),
+           liste("P-ROBE", "Women Summer Dress With Flowers", 9000),
+           liste("P-VU", "Snow Globe Music Box", 700),
+           liste("P-VIDE", "Crystal Rose Ornament", 400),
+           liste("P-LENT", "Wooden Puzzle Clock", 300, "9.00")],
+    "ES": [liste("P-VASE", "Nordic Ceramic Vase Home Decor", 850, "4.10-6.30")],
+}
+
+
+def variante(vid, prix, pays, stock, **autres):
+    return {"vid": vid, "variantSku": vid, "variantKey": "White", "variantSellPrice": prix,
+            "variantWeight": 420, "variantLength": 200, "variantWidth": 120, "variantHeight": 120,
+            "variantImage": f"https://img.test/{vid}.jpg",
+            "inventories": [{"countryCode": pays, "totalInventory": stock, "cjInventory": stock,
+                             "factoryInventory": 0}], **autres}
+
+
+def fiche(numero, pays):
+    v = {"P-VASE": [variante("V-GRAND", 6.30, pays, 80), variante("V-PETIT", 4.10, pays, 60),
+                    variante("V-RUPTURE", 2.00, pays, 1)],
+         "P-ROSE": [variante("V-ROSE", "7.50", pays, 140)],
+         "P-VIDE": [variante("V-VIDE", 5.00, pays, 0)],
+         "P-LENT": [variante("V-LENT", 9.00, pays, 90)]}.get(numero, [])
+    return {"pid": numero, "productNameEn": numero, "productImage": json.dumps(
+                [f"https://img.test/{numero}-1.jpg", f"https://img.test/{numero}-2.jpg"]),
+            "productWeight": "420.00", "description": "<p>Ceramic,&nbsp;<b>20 cm</b></p><script>x()</script>",
+            "variants": v}
+
+
+class FauxCJ(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def repondre(self, data, statut=200, **autres):
+        rep = {"code": 200 if statut == 200 else statut, "result": statut == 200, "message": "Success",
+               "data": data, "pointsInfo": {"usedToday": 50, "remaining": self.server.points, "total": 50000},
+               **autres}
+        corps = json.dumps(rep).encode()
+        self.send_response(statut)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(corps)
+
+    def suivre(self, chemin):
+        s = self.server
+        s.appels.append(chemin)
+        if chemin != "/authentication/getAccessToken" and self.headers.get("CJ-Access-Token") != "jeton-test":
+            self.repondre(None, 401, code=1600001, message="Invalid API key or access token")
+            return False
+        if s.pannes and s.pannes[0][0] == chemin:
+            _, statut, code = s.pannes.pop(0)
+            self.repondre(None, statut, code=code, message="Too Many Requests, QPS limit is 1 time/1second")
+            return False
+        return True
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/bce.xml":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"<Cube><Cube currency='USD' rate='1.2500'/></Cube>")
+            return
+        if not self.suivre(u.path):
+            return
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path == "/product/globalWarehouseList":
+            # Format documenté : « success » au lieu de « result »
+            self.repondre([{"areaId": 1, "countryCode": "CN", "disabled": False},
+                           {"areaId": 2, "countryCode": "US", "disabled": False},
+                           {"areaId": 5, "countryCode": "GB", "disabled": False},
+                           {"areaId": 3, "countryCode": "ES", "disabled": False},
+                           {"areaId": 4, "countryCode": "DE", "disabled": False},
+                           {"areaId": 6, "countryCode": "PL", "disabled": True}], result=None, success=True, code=0)
+        elif u.path == "/product/listV2":
+            self.server.recherches.append(q)
+            produits = CATALOGUE.get(q["countryCode"], [])
+            if q.get("productFlag") == "0":
+                produits = [p for p in produits if p["id"] == "P-ROSE"]
+            self.repondre({"pageNumber": 1, "totalRecords": len(produits), "content": [{"productList": produits}]})
+        elif u.path == "/product/query":
+            self.server.fiches.append(q["pid"])
+            self.repondre(fiche(q["pid"], q["countryCode"]))
+        elif u.path == "/product/productComments":
+            avis = [{"score": "5"}, {"score": "5"}, {"score": "4"}, {"score": "5"}] if q["pid"] == "P-ROSE" else []
+            self.repondre({"total": str(len(avis)), "list": avis})
+        else:
+            self.repondre(None, 404, code=404, message="Interface not found")
+
+    def do_POST(self):
+        chemin = urlparse(self.path).path
+        corps = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if not self.suivre(chemin):
+            return
+        if chemin == "/authentication/getAccessToken":
+            if corps.get("apiKey") != CLE:
+                self.repondre(None, 401, code=1600005, message=f"APIkey is wrong: {corps.get('apiKey')}")
+            else:
+                self.repondre({"accessToken": "jeton-test", "accessTokenExpiryDate": "2027-06-01T00:00:00+08:00"})
+        elif chemin == "/logistic/freightCalculate":
+            self.server.ports.append(corps)
+            if corps["products"][0]["vid"] == "V-LENT":
+                self.repondre([])                                  # aucun transporteur vers la France
+            elif corps["startCountryCode"] == "ES":
+                self.repondre([{"logisticName": "Correos", "logisticPrice": 9.0, "logisticAging": "3-5"}])
+            else:
+                self.repondre([
+                    {"logisticName": "Lent", "logisticPrice": 2.0, "logisticAging": "20-30"},
+                    {"logisticName": "DHL", "logisticPrice": 5.0, "logisticAging": "3-6", "taxesFee": 1.0},
+                    {"logisticName": "GLS", "logisticPrice": 5.5, "logisticAging": "4-7", "totalPostageFee": 5.5}])
+
+
+class AvecFauxCJ(unittest.TestCase):
+    def setUp(self):
+        self.serveur = ThreadingHTTPServer(("127.0.0.1", 0), FauxCJ)
+        self.serveur.points, self.serveur.pannes = 40000, []
+        for nom in ("appels", "recherches", "fiches", "ports"):
+            setattr(self.serveur, nom, [])
+        threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.serveur.server_port}"
+        self.dossier = tempfile.TemporaryDirectory()
+        os.environ["TAUX_BCE_URL"] = self.base + "/bce.xml"
+        self.cfg = bot.charger_config(os.path.join(RACINE, "config.json"))
+        self.cfg["cj_recherches"] = ["vase"]
+
+    def tearDown(self):
+        self.serveur.shutdown()
+        self.serveur.server_close()
+        self.dossier.cleanup()
+
+    def chemin(self, nom):
+        return os.path.join(self.dossier.name, nom)
+
+    def recolter(self, cle=CLE, decides=(), jour="2027-01-08"):
+        client = cj.ClientCJ(cle, base=self.base, pause=0, attente_quota=0)
+        with contextlib.redirect_stdout(io.StringIO()) as sortie:
+            bruts, bilan = cj.recolter(
+                cle, self.cfg, lambda n, t: n not in decides and bot.titre_autorise(t),
+                self.chemin("historique.json"), jour, client=client)
+        return {b["product_id"]: b for b in bruts}, bilan, sortie.getvalue()
+
+    def test_recherche_complete(self):
+        bruts, bilan, _ = self.recolter(decides={"P-VU"})
+        self.assertEqual(set(bruts), {"P-VASE", "P-ROSE"})
+        # Seulement l'Europe ouverte : ni Chine, ni États-Unis, ni Royaume-Uni, ni entrepôt fermé
+        self.assertEqual({q["countryCode"] for q in self.serveur.recherches}, {"DE", "ES"})
+        self.assertTrue(all(q["orderBy"] == "1" and q["sort"] == "desc" for q in self.serveur.recherches))
+        # Marque, hors niche et déjà vu : écartés avant de dépenser des points
+        self.assertFalse({"P-LEGO", "P-ROBE", "P-VU"} & set(self.serveur.fiches))
+        vase = bruts["P-VASE"]
+        # Variante la moins chère encore en stock (pas celle à 2 $, épuisée), départ d'Allemagne (6 $ < 9 $)
+        self.assertEqual(vase["_pays_stock"], "DE")
+        self.assertEqual([v["vid"] for v in vase["_variantes"]], ["V-GRAND", "V-PETIT"])
+        self.assertEqual(vase["_stock"], 140)
+        # 1 $ = 0,80 € (taux de test), + 2 % de change, + 20 % de TVA
+        self.assertAlmostEqual(vase["target_sale_price"], round(4.10 * .8 * 1.02 * 1.2, 2))
+        self.assertAlmostEqual(vase["shipping_fee"], round(5.5 * .8 * 1.02 * 1.2, 2))
+        self.assertEqual(vase["_transporteur"], "GLS")            # DHL : 5 $ + 1 $ de taxes = plus cher
+        self.assertEqual(vase["product_small_image_urls"], ["https://img.test/P-VASE-1.jpg",
+                                                            "https://img.test/P-VASE-2.jpg"])
+        self.assertEqual(vase["_description"], "Ceramic, 20 cm")
+        rose = bruts["P-ROSE"]
+        self.assertEqual((rose["_boutiques"], rose["_tendance"], rose["evaluate_rate"]), (1240, True, 95.0))
+        self.assertIsNone(rose["_progression"])                    # premier jour : pas de recul
+        self.assertEqual(bilan["livrables"], 2)
+        self.assertAlmostEqual(bilan["usd_eur"], .8)
+
+    def test_analyse_et_prix(self):
+        bruts, _, _ = self.recolter()
+        produits = {p.id: p for p in bot.analyser(list(bruts.values()), self.cfg)}
+        rose = produits["P-ROSE"]
+        self.assertEqual(rose.frais_import, 0)                     # colis européen : pas de douane
+        self.assertIn("1 240 boutiques", rose.demande)
+        self.assertGreater(rose.score, produits["P-VASE"].score - 30)
+        attendu = rose.prix_vente * (1 - .03 - .124) - .30 - rose.cout
+        self.assertAlmostEqual(rose.benefice_sans_pub, attendu, places=2)
+        self.assertAlmostEqual(rose.benefice_net, attendu - 6, places=2)
+
+    def test_progression_sur_une_semaine(self):
+        avant = {"P-ROSE": {"2027-01-01": 1170, "2026-11-01": 5}, "VIEUX": {"2026-11-01": 9}}
+        with open(self.chemin("historique.json"), "w") as f:
+            json.dump(avant, f)
+        bruts, _, _ = self.recolter()
+        self.assertEqual(bruts["P-ROSE"]["_progression"], 70)
+        with open(self.chemin("historique.json")) as f:
+            histo = json.load(f)
+        self.assertEqual(histo["P-ROSE"], {"2027-01-01": 1170, "2027-01-08": 1240})
+        self.assertNotIn("VIEUX", histo)
+
+    def test_trop_d_appels_puis_ok(self):
+        self.serveur.pannes = [("/product/listV2", 429, 1600200), ("/product/query", 503, 500)]
+        bruts, bilan, _ = self.recolter()
+        self.assertIn("P-ROSE", bruts)
+        self.assertFalse(bilan["quota_atteint"])
+
+    def test_points_epuises_garde_ce_qui_est_trouve(self):
+        self.serveur.pannes = [("/product/query", 429, 1600200)] * 3
+        bruts, bilan, sortie = self.recolter()
+        self.assertTrue(bilan["quota_atteint"])
+        self.assertIn("demande une pause", sortie)
+        self.assertEqual(bruts, {})
+        self.assertGreater(bilan["produits_differents"], 3)        # l'historique du jour est gardé
+        self.assertTrue(os.path.exists(self.chemin("historique.json")))
+
+    def test_points_presque_finis_on_s_arrete_avant(self):
+        self.serveur.points = 100
+        _, bilan, _ = self.recolter()
+        self.assertTrue(bilan["quota_atteint"])
+        self.assertLess(len(self.serveur.appels), 4)
+
+    def test_mauvaise_cle_jamais_affichee(self):
+        with self.assertRaises(cj.ErreurCJ) as e:
+            self.recolter(cle="CJ1@api@fausse-cle")
+        self.assertNotIn("fausse-cle", str(e.exception))
+        self.assertIn("APIkey is wrong", str(e.exception))
+
+    def lancer(self, *options, cle=CLE, **env):
+        # Le programme entier, comme sur GitHub, mais contre la fausse boutique
+        code = ("import sys, cj; init = cj.ClientCJ.__init__; "
+                "cj.ClientCJ.__init__ = lambda s, c, **k: init(s, c, pause=0, attente_quota=0); "
+                "import bot; bot.main()")
+        environ = {**os.environ, "CJ_API_BASE": self.base, "CJ_API_KEY": cle, "ALI_APP_KEY": "",
+                   "ALI_APP_SECRET": "", "PYTHONPATH": RACINE, "PYTHONDONTWRITEBYTECODE": "1", **env}
+        return subprocess.run([sys.executable, "-c", code, *options, "--sortie", self.chemin("sortie")],
+                              capture_output=True, text=True, env=environ, timeout=60)
+
+    def test_programme_entier(self):
+        with open(self.chemin("decisions.json"), "w") as f:
+            json.dump({"P-VASE": {"decision": "refusé", "raison": "photo floue"},
+                       "P-ROSE": {"decision": "refusé", "raison": "rupture", "jusqu_au": "2020-01-01"}}, f)
+        r = self.lancer("--decisions", self.chemin("decisions.json"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn(CLE, r.stdout + r.stderr)
+        with open(self.chemin("sortie/produits.json"), encoding="utf-8") as f:
+            resultat = json.load(f)
+        ids = [p["id"] for p in resultat["produits"]]
+        self.assertIn("P-ROSE", ids)                               # refus provisoire dépassé : revient
+        self.assertNotIn("P-VASE", ids)                            # déjà refusé : ne revient pas
+        self.assertFalse(resultat["demo"])
+        self.assertNotIn(CLE, json.dumps(resultat))
+        with open(self.chemin("sortie/top.md"), encoding="utf-8") as f:
+            top = f.read()
+        self.assertIn("En stock : Allemagne (140 pièces), livré en 4-7 jours", top)
+        self.assertNotIn("Mode démo", top)
+        self.assertEqual(sorted(os.listdir(self.chemin("sortie"))),
+                         ["historique.json", "produits.json", "rapport.html", "resultats.csv",
+                          "shopify_import.csv", "top.md"])
+
+    def test_programme_mauvaise_cle(self):
+        r = self.lancer(cle="CJ1@api@fausse-cle")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("fausse-cle", r.stdout + r.stderr)
+
+    def test_programme_sans_cle(self):
+        r = self.lancer(cle="")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Il manque une clé", r.stderr)
+
+
+class SansServeur(unittest.TestCase):
+    def test_demo(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run([sys.executable, os.path.join(RACINE, "bot.py"), "--demo", "--sortie", d],
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(os.path.join(d, "top.md"), encoding="utf-8") as f:
+                self.assertIn("Mode démo", f.read())
+            with open(os.path.join(d, "produits.json"), encoding="utf-8") as f:
+                self.assertTrue(json.load(f)["demo"])
+
+    def test_meme_prix_que_le_calculateur(self):
+        """Le robot et prix.py (skill fiche produit) doivent conseiller le même prix."""
+        script = os.path.join(RACINE, ".claude/skills/trouvaille-produit/scripts/prix.py")
+        cfg = bot.charger_config(os.path.join(RACINE, "config.json"))
+        for achat, port in ((6.59, 1.99), (12.5, 0), (3.2, 4.8)):
+            r = subprocess.run([sys.executable, script, "--achat", str(achat), "--livraison", str(port)],
+                               capture_output=True, text=True, timeout=30)
+            conseil = re.search(r"Prix conseillé : ([\d,]+)", r.stdout).group(1).replace(",", ".")
+            p = bot.Produit("1", "t", "", achat, port, 0, 0, "", "")
+            bot.calculer_prix(p, cfg)
+            self.assertAlmostEqual(p.prix_vente, float(conseil), places=2)
+
+    def test_lecture_des_nombres(self):
+        for lu, attendu in (("3.20-4.80", 3.2), ("1,234", 1234), (None, 0), ("", 0), ("11.85 -- 14.20", 11.85)):
+            self.assertAlmostEqual(cj.nombre(lu), attendu)
+
+    def test_niche(self):
+        for oui in ("Preserved Rose Gift Box With Necklace", "3D Wooden Puzzle Clock", "Galaxy Projector Lamp"):
+            self.assertTrue(cj.dans_la_niche(oui), oui)
+        for non in ("Women Dress Floral", "Phone Case Flower", "Dog Leash", "Garden Hose"):
+            self.assertFalse(cj.dans_la_niche(non), non)
+
+    def test_historique_recul_insuffisant(self):
+        hier = str(date(2027, 1, 8) - timedelta(days=1))
+        self.assertIsNone(cj.progression({"A": {hier: 10, "2027-01-08": 20}}, "A", "2027-01-08"))
+
+
+if __name__ == "__main__":
+    unittest.main()

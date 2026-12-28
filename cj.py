@@ -1,0 +1,483 @@
+#!/usr/bin/env python3
+"""
+Source CJdropshipping : les produits que le plus de boutiques vendent, en stock en Europe.
+
+Accès officiel et gratuit : https://developers.cjdropshipping.com (compte gratuit, clé « API Key »).
+La clé vient de la variable d'environnement CJ_API_KEY (secret GitHub). Elle ne s'écrit ni dans ce
+dépôt, ni dans les messages du robot.
+
+CJ ne donne pas le nombre de ventes. Le robot se sert de ce que CJ donne vraiment :
+- « listedNum » : combien de boutiques ont mis le produit en vente ;
+- la liste « tendance » de CJ (productFlag = 0) ;
+- la progression : le robot note listedNum chaque jour dans historique.json. Un produit ajouté par
+  40 boutiques de plus en une semaine est en train de monter.
+
+Seuls les produits en stock dans l'Union européenne sont gardés : pas de douane, livraison courte.
+
+Règles de CJ pour un compte gratuit : 1 appel par seconde et 50 000 points par jour (une liste coûte
+50 points, une fiche ou un calcul de port 10). Une recherche complète en utilise moins de 10 000.
+"""
+
+import html
+import http.client
+import json
+import math
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date
+
+API = "https://developers.cjdropshipping.com/api2.0/v1"
+SITE = "https://cjdropshipping.com"
+TAUX_BCE = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+
+# Un colis qui part de l'Union européenne n'a ni douane ni frais d'import en arrivant en France.
+UE = {
+    "FR": "France", "DE": "Allemagne", "BE": "Belgique", "ES": "Espagne", "IT": "Italie",
+    "NL": "Pays-Bas", "PL": "Pologne", "CZ": "Tchéquie", "AT": "Autriche", "LU": "Luxembourg",
+    "PT": "Portugal", "SK": "Slovaquie", "SI": "Slovénie", "HU": "Hongrie", "HR": "Croatie",
+    "RO": "Roumanie", "BG": "Bulgarie", "GR": "Grèce", "DK": "Danemark", "SE": "Suède",
+    "FI": "Finlande", "EE": "Estonie", "LV": "Lettonie", "LT": "Lituanie", "IE": "Irlande",
+    "MT": "Malte", "CY": "Chypre",
+}
+
+# La boutique vend des cadeaux et de la déco : le reste n'a rien à y faire, même très vendu.
+_NICHE = re.compile(
+    r"\b(gifts?|decors?|decorations?|decorative|ornaments?|vases?|flowers?|floral|roses?|tulips?"
+    r"|bouquets?|candles?|candlesticks?|lamps?|(night|fairy|string|sunset|galaxy|moon|star)[\s-]?lights?"
+    r"|lanterns?|projectors?|music(al)?[\s-]?box(es)?|jewel(le)?ry[\s-]?(box(es)?|organizers?|holders?)"
+    r"|trinkets?|(photo|picture)[\s-]?(frames?|albums?)|scrapbooks?|puzzles?|building[\s-]?blocks?"
+    r"|bricks?|figurines?|statues?|sculptures?|wall[\s-]?(art|hangings?|clocks?|stickers?)|wind[\s-]?chimes?"
+    r"|dream[\s-]?catchers?|cushions?|pillow[\s-]?(covers?|cases?)|blankets?|mugs?|coasters?|clocks?"
+    r"|hourglass(es)?|snow[\s-]?globes?|crystals?|terrariums?|planters?|flower[\s-]?pots?|incense"
+    r"|keepsakes?|engraved|personali[sz]ed|customi[sz]ed|couples?|valentines?|weddings?|anniversary"
+    r"|christmas|tapestr(y|ies)|bookends?|book[\s-]?nooks?|miniatures?|resin)\b")
+_HORS_NICHE = re.compile(
+    r"\b(phones?|iphone|tablet|laptop|dress(es)?|t?[\s-]?shirts?|blouses?|pants|trousers|jeans|shorts"
+    r"|skirts?|shoes?|sneakers?|boots?|sandals?|slippers?|bras?|underwear|lingerie|panties|hoodies?"
+    r"|jackets?|coats?|sweaters?|cardigans?|pajamas?|socks?|stockings?|swimsuits?|bikinis?|jumpsuits?"
+    r"|leash(es)?|(dog|cat|pet)[\s-]?(collars?|beds?|toys?|bowls?|food|clothes|hair|supplies|litter)"
+    r"|car|cars|vehicles?|motorcycles?|bikes?|bicycles?|drills?|wrench(es)?|cables?|chargers?|adapters?"
+    r"|nails?|lash(es)?|eyelash(es)?|wigs?|makeup|fitness|yoga|dumbbells?|knife|knives|guns?|vapes?"
+    r"|sexy?|vibrators?|costumes?|cosplay|mattress(es)?)\b")
+
+
+class ErreurCJ(Exception):
+    """CJ refuse ou ne répond pas : la recherche CJ s'arrête, le reste du robot continue."""
+
+
+class QuotaCJ(ErreurCJ):
+    """Trop d'appels, ou points du jour épuisés : on garde ce qui est déjà trouvé."""
+
+
+# --------------------------------------------------------------------------
+# Lecture tolérante : CJ mélange nombres, textes et fourchettes de prix
+# --------------------------------------------------------------------------
+
+def nombre(val, defaut=0.0):
+    """« 3.20-4.80 » -> 3.2 ; « 1,234 » -> 1234 ; None ou texte sans chiffre -> defaut."""
+    texte = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", str(val if val is not None else ""))
+    m = re.search(r"\d+(?:\.\d+)?", texte)
+    return float(m.group()) if m else defaut
+
+
+def en_liste(val):
+    """Liste, texte JSON (« ["a","b"] »), texte simple ou rien -> liste."""
+    if isinstance(val, list):
+        return val
+    if isinstance(val, dict):
+        for cle in ("list", "content", "data"):
+            if isinstance(val.get(cle), list):
+                return val[cle]
+        return [val]
+    texte = str(val or "").strip()
+    if texte.startswith("["):
+        try:
+            lu = json.loads(texte)
+            return lu if isinstance(lu, list) else []
+        except ValueError:
+            return []
+    return [t.strip() for t in texte.split(",") if t.strip()]
+
+
+def vrai(val):
+    return str(val).strip().lower() in ("1", "true", "yes")
+
+
+def texte_simple(source, limite=1200):
+    """Description du fournisseur sans balises HTML ni images."""
+    t = re.sub(r"(?is)<(script|style).*?</\1>", " ", str(source or ""))
+    t = re.sub(r"(?i)<(br|/p|/div|/li|/tr)[^>]*>", "\n", t)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\xa0", " ")
+    lignes = [re.sub(r"[ \t]+", " ", l).strip() for l in t.splitlines()]
+    return "\n".join(l for l in lignes if l)[:limite]
+
+
+def dans_la_niche(titre):
+    t = titre.lower()
+    return bool(_NICHE.search(t)) and not _HORS_NICHE.search(t)
+
+
+def lien_produit(numero, titre):
+    """Même forme de lien que le site de CJ."""
+    nom = re.sub(r" ?&|[,'?]", "", titre.lower()).replace(" ", "-")
+    return f"{SITE}/product/{urllib.parse.quote(nom)}-p-{urllib.parse.quote(str(numero))}.html"
+
+
+# --------------------------------------------------------------------------
+# Accès à CJ
+# --------------------------------------------------------------------------
+
+class ClientCJ:
+    def __init__(self, cle, base="", pause=1.1, attente_quota=20):
+        self.cle = cle.strip()
+        self.base = (base or os.environ.get("CJ_API_BASE") or API).rstrip("/")
+        self.pause = pause                   # 1 appel par seconde pour un compte gratuit
+        self.attente_quota = attente_quota
+        self.jeton, self.dernier = "", 0.0
+        self.appels, self.points = 0, {}
+
+    def connecter(self):
+        data = self.envoyer("/authentication/getAccessToken", {"apiKey": self.cle})
+        self.jeton = (data or {}).get("accessToken", "") if isinstance(data, dict) else ""
+        if not self.jeton:
+            raise ErreurCJ("CJ n'a pas donné d'accès : vérifie le secret CJ_API_KEY")
+
+    def lire(self, chemin, **params):
+        params = {k: v for k, v in params.items() if v not in ("", None)}
+        return self._appel(chemin + ("?" + urllib.parse.urlencode(params) if params else ""))
+
+    def envoyer(self, chemin, corps):
+        return self._appel(chemin, json.dumps(corps).encode())
+
+    def _appel(self, chemin, donnees=None):
+        if self.points and nombre(self.points.get("remaining"), 1e9) < 500:
+            raise QuotaCJ("points CJ du jour presque épuisés")
+        entetes = {"User-Agent": "product-research-bot/1.0", "Accept": "application/json"}
+        if donnees is not None:
+            entetes["Content-Type"] = "application/json"
+        if self.jeton:
+            entetes["CJ-Access-Token"] = self.jeton
+        souci = "pas de réponse"
+        for essai in range(3):
+            time.sleep(max(0.0, self.pause - (time.monotonic() - self.dernier)))
+            statut, rep = self._ouvrir(chemin, donnees, entetes)
+            self.dernier = time.monotonic()
+            self.appels += 1
+            if isinstance(rep.get("pointsInfo"), dict):
+                self.points = rep["pointsInfo"]
+            code = rep.get("code")
+            if statut < 400 and (rep.get("result") is True or rep.get("success") is True or code in (0, 200)):
+                return rep.get("data")
+            # La clé ne doit jamais apparaître dans le journal, même si CJ la répète
+            souci = f"{code or statut} {rep.get('message') or ''}".strip()
+            souci = souci.replace(self.cle, "***") if self.cle else souci
+            trop = statut == 429 or str(code) == "1600200"
+            if not trop and statut < 500:
+                raise ErreurCJ(souci)
+            if essai < 2:
+                time.sleep(self.attente_quota * (essai + 1) if trop else min(5, self.attente_quota))
+        raise (QuotaCJ if trop else ErreurCJ)(souci)
+
+    def _ouvrir(self, chemin, donnees, entetes):
+        req = urllib.request.Request(self.base + chemin, data=donnees, headers=entetes)
+        try:
+            with urllib.request.urlopen(req, timeout=40) as rep:
+                statut, brut = rep.status, rep.read()
+        except urllib.error.HTTPError as e:
+            statut, brut = e.code, e.read()
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as e:
+            return 599, {"message": f"connexion impossible ({type(e).__name__})"}
+        try:
+            lu = json.loads(brut.decode("utf-8", "replace"))
+        except ValueError:
+            lu = None
+        return statut, lu if isinstance(lu, dict) else {"message": "réponse illisible"}
+
+
+# --------------------------------------------------------------------------
+# Recherche
+# --------------------------------------------------------------------------
+
+def pays_europe(client, cfg):
+    """Pays de l'UE où CJ a un entrepôt, la France d'abord."""
+    if cfg.get("cj_pays"):
+        return [c for c in cfg["cj_pays"] if c in UE]
+    try:
+        entrepots = en_liste(client.lire("/product/globalWarehouseList"))
+    except QuotaCJ:
+        raise
+    except ErreurCJ as e:
+        print(f"  liste des entrepôts CJ indisponible ({e}) : pays habituels")
+        entrepots = []
+    codes = {str(e.get("countryCode") or "").upper() for e in entrepots
+             if isinstance(e, dict) and not vrai(e.get("disabled"))}
+    return [c for c in UE if c in codes] or ["FR", "DE", "ES", "PL", "IT", "CZ"]
+
+
+def lire_liste(data):
+    """data.content[].productList[] (format documenté), ou une simple liste."""
+    produits = []
+    for bloc in en_liste(data):
+        if isinstance(bloc, dict) and isinstance(bloc.get("productList"), list):
+            produits.extend(p for p in bloc["productList"] if isinstance(p, dict))
+        elif isinstance(bloc, dict) and (bloc.get("id") or bloc.get("pid")):
+            produits.append(bloc)
+    return produits
+
+
+def chercher(client, cfg, trouves, pays, taux, mots="", tendance=False):
+    """Ajoute à « trouves » les produits d'une recherche, les plus vendus par les boutiques d'abord."""
+    data = client.lire(
+        "/product/listV2", page=1, size=100, countryCode=pays, isWarehouse="true",
+        keyWord=mots, productFlag=0 if tendance else None, orderBy=1, sort="desc",
+        startWarehouseInventory=cfg["cj_stock_min"],
+        # Les prix de CJ sont en dollars HT, ceux des réglages en euros TTC
+        startSellPrice=round(cfg["prix_achat_min"] / taux, 2),
+        endSellPrice=round(cfg["prix_achat_max"] / taux, 2),
+        features="enable_category")
+    produits = lire_liste(data)
+    for b in produits:
+        numero, titre = str(b.get("id") or b.get("pid") or ""), str(b.get("nameEn") or b.get("productNameEn") or "")
+        if not numero or not titre:
+            continue
+        f = trouves.setdefault(numero, {
+            "id": numero, "titre": " ".join(titre.split()), "boutiques": 0, "tendance": False,
+            "prix_usd": nombre(b.get("sellPrice") or b.get("nowPrice")), "image": b.get("bigImage") or "",
+            "categorie": b.get("twoCategoryName") or b.get("threeCategoryName") or b.get("oneCategoryName") or "",
+            "stock": 0, "pays": [], "recherches": []})
+        f["boutiques"] = max(f["boutiques"], int(nombre(b.get("listedNum"))))
+        f["stock"] = max(f["stock"], int(nombre(b.get("warehouseInventoryNum"))))
+        f["tendance"] = f["tendance"] or tendance
+        if pays not in f["pays"]:
+            f["pays"].append(pays)
+        nom = mots or "tendances CJ"
+        if nom not in f["recherches"]:
+            f["recherches"].append(nom)
+    return produits
+
+
+# --------------------------------------------------------------------------
+# Détail d'un produit : variantes, stock en Europe, port jusqu'en France, avis
+# --------------------------------------------------------------------------
+
+def stocks_par_variante(source, pays):
+    """{vid: stock dans ce pays}, quel que soit l'endroit où CJ range l'inventaire."""
+    stocks = {}
+    source = source if isinstance(source, dict) else {}
+    entrees = []
+    for cle in ("variants", "variantList", "variantInventory", "variantInventories"):
+        entrees += [e for e in en_liste(source.get(cle)) if isinstance(e, dict)]
+    for e in entrees:
+        blocs = next((e[c] for c in ("inventories", "inventory") if isinstance(e.get(c), list)), [])
+        ici = [b for b in blocs if isinstance(b, dict) and str(b.get("countryCode") or "").upper() == pays]
+        if ici:
+            stocks[str(e.get("vid"))] = int(sum(
+                nombre(b.get("totalInventory", b.get("totalInventoryNum"))) for b in ici))
+    return stocks
+
+
+def lire_variantes(client, detail, numero, pays, stock_min):
+    variantes = [v for v in en_liste(detail.get("variants") or detail.get("variantList")) if isinstance(v, dict)]
+    stocks = stocks_par_variante(detail, pays)
+    if variantes and not stocks:
+        try:
+            stocks = stocks_par_variante(client.lire("/product/stock/getInventoryByPid", pid=numero), pays)
+        except QuotaCJ:
+            raise
+        except ErreurCJ:
+            stocks = {}
+    propres = []
+    for v in variantes:
+        prix, vid = nombre(v.get("variantSellPrice")), str(v.get("vid") or "")
+        stock = stocks.get(vid) if stocks else None        # None = CJ ne le dit pas : à vérifier
+        if not vid or not prix or (stocks and (stock or 0) < stock_min):
+            continue
+        cotes = [nombre(v.get(c)) for c in ("variantLength", "variantWidth", "variantHeight")]
+        propres.append({
+            "vid": vid, "sku": v.get("variantSku") or "", "prix_usd": prix, "stock": stock,
+            "nom": str(v.get("variantKey") or v.get("variantNameEn") or "")[:80],
+            "image": v.get("variantImage") or "", "poids_g": nombre(v.get("variantWeight")),
+            "colis_mm": "x".join(f"{c:g}" for c in cotes) if all(cotes) else ""})
+    return propres
+
+
+def choisir_port(client, pays, vid, jours_max, destination="FR"):
+    """Le transporteur le moins cher parmi ceux qui livrent assez vite."""
+    options = []
+    for o in en_liste(client.envoyer("/logistic/freightCalculate", {
+            "startCountryCode": pays, "endCountryCode": destination,
+            "products": [{"quantity": 1, "vid": vid}]})):
+        if not isinstance(o, dict) or not o.get("logisticName") or o.get("logisticPrice") is None:
+            continue
+        jours = [int(j) for j in re.findall(r"\d+", str(o.get("logisticAging") or ""))]
+        options.append({
+            "nom": str(o["logisticName"]), "delai": str(o.get("logisticAging") or ""),
+            "jours": max(jours) if jours else 99,
+            # Certains transporteurs ajoutent taxes et dédouanement à côté du prix affiché
+            "prix_usd": max(nombre(o.get("totalPostageFee")), nombre(o["logisticPrice"])
+                            + nombre(o.get("taxesFee")) + nombre(o.get("clearanceOperationFee")))})
+    rapides = [o for o in options if o["jours"] <= jours_max]
+    return min(rapides or options, key=lambda o: o["prix_usd"], default=None)
+
+
+def lire_avis(client, numero):
+    """(note sur 100, nombre d'avis) ; (None, 0) s'il y a moins de 3 avis."""
+    try:
+        data = client.lire("/product/productComments", pid=numero, pageNum=1, pageSize=50)
+    except QuotaCJ:
+        raise
+    except ErreurCJ:
+        return None, 0
+    notes = [nombre(a.get("score")) for a in en_liste(data) if isinstance(a, dict) and a.get("score")]
+    total = int(nombre(data.get("total"), len(notes))) if isinstance(data, dict) else len(notes)
+    return (round(sum(notes) / len(notes) * 20, 1), max(total, len(notes))) if len(notes) >= 3 else (None, total)
+
+
+def completer(client, f, cfg, taux):
+    """Produit prêt pour l'analyse du robot, ou None s'il n'est pas livrable depuis l'Europe."""
+    meilleur = None
+    for pays in f["pays"][:2]:
+        detail = client.lire("/product/query", pid=f["id"], countryCode=pays)
+        detail = detail[0] if isinstance(detail, list) and detail else detail
+        if not isinstance(detail, dict):
+            continue
+        variantes = lire_variantes(client, detail, f["id"], pays, cfg["cj_stock_min"])
+        if not variantes:
+            continue
+        base = min(variantes, key=lambda v: v["prix_usd"])
+        port = choisir_port(client, pays, base["vid"], cfg["cj_jours_max"])
+        if port and (meilleur is None or base["prix_usd"] + port["prix_usd"] < meilleur["total"]):
+            meilleur = {"total": base["prix_usd"] + port["prix_usd"], "pays": pays, "detail": detail,
+                        "variantes": variantes, "base": base, "port": port}
+    if meilleur is None:
+        return None
+    detail, base, port = meilleur["detail"], meilleur["base"], meilleur["port"]
+    note, nb_avis = lire_avis(client, f["id"])
+    photos = en_liste(detail.get("productImageSet") or detail.get("productImage"))
+    photos = [str(u) for u in photos if str(u).startswith("http")] or [f["image"]]
+    stocks = [v["stock"] for v in meilleur["variantes"] if v["stock"] is not None]
+    # Dollars HT -> euros TTC : change, frais de change de la carte, TVA que la micro ne récupère pas
+    en_euros = lambda usd: round(usd * taux * (1 + cfg["cj_change_pct"]) * (1 + cfg["cj_tva_pct"]), 2)
+    return {
+        "product_id": f["id"], "product_title": f["titre"], "second_level_category_name": f["categorie"],
+        "target_sale_price": en_euros(base["prix_usd"]), "shipping_fee": en_euros(port["prix_usd"]),
+        "evaluate_rate": note, "product_main_image_url": f["image"] or photos[0],
+        "product_small_image_urls": photos, "product_detail_url": lien_produit(f["id"], f["titre"]),
+        "_source": "CJdropshipping", "_frais_import": 0.0, "_recherche": ", ".join(f["recherches"]),
+        "_boutiques": f["boutiques"], "_tendance": f["tendance"], "_nb_avis": nb_avis,
+        "_pays_stock": meilleur["pays"], "_stock": sum(stocks) if stocks else None,
+        "_delai": port["delai"], "_transporteur": port["nom"],
+        "_variantes": [dict(v, prix_eur=en_euros(v["prix_usd"])) for v in meilleur["variantes"][:20]],
+        "_description": texte_simple(detail.get("description") or detail.get("descriptionEn")),
+    }
+
+
+# --------------------------------------------------------------------------
+# Taux de change et historique
+# --------------------------------------------------------------------------
+
+def taux_dollar(secours):
+    """Combien d'euros vaut 1 dollar : taux du jour de la BCE, sinon celui de config.json."""
+    try:
+        with urllib.request.urlopen(os.environ.get("TAUX_BCE_URL") or TAUX_BCE, timeout=20) as rep:
+            m = re.search(r"currency=['\"]USD['\"]\s+rate=['\"]([\d.]+)['\"]", rep.read().decode())
+        taux = 1 / float(m.group(1))
+        return taux if 0.5 < taux < 1.5 else secours
+    except (OSError, AttributeError, ValueError, ZeroDivisionError):
+        return secours
+
+
+def lire_historique(chemin):
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            lu = json.load(f)
+        return lu if isinstance(lu, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def noter_historique(histo, trouves, jour, garder=15):
+    """Ajoute le nombre de boutiques du jour ; oublie les mesures de plus de 15 jours."""
+    for f in trouves.values():
+        if f["boutiques"]:
+            histo.setdefault(f["id"], {})[jour] = f["boutiques"]
+    limite = date.fromisoformat(jour).toordinal() - garder
+    for numero in list(histo):
+        histo[numero] = {j: n for j, n in histo[numero].items() if date.fromisoformat(j).toordinal() >= limite}
+        if not histo[numero]:
+            del histo[numero]
+    return histo
+
+
+def progression(histo, numero, jour):
+    """Boutiques gagnées en une semaine ; None tant qu'on n'a pas au moins 3 jours de recul."""
+    mesures = {date.fromisoformat(j).toordinal(): n for j, n in histo.get(numero, {}).items()}
+    aujourdhui = date.fromisoformat(jour).toordinal()
+    if aujourdhui not in mesures:
+        return None
+    avant = [j for j in mesures if 3 <= aujourdhui - j <= 10]
+    if not avant:
+        return None
+    ref = min(avant, key=lambda j: abs(aujourdhui - j - 7))
+    return round((mesures[aujourdhui] - mesures[ref]) * 7 / (aujourdhui - ref))
+
+
+# --------------------------------------------------------------------------
+# Tout enchaîner
+# --------------------------------------------------------------------------
+
+def recolter(cle, cfg, garder, chemin_historique, jour, client=None):
+    """Produits CJ au format du robot. « garder(numero, titre) » écarte marques et déjà vus."""
+    client = client or ClientCJ(cle)
+    client.connecter()
+    taux = taux_dollar(cfg["usd_eur"])
+    trouves, par_pays, quota = {}, {}, False
+    try:
+        for pays in pays_europe(client, cfg):
+            par_pays[pays] = len(chercher(client, cfg, trouves, pays, taux, tendance=True))
+            for mots in cfg["cj_recherches"]:
+                par_pays[pays] += len(chercher(client, cfg, trouves, pays, taux, mots=mots))
+            print(f"  {UE[pays]} : {par_pays[pays]} résultats")
+    except QuotaCJ as e:
+        quota = True
+        print(f"  CJ demande une pause ({e}) : je continue avec ce qui est trouvé")
+
+    histo = noter_historique(lire_historique(chemin_historique), trouves, jour)
+    os.makedirs(os.path.dirname(os.path.abspath(chemin_historique)), exist_ok=True)
+    with open(chemin_historique, "w", encoding="utf-8") as f:
+        json.dump(histo, f, separators=(",", ":"))
+
+    candidats = [f for f in trouves.values()
+                 if dans_la_niche(f["titre"]) and garder(f["id"], f["titre"])]
+    for f in candidats:
+        f["progression"] = progression(histo, f["id"], jour)
+    # D'abord ce qui marche le mieux ; une tendance ou une forte progression passe devant
+    candidats.sort(key=lambda f: -(math.log10(max(f["boutiques"], 1)) + (0.3 if f["tendance"] else 0)
+                                   + min(max(f["progression"] or 0, 0) / 50, 0.6)))
+    print(f"  {len(trouves)} produits différents, {len(candidats)} dans la niche cadeaux et déco")
+
+    bruts, refuses = [], 0
+    for f in candidats[:cfg["cj_details"]]:
+        try:
+            b = completer(client, f, cfg, taux)
+        except QuotaCJ as e:
+            quota = True
+            print(f"  CJ demande une pause ({e}) : {len(bruts)} fiches complètes")
+            break
+        except ErreurCJ as e:
+            print(f"  {f['titre'][:40]} : illisible ({e})")
+            b = None
+        if b:
+            b["_progression"] = f["progression"]
+            bruts.append(b)
+        else:
+            refuses += 1
+    print(f"  {len(bruts)} produits livrables en France depuis l'Europe, {refuses} écartés")
+    bilan = {"appels": client.appels, "points": client.points, "resultats_par_pays": par_pays,
+             "produits_differents": len(trouves), "dans_la_niche": len(candidats),
+             "livrables": len(bruts), "quota_atteint": quota, "usd_eur": round(taux, 4)}
+    return bruts, bilan

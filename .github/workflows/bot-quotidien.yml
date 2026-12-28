@@ -6,7 +6,7 @@ on:
   workflow_dispatch:        # bouton "Run workflow" pour le lancer à la main
     inputs:
       mots_cles:
-        description: "Mots-clés (laisser vide = toutes catégories)"
+        description: "Mots-clés en anglais (laisser vide = recherches de config.json)"
         required: false
         default: ""
 
@@ -17,6 +17,7 @@ permissions:
 jobs:
   recherche:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -24,22 +25,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Lancer le bot
+      - name: Vérifier que le robot marche (tests sans clé)
+        run: python -m unittest discover -s tests
+
+      - name: Reprendre l'historique (pour voir quels produits montent)
+        run: |
+          mkdir -p resultats
+          if git fetch -q --depth 1 origin resultats; then
+            git show FETCH_HEAD:historique.json > resultats/historique.json || rm -f resultats/historique.json
+          fi
+
+      - name: Chercher les meilleures ventes
         env:
+          CJ_API_KEY: ${{ secrets.CJ_API_KEY }}
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
           MOTS_CLES: ${{ github.event.inputs.mots_cles }}
         run: |
-          if [ -z "$ALI_APP_KEY" ] || [ -z "$ALI_APP_SECRET" ]; then
-            echo "Pas de clés AliExpress : mode démo."
-            python bot.py --demo
+          if [ -z "$CJ_API_KEY" ] && { [ -z "$ALI_APP_KEY" ] || [ -z "$ALI_APP_SECRET" ]; }; then
+            echo "::notice::Pas encore de clé CJ ni AliExpress : rien à chercher, aucun message envoyé."
           else
             python bot.py --pages 3 --mots-cles "$MOTS_CLES"
             echo "MODE=reel" >> "$GITHUB_ENV"
           fi
 
       - name: Garder le rapport (téléchargeable 30 jours)
+        if: env.MODE == 'reel'
         uses: actions/upload-artifact@v4
         with:
           name: rapport-${{ github.run_number }}
@@ -54,17 +66,24 @@ jobs:
           cd resultats
           git init -q -b resultats
           git add produits.json top.md resultats.csv
+          if [ -f historique.json ]; then git add historique.json; fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Résultats du $(TZ=Europe/Paris date +%d/%m/%Y)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" resultats
 
-      - name: M'envoyer le top 10 (notification GitHub)
+      - name: M'envoyer le top 10 (notification GitHub, le lundi ou au lancement à la main)
+        if: env.MODE == 'reel'
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENEMENT: ${{ github.event_name }}
         run: |
+          if [ "$EVENEMENT" = "schedule" ] && [ "$(TZ=Europe/Paris date +%u)" != "1" ]; then
+            echo "Le message part seulement le lundi."
+            exit 0
+          fi
           {
-            echo "Bonjour @${{ github.repository_owner }} 👋 voici les produits du jour."
+            echo "Bonjour @${{ github.repository_owner }} 👋 voici les meilleurs produits du moment."
             echo
             cat resultats/top.md
             echo
