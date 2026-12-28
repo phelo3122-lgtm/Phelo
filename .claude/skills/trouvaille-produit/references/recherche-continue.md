@@ -21,8 +21,8 @@ progression sur une semaine. Ce sont des idées. La plupart partent de Chine : n
 
 **Où l'acheter sans douane**, dans cet ordre :
 1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Les deux vraies recherches du
-   28/12/2026 ont donné 47 produits livrables, **2 gardés** (duo de mugs « visage fleuri » et service à café
-   cactus). Les autres : photos par IA, bijoux trop chers à cause du port, objets ordinaires ou hors sujet.
+   28/12/2026 ont donné 48 produits livrables, dont **1 gardé** (duo de mugs « visage fleuri »). Le second gardé, le
+   service à café cactus, a été trouvé en lisant toute la liste du vendeur roumain. Les autres : photos par IA, bijoux trop chers à cause du port, objets ordinaires ou hors sujet.
    Ce catalogue européen de cadeaux est petit et presque épuisé : n'y attendre qu'une nouveauté de temps en temps.
 2. **AliExpress, stock en Europe** : le coût le plus bas. Le site refuse les robots, donc deux chemins :
    l'ordinateur de l'utilisateur s'il est relié (`list_computer_folders`), ou un export Portals fait par lui avec
