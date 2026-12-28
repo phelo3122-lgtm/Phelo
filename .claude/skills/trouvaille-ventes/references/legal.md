@@ -5,6 +5,14 @@ doute, vérifier sur service-public.fr, economie.gouv.fr (DGCCRF) et
 autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
 
 ## Avant d'ouvrir la boutique
+- [ ] **Attestations du dossier de création** (non-condamnation et filiation,
+      hébergement) : signées **au stylo sur papier**, puis scannées en couleur.
+      Ne jamais conseiller de signer au doigt sur l'iPhone : le greffe refuse
+      (« signés manuscritement en original »). Sans imprimante, une feuille
+      blanche écrite à la main suffit : le
+      [code de commerce](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033258093)
+      demande une attestation « sur papier libre ». L'attestation d'hébergement
+      est signée par la personne qui héberge.
 - [ ] SIRET reçu ; compte créé sur autoentrepreneur.urssaf.fr.
 - [ ] **Mentions légales** : nom, adresse de l'entreprise, SIRET, e-mail,
       hébergeur (Shopify).
