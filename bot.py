@@ -719,7 +719,7 @@ def main():
         if not avec_cj and not avec_ali:
             sys.exit("Il manque une clé : CJ_API_KEY, ou app_key et app_secret d'AliExpress "
                      "(voir LISEZMOI.md). Lance avec --demo pour tester.")
-        bruts, recherches = [], []
+        bruts, recherches, en_pause = [], [], False
         if avec_cj:
             print("Recherche des produits les plus vendus par les boutiques sur CJdropshipping…")
             if args.mots_cles:
@@ -733,6 +733,7 @@ def main():
                 bruts += trouves
             except cj.ErreurCJ as e:
                 pannes.append(f"CJdropshipping : {e}")
+                en_pause = isinstance(e, cj.AccesEnPause)
         if avec_ali:
             principale = [args.mots_cles] if (args.mots_cles or cfg.get("recherche_generale", True)) else []
             recherches_ali = principale + [m for m in cfg["recherches_supplementaires"]
@@ -754,7 +755,8 @@ def main():
         for panne in pannes:
             print(f"⚠️ {panne}")
         if pannes and not bruts:
-            sys.exit("Aucune source n'a répondu.")
+            # Code 3 : accès CJ en pause et rien d'autre. L'automatisme prévient sans annoncer une panne
+            sys.exit(3 if en_pause and len(pannes) == 1 else "Aucune source n'a répondu.")
         if pannes:
             bilan["pannes"] = pannes
 

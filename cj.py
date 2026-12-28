@@ -16,6 +16,7 @@ Seuls les produits en stock dans l'Union européenne sont gardés : pas de douan
 
 Règles de CJ pour un compte gratuit : 1 appel par seconde et 50 000 points par jour (une liste coûte
 50 points, une fiche ou un calcul de port 10). Une recherche complète en utilise moins de 10 000.
+Sans aucun achat pendant 30 jours, CJ met l'accès en pause (code 1600014) ; il se rouvre dans My CJ, page API.
 """
 
 import html
@@ -70,6 +71,10 @@ _HORS_NICHE = re.compile(
 
 class ErreurCJ(Exception):
     """CJ refuse ou ne répond pas : la recherche CJ s'arrête, le reste du robot continue."""
+
+
+class AccesEnPause(ErreurCJ):
+    """Compte sans achat depuis 30 jours : ce n'est pas une panne, l'utilisateur rouvre l'accès."""
 
 
 class QuotaCJ(ErreurCJ):
@@ -175,6 +180,9 @@ class ClientCJ:
             code = rep.get("code")
             if statut < 400 and (rep.get("result") is True or rep.get("success") is True or code in (0, 200)):
                 return rep.get("data")
+            if str(code) == "1600014":
+                raise AccesEnPause("accès en pause, sans doute parce que le compte n'a rien acheté depuis 30 jours. "
+                                   "Il se rouvre sur cjdropshipping.com : My CJ, puis API")
             # La clé ne doit jamais apparaître dans le journal, même si CJ la répète
             souci = f"{code or statut} {rep.get('message') or ''}".strip()
             souci = souci.replace(self.cle, "***") if self.cle else souci

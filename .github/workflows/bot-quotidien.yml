@@ -46,8 +46,15 @@ jobs:
           if [ -z "$CJ_API_KEY" ] && { [ -z "$ALI_APP_KEY" ] || [ -z "$ALI_APP_SECRET" ]; }; then
             echo "::notice::Pas encore de clé CJ ni AliExpress : rien à chercher, aucun message envoyé."
           else
-            python bot.py --pages 3 --mots-cles "$MOTS_CLES"
-            echo "MODE=reel" >> "$GITHUB_ENV"
+            code=0
+            python bot.py --pages 3 --mots-cles "$MOTS_CLES" || code=$?
+            if [ "$code" = 3 ]; then
+              echo "::warning::CJ a mis l'accès en pause (compte sans achat depuis 30 jours). Il se rouvre sur cjdropshipping.com : My CJ, puis API."
+            elif [ "$code" != 0 ]; then
+              exit "$code"
+            else
+              echo "MODE=reel" >> "$GITHUB_ENV"
+            fi
           fi
 
       - name: Garder le rapport (téléchargeable 30 jours)

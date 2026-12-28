@@ -304,6 +304,14 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertNotIn("fausse-cle", r.stdout + r.stderr)
 
+    def test_acces_en_pause_n_est_pas_une_panne(self):
+        for chemin in ("/authentication/getAccessToken", "/product/listV2"):
+            self.serveur.pannes = [(chemin, 403, 1600014)]
+            r = self.lancer()
+            self.assertEqual(r.returncode, 3, r.stderr)
+            self.assertIn("accès en pause", r.stdout)
+            self.assertNotIn(CLE, r.stdout + r.stderr)
+
     def test_programme_sans_cle(self):
         r = self.lancer(cle="")
         self.assertNotEqual(r.returncode, 0)

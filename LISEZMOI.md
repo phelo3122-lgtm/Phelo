@@ -33,7 +33,7 @@ Pour vérifier tout le robot sans clé ni Internet : `python3 -m unittest discov
 2. Dans ton espace **My CJ**, ouvre la page **API**, clique sur **Add API**, choisis le type **API Key**, puis **Confirm**. Copie la clé avec l'icône à côté de l'œil.
 3. Enregistre-la dans les secrets GitHub sous le nom `CJ_API_KEY` (partie 5). **Ne l'envoie à personne**, pas même dans un chat.
 
-Le bot ne passe aucune commande chez CJ : il lit seulement les listes de produits. Un compte gratuit a droit à 50 000 points par jour et 1 appel par seconde ; une recherche complète en utilise moins de 10 000. Les règles de CJ : https://developers.cjdropshipping.com
+Le bot ne passe aucune commande chez CJ : il lit seulement les listes de produits. Un compte gratuit a droit à 50 000 points par jour et 1 appel par seconde ; une recherche complète en utilise moins de 10 000. **Sans aucun achat pendant 30 jours, CJ met l'accès en pause** ; il se rouvre sur leur site, dans **My CJ** → **API**. Les règles de CJ : https://developers.cjdropshipping.cn/en/api/api2/standard/points.html
 
 CJ ne donne pas le nombre de ventes. Le bot regarde donc combien de boutiques vendent chaque produit, la liste « tendance » de CJ, et l'évolution d'un jour à l'autre.
 

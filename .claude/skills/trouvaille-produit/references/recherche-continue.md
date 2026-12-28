@@ -59,6 +59,13 @@ Ne pas remplir la boutique d'affiches. Un passage utile :
 - améliorer une fiche déjà créée ou préparer un visuel ;
 - rappeler la clé manquante **une fois par semaine au plus**, en une phrase.
 
+## Accès CJ en pause
+Compte CJ de l'utilisateur créé le 28/12/2026. Sans aucun achat pendant 30 jours, CJ met l'accès en pause
+([règles de CJ](https://developers.cjdropshipping.cn/en/api/api2/standard/points.html)) : le robot affiche alors
+« accès en pause » et ne publie rien. L'accès se rouvre dans **My CJ** → **API** ; refaire la clé n'y change rien.
+Le bon réflexe avant fin janvier : proposer une petite commande d'essai du premier objet choisi, utile de toute
+façon pour voir la qualité et filmer. C'est l'utilisateur qui commande, jamais Claude.
+
 ## Limites
 - Ne jamais activer un produit, commander, payer ou s'abonner : c'est à l'utilisateur de le faire.
 - Ne jamais publier le thème sans un « oui » écrit.
