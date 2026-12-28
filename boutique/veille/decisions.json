@@ -165,5 +165,44 @@
   "raison": "13 $ de port pour un bijou léger : 23 à 26 € livré, trop cher pour ce rayon",
   "titre": "Lot de 4 bracelets flocons",
   "jusqu_au": "2027-03-31"
+ },
+ "1983480170059292673": {
+  "date": "2026-12-28",
+  "decision": "gardé",
+  "raison": "brouillon créé le 28/12/2026 : 59,90 €, coût livré 36,68 €. Avant de vendre : confirmer les 6 soucoupes, papiers « contact alimentaire », fabricant, échantillon",
+  "titre": "Service à café cactus, 6 tasses (NB MOBILE, Roumanie)"
+ },
+ "1983495233025499138": {
+  "date": "2026-12-28",
+  "decision": "refusé",
+  "raison": "coûte 28,66 € livré, alors que les duos de mugs se vendent 13 à 28 € en France",
+  "titre": "Duo de mugs marguerites en relief",
+  "jusqu_au": "2027-03-31"
+ },
+ "1981286151666683906": {
+  "date": "2026-12-28",
+  "decision": "refusé",
+  "raison": "coûte 28,66 € livré, alors que les duos de mugs se vendent 13 à 28 € en France",
+  "titre": "Duo de mugs œil porte-bonheur",
+  "jusqu_au": "2027-03-31"
+ },
+ "1983489768770269186": {
+  "date": "2026-12-28",
+  "decision": "refusé",
+  "raison": "29,80 € livré pour un seul mug",
+  "titre": "Mug « I love you » en relief",
+  "jusqu_au": "2027-03-31"
+ },
+ "2118618976343867394": {
+  "date": "2026-12-28",
+  "decision": "refusé",
+  "raison": "cadre ordinaire, 24 € livré : rien d'une trouvaille",
+  "titre": "Cadre photo A2"
+ },
+ "2118628042801725441": {
+  "date": "2026-12-28",
+  "decision": "refusé",
+  "raison": "cadre ordinaire, 20 € livré : rien d'une trouvaille",
+  "titre": "Cadre photo chromé"
  }
 }

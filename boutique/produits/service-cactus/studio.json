@@ -1,0 +1,31 @@
+{
+  "taille": 1600,
+  "images": [
+    {
+      "fichier": "1-service-cactus.jpg",
+      "fond": "bleu",
+      "base": 1405,
+      "decale": -20,
+      "objets": [
+        {
+          "photo": "sources/service-detoure.webp",
+          "hauteur": 1200,
+          "groupe": true
+        }
+      ]
+    },
+    {
+      "fichier": "service-brun.jpg",
+      "fond": "brun",
+      "base": 1010,
+      "decale": -20,
+      "objets": [
+        {
+          "photo": "sources/service-detoure.webp",
+          "hauteur": 800,
+          "groupe": true
+        }
+      ]
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -293,6 +294,19 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertAlmostEqual(rose.benefice_sans_pub, attendu, places=2)
         self.assertAlmostEqual(rose.benefice_net, attendu - 6, places=2)
 
+    def test_bijoux_trop_chers_sans_depenser_de_points(self):
+        """Le port du fournisseur est connu après le premier objet : inutile de vérifier ses 60 bijoux."""
+        bijoux = [fournisseur(f"F-BIJOU{i}", f"Heart Necklace Gift {i}", 9 - i, "S-RO", "24.00") for i in range(3)]
+        with unittest.mock.patch.dict(FOURNISSEURS, {"RO": FOURNISSEURS["RO"] + bijoux}):
+            client = cj.ClientCJ(CLE, base=self.base, pause=0, attente_quota=0)
+            with contextlib.redirect_stdout(io.StringIO()) as sortie:
+                bruts, bilan = cj.recolter(CLE, self.cfg, lambda n, t: bot.titre_autorise(t), self.chemin("h.json"),
+                                           "2027-01-08", client=client, trop_cher=bot.trop_cher_pour_son_rayon(self.cfg))
+        self.assertIn("F-TASSE", {b["product_id"] for b in bruts})
+        self.assertEqual([f for f in self.serveur.fiches if "BIJOU" in f], [])
+        self.assertEqual(bilan["trop_chers"], 3)
+        self.assertIn("3 trop chers à cause du port", sortie.getvalue())
+
     def test_bijou_trop_cher_pour_son_rayon(self):
         def bijou(prix):
             return bot.analyser([{"product_id": "B", "product_title": "Stainless Steel Heart Necklace",
@@ -472,7 +486,7 @@ class SansServeur(unittest.TestCase):
         for non in ("Elegant Floral Print Two-Piece Set - Round Neck", "Zippered Shoulder Bag Handbag With Scarf Gift",
                     "LED Flashlight Torch Emergency Lamp", "Facial Steamer Beauty Humidifier", "30W Ceiling Fan Lamp LED",
                     "Three Piece Cotton Duvet Cover Set Plaid Pillowcases", "Rose Gold Women Watches Starry Sky",
-                    "Pet Cooling Pad Bed For Dogs Cats Pet Blanket"):
+                    "Pet Cooling Pad Bed For Dogs Cats Pet Blanket", "Garden Shear Rose Shear Flower Shear"):
             self.assertFalse(cj.dans_la_niche(non), non)
         for non in ("Women Dress Floral", "Phone Case Flower", "Dog Leash", "Garden Hose"):
             self.assertFalse(cj.dans_la_niche(non), non)

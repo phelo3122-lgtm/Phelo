@@ -1,0 +1,39 @@
+{
+  "marque": "Trouvaille",
+  "taille": 1200,
+  "visuels": [
+    {
+      "type": "accroche",
+      "fichier": "6-six-couleurs.jpg",
+      "photo": "service-brun.jpg",
+      "titre": [
+        "Six couleurs,",
+        "six petits *cactus*."
+      ],
+      "etiquettes": [
+        "Crémaillère",
+        "Fête des mères",
+        "Anniversaire",
+        "Café entre amis"
+      ],
+      "centre": [
+        0.5,
+        0.19
+      ]
+    },
+    {
+      "type": "liste",
+      "fichier": "7-ce-que-vous-recevez.jpg",
+      "photo": "2-service-vu-du-dessus.jpg",
+      "titre": [
+        "Le service *pour six*"
+      ],
+      "points": [
+        "6 tasses et 6 soucoupes",
+        "90 ml : expresso ou café turc",
+        "Anse en forme de cactus",
+        "Micro-ondes et lave-vaisselle"
+      ]
+    }
+  ]
+}

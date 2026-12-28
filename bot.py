@@ -317,6 +317,18 @@ def calculer_prix(p: Produit, cfg):
     p.multiplicateur = round(p.prix_vente / cout, 2) if cout else 0
 
 
+def trop_cher_pour_son_rayon(cfg):
+    """Vrai si l'objet devrait être vendu au-dessus du prix que ce rayon accepte (« prix_maxi_par_rayon »)."""
+    def juger(titre, achat, port):
+        plafond = cfg["prix_maxi_par_rayon"].get(rayon(titre))
+        if not plafond:
+            return False
+        p = Produit("", titre, "", achat, port, 0, 0, "", "")
+        calculer_prix(p, cfg)
+        return p.prix_vente > plafond
+    return juger
+
+
 def calculer_score(p: Produit):
     """Score sur 100 : demande (ventes), confiance (avis), rentabilité, prix "impulsif"."""
     if p.source == "CJdropshipping":
@@ -788,7 +800,8 @@ def main():
                 trouves, bilan["cj"] = cj.recolter(
                     cfg["cj_api_key"], cfg, lambda numero, titre: numero not in decides and titre_autorise(titre),
                     os.path.join(args.sortie, "historique.json"), jour,
-                    melanger=lambda fiches: varier(fiches, lambda f: rayon(f["titre"]), 5))
+                    melanger=lambda fiches: varier(fiches, lambda f: rayon(f["titre"]), 5),
+                    trop_cher=trop_cher_pour_son_rayon(cfg))
                 bruts += trouves
             except cj.ErreurCJ as e:
                 pannes.append(f"CJdropshipping : {e}")

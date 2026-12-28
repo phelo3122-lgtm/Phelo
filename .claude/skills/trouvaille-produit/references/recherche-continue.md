@@ -20,9 +20,10 @@ progression sur une semaine. Ce sont des idées. La plupart partent de Chine : n
 (voir « Chine » dans `fournisseurs-europe.md`).
 
 **Où l'acheter sans douane**, dans cet ordre :
-1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Première vraie recherche le
-   28/12/2026 : 23 produits livrables, **1 seul gardé** (duo de mugs « visage fleuri »). Les autres : photos par
-   IA, bijoux trop chers à cause du port, objets hors sujet. C'est normal d'en refuser beaucoup.
+1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Les deux vraies recherches du
+   28/12/2026 ont donné 47 produits livrables, **2 gardés** (duo de mugs « visage fleuri » et service à café
+   cactus). Les autres : photos par IA, bijoux trop chers à cause du port, objets ordinaires ou hors sujet.
+   Ce catalogue européen de cadeaux est petit et presque épuisé : n'y attendre qu'une nouveauté de temps en temps.
 2. **AliExpress, stock en Europe** : le coût le plus bas. Le site refuse les robots, donc deux chemins :
    l'ordinateur de l'utilisateur s'il est relié (`list_computer_folders`), ou un export Portals fait par lui avec
    le filtre **Expédié depuis** réglé sur un pays d'Europe, puis `bot.py --stock-europe --fichier FICHIER.xls`.

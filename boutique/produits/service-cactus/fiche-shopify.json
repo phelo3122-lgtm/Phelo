@@ -1,0 +1,56 @@
+{
+  "handle": "service-a-cafe-cactus",
+  "titre": "Service à café cactus : 6 tasses et soucoupes",
+  "description_html": "<p><strong>Six couleurs, six petits cactus 🌵</strong></p><p>Chaque tasse a sa couleur, ses petits pois et une anse en forme de cactus. Chacun reconnaît la sienne, et la table sourit avant même le café.</p><p>✔️ 6 tasses et leurs 6 soucoupes assorties<br>✔️ 6 couleurs : rouge, jaune, vert, bleu ciel, bleu foncé et lilas<br>✔️ 90 ml par tasse : expresso ou café turc<br>✔️ Compatibles micro-ondes et lave-vaisselle</p><p>🎁 Pour une crémaillère, un anniversaire, la fête des mères ou ceux qui aiment recevoir.</p><p>📦 Dans la boîte : 6 tasses et 6 soucoupes en céramique. Les petits pois et les couleurs peuvent varier un peu d'une tasse à l'autre.</p><p>🚚 Livraison suivie offerte : expédié depuis l'Union européenne, sans frais de douane, livré en 5 à 12 jours ouvrés en France métropolitaine.</p>",
+  "seo": {
+    "titre": "Service à café cactus, 6 tasses colorées | Trouvaille",
+    "description": "Six tasses à café en céramique avec une anse en forme de cactus, une couleur par invité, et leurs soucoupes. Un cadeau original. Livraison suivie offerte."
+  },
+  "type": "Cuisine et café",
+  "tags": [
+    "cadeau",
+    "crémaillère",
+    "fête des mères",
+    "tasse",
+    "céramique",
+    "cuisine et café"
+  ],
+  "vendeur": "Trouvaille",
+  "images": [
+    {
+      "source": "1-service-cactus.jpg",
+      "alt": "Service à café de 6 tasses colorées avec soucoupes et anses en forme de cactus, sur fond bleu"
+    },
+    {
+      "source": "2-service-vu-du-dessus.jpg",
+      "alt": "Les 6 tasses et leurs soucoupes vues du dessus : rouge, lilas, bleu foncé, vert, jaune et bleu ciel"
+    },
+    {
+      "source": "4-anse-cactus.jpg",
+      "alt": "Anse de tasse en forme de cactus à pois blancs"
+    },
+    {
+      "source": "6-six-couleurs.jpg",
+      "alt": "Six couleurs, six petits cactus : crémaillère, fête des mères, anniversaire, café entre amis"
+    },
+    {
+      "source": "7-ce-que-vous-recevez.jpg",
+      "alt": "Le service pour six : 6 tasses et 6 soucoupes, 90 ml, micro-ondes et lave-vaisselle"
+    },
+    {
+      "source": "3-tasses-et-soucoupes.jpg",
+      "alt": "Les tasses empilées à côté des 6 soucoupes assorties"
+    },
+    {
+      "source": "5-service-empile.jpg",
+      "alt": "Le service cactus empilé sur une table grise"
+    }
+  ],
+  "variantes": [
+    {
+      "prix": 59.9,
+      "cout": 36.68,
+      "poids_kg": 0.85
+    }
+  ]
+}

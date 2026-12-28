@@ -36,7 +36,7 @@ Règles :
 - Création : toujours en BROUILLON, taxes non facturées (franchise de TVA), stock non suivi.
   Le produit n'est pas encore visible dans la boutique en ligne : l'utilisateur l'active
   et coche « Boutique en ligne » dans l'app au lancement.
-- Mise à jour : ne change jamais le statut ni le prix barré.
+- Mise à jour : ne change jamais le statut ni le prix barré. Ajoute les variantes qui manquent, n'en retire aucune.
 - Le jeton vient de la session du Shopify CLI (voir admin.py) ; il n'est jamais affiché.
 """
 import json, mimetypes, os, subprocess, sys, time
@@ -262,10 +262,14 @@ def mettre_a_jour(p, fiche, dossier):
 
     # 5. Variantes (prix, coût, poids, image)
     par_titre = {v["title"]: v for v in p["variants"]["nodes"]}
+    if fiche.get("variantes") and ajouter_variantes(pid, par_titre, fiche):
+        par_titre = {v["title"]: v for v in lire_produit(fiche["handle"])["variants"]["nodes"]}
     maj = []
     for spec in fiche.get("variantes", []):
         nom = " / ".join(valeurs_de(spec))   # Shopify nomme ainsi une variante à deux options
         v = par_titre.get(nom)
+        if not v and not APPLIQUER:
+            continue                         # simulation : elle sera créée avec tout ce qu'il faut
         if not v:
             raise SystemExit(f"Variante introuvable : {nom}")
         entree, item = {"id": v["id"]}, {}
@@ -293,6 +297,44 @@ def mettre_a_jour(p, fiche, dossier):
         d = gql("""mutation($pid: ID!, $v: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $pid, variants: $v) {
                    productVariants { id } userErrors { field message } } }""", {"pid": pid, "v": maj})
         verifier(d["productVariantsBulkUpdate"], "productVariantsBulkUpdate")
+
+
+def variante_shopify(spec, options):
+    """Une variante de la fiche, comme Shopify l'attend : jamais taxée, stock non suivi."""
+    v = {"optionValues": [{"optionName": o, "name": x} for o, x in zip(options, valeurs_de(spec))], "taxable": False,
+         "inventoryItem": {"tracked": False}}
+    if "prix" in spec:
+        v["price"] = f"{spec['prix']:.2f}"
+    if "cout" in spec:
+        v["inventoryItem"]["cost"] = f"{spec['cout']:.2f}"
+    if "poids_kg" in spec:
+        v["inventoryItem"]["measurement"] = {"weight": {"value": spec["poids_kg"], "unit": "KILOGRAMS"}}
+    return v
+
+
+def ajouter_variantes(pid, par_titre, fiche):
+    """Ajoute les variantes de la fiche qui manquent dans la boutique (un lot, une taille…). N'en retire aucune."""
+    options, specs = noms_options(fiche), fiche["variantes"]
+    premiere = " / ".join(valeurs_de(specs[0]))
+    if options != ["Title"] and list(par_titre) == ["Default Title"]:
+        # Produit sans choix : sa variante unique devient la première de la fiche
+        print(f"Nouveau choix « {' / '.join(options)} » : la variante actuelle devient « {premiere} »")
+        if APPLIQUER:
+            d = gql("""mutation($pid: ID!, $o: [OptionCreateInput!]!) { productOptionsCreate(productId: $pid, options: $o,
+                       variantStrategy: LEAVE_AS_IS) { userErrors { field message code } } }""",
+                    {"pid": pid, "o": [{"name": o, "values": [{"name": x}]} for o, x in zip(options, valeurs_de(specs[0]))]})
+            verifier(d["productOptionsCreate"], "productOptionsCreate")
+        par_titre = {premiere: None}
+    neuves = [v for v in specs if " / ".join(valeurs_de(v)) not in par_titre]
+    if not neuves:
+        return list(par_titre) == [premiere] and par_titre[premiere] is None
+    print("Variantes ajoutées : " + ", ".join(f"« {' / '.join(valeurs_de(v))} » à {v.get('prix', 0):.2f} €" for v in neuves))
+    if APPLIQUER:
+        d = gql("""mutation($pid: ID!, $v: [ProductVariantsBulkInput!]!) { productVariantsBulkCreate(productId: $pid,
+                   variants: $v) { productVariants { id title } userErrors { field message } } }""",
+                {"pid": pid, "v": [variante_shopify(v, options) for v in neuves]})
+        verifier(d["productVariantsBulkCreate"], "productVariantsBulkCreate")
+    return True
 
 
 def creer(fiche, dossier):
@@ -325,14 +367,7 @@ def creer(fiche, dossier):
     if fiche.get("seo"):
         entree["seo"] = {"title": fiche["seo"].get("titre"), "description": fiche["seo"].get("description")}
     for spec in variantes:
-        v = {"optionValues": [{"optionName": o, "name": x} for o, x in zip(options, valeurs_de(spec))], "taxable": False,
-             "inventoryItem": {"tracked": False}}
-        if "prix" in spec:
-            v["price"] = f"{spec['prix']:.2f}"
-        if "cout" in spec:
-            v["inventoryItem"]["cost"] = f"{spec['cout']:.2f}"
-        if "poids_kg" in spec:
-            v["inventoryItem"]["measurement"] = {"weight": {"value": spec["poids_kg"], "unit": "KILOGRAMS"}}
+        v = variante_shopify(spec, options)
         f = fichier_variante(spec)
         if f:
             v["file"] = f

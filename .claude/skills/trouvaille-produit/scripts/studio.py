@@ -18,8 +18,12 @@ On ne redessine jamais l'objet : on le découpe, on le pose, on ajoute son ombre
 fond     bleu, brun, sable ou creme (couleurs de la marque)
 base     hauteur de la table, en pixels depuis le haut
 ecart    espace entre deux objets (négatif : ils se chevauchent un peu)
-trous    zones à vider (l'intérieur d'une anse…), en pixels de la photo sans ses bandes unies
+trous    zones à vider (l'intérieur d'une anse…), en pixels de la photo sans ses bandes unies (et après « boite »)
+boite    [gauche, haut, droite, bas] : garde cette partie de la photo, pour laisser dehors un vase ou un tableau.
+         L'objet doit y être en entier, sinon il est coupé
+photo    une image déjà découpée (fond transparent, .webp ou .png) est posée telle quelle
 descend  objet posé un peu plus près de nous
+groupe   true : plusieurs objets dans la même photo (un service) ; chacun reçoit son ombre
 
 Modèle de détourage (178 Mo, jamais dans le dépôt) :
 https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
@@ -52,8 +56,13 @@ def sans_bandes(image):
     return image.crop((0, int(pleines[0]) + 2, image.width, int(pleines[-1]) - 1))
 
 
-def detourer(chemin, session, trous=()):
-    photo = sans_bandes(ImageOps.exif_transpose(Image.open(chemin)).convert("RGB"))
+def detourer(chemin, session, trous=(), boite=None):
+    brute = Image.open(chemin)
+    if brute.mode == "RGBA":                                 # déjà découpée et corrigée à la main
+        return brute.crop(brute.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    photo = sans_bandes(ImageOps.exif_transpose(brute).convert("RGB"))
+    if boite:
+        photo = photo.crop(tuple(boite))
     x = np.asarray(photo.resize((1024, 1024), Image.LANCZOS)).astype(np.float32) / 255 - 0.5
     m = session.run(None, {session.get_inputs()[0].name: x.transpose(2, 0, 1)[None]})[0][0, 0]
     m = (m - m.min()) / max(float(m.max() - m.min()), 1e-6)
@@ -110,6 +119,19 @@ def ombre(image, objet, x, y, nom):
         image.paste(aplat, (0, 0), m.filter(ImageFilter.GaussianBlur(flou)))
 
 
+def ombre_groupe(image, objet, x, y, nom):
+    """Ombre douce sous chaque objet d'une photo de groupe, plus légère vers le haut (le fond est loin)."""
+    _, _, couleur, force = FONDS[nom]
+    e = objet.height / 1100
+    rampe = np.clip((np.linspace(0, 1, objet.height) - 0.25) / 0.25, 0, 1)[:, None]
+    masque = Image.fromarray((np.asarray(objet.getchannel("A")) * rampe).astype("uint8"))
+    aplat = Image.new("RGB", image.size, couleur)
+    for dx, dy, flou, f in ((26, 34, 30, 0.55), (10, 16, 11, 0.7), (2, 6, 3.5, 0.9)):
+        m = Image.new("L", image.size, 0)
+        m.paste(masque, (round(x + dx * e), round(y + dy * e)))
+        image.paste(aplat, (0, 0), m.filter(ImageFilter.GaussianBlur(flou * e)).point(lambda v, k=f * force: round(v * k)))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("spec")
@@ -125,18 +147,18 @@ def main():
         image = fond(v["fond"], taille)
         poses = []
         for o in v["objets"]:
-            objet = detourer(os.path.join(dossier, o["photo"]), session, o.get("trous", ()))
+            objet = detourer(os.path.join(dossier, o["photo"]), session, o.get("trous", ()), o.get("boite"))
             h = o["hauteur"]
             poses.append([objet.resize((round(objet.width * h / objet.height), h), Image.LANCZOS),
-                          o.get("descend", 0)])
+                          o.get("descend", 0), ombre_groupe if o.get("groupe") else ombre])
         ecart = v.get("ecart", 40)
-        x = (taille - sum(o.width for o, _ in poses) - ecart * (len(poses) - 1)) // 2 + v.get("decale", 0)
+        x = (taille - sum(q[0].width for q in poses) - ecart * (len(poses) - 1)) // 2 + v.get("decale", 0)
         for q in poses:
             q += [x, v["base"] - q[0].height + q[1]]
             x += q[0].width + ecart
-        for objet, _, px, py in poses:
-            ombre(image, objet, px, py, v["fond"])
-        for objet, _, px, py in poses:
+        for objet, _, poser_ombre, px, py in poses:
+            poser_ombre(image, objet, px, py, v["fond"])
+        for objet, _, _, px, py in poses:
             image.paste(objet, (px, py), objet)
         chemin = os.path.join(sortie, v["fichier"])
         image.save(chemin, quality=92, subsampling=0, optimize=True)

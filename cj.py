@@ -76,7 +76,7 @@ _HORS_NICHE = re.compile(
     r"|sexy?|vibrators?|costumes?|cosplay|mattress(es)?|duvets?|quilts?|(bed|fitted)[\s-]?sheets?"
     r"|(hand|shoulder|crossbody|tote|shopper|waist|belt|chest)[\s-]?bags?|backpacks?"
     r"|(round|v|crew)[\s-]?neck|two[\s-]?piece[\s-](sets?|suits?|outfits?)"
-    r"|flashlights?|torch(es)?|ceiling|facial|steamers?|puppy|kitten|pets[\s-]accessories|for[\s-](dogs?|cats?|pets?)"
+    r"|shears?|secateurs?|pruners?|pruning|hedges?|lawn|mowers?|flashlights?|torch(es)?|ceiling|facial|steamers?|puppy|kitten|pets[\s-]accessories|for[\s-](dogs?|cats?|pets?)"
     r"|smart[\s-]?bracelets?|(wrist)?watch(es)?(?![\s-]?(box(es)?|holders?|stands?|cases?|organizers?)))\b")
 
 
@@ -388,6 +388,11 @@ def lire_avis(client, numero):
     return (round(sum(notes) / len(notes) * 20, 1), max(total, len(notes))) if len(notes) >= 3 else (None, total)
 
 
+def en_euros(usd, cfg, taux):
+    """Dollars HT -> euros TTC : change, frais de change de la carte, TVA que la micro-entreprise ne récupère pas."""
+    return round(usd * taux * (1 + cfg["cj_change_pct"]) * (1 + cfg["cj_tva_pct"]), 2)
+
+
 def completer(client, f, cfg, taux):
     """Produit prêt pour l'analyse du robot, ou None s'il n'est pas livrable depuis l'Europe.
     f["refus"] dit alors pourquoi : « stock » ou « port »."""
@@ -424,19 +429,18 @@ def completer(client, f, cfg, taux):
     photos = en_liste(detail.get("productImageSet") or detail.get("productImage"))
     photos = [str(u) for u in photos if str(u).startswith("http")] or [f["image"]]
     stocks = [v["stock"] for v in meilleur["variantes"] if v["stock"] is not None]
-    # Dollars HT -> euros TTC : change, frais de change de la carte, TVA que la micro ne récupère pas
-    en_euros = lambda usd: round(usd * taux * (1 + cfg["cj_change_pct"]) * (1 + cfg["cj_tva_pct"]), 2)
     return {
         "product_id": f["id"], "product_title": f["titre"], "second_level_category_name": f["categorie"],
-        "target_sale_price": en_euros(base["prix_usd"]), "shipping_fee": en_euros(port["prix_usd"]),
-        "_livraison_2": en_euros(port_2["prix_usd"]) if port_2 else None,
+        "target_sale_price": en_euros(base["prix_usd"], cfg, taux),
+        "shipping_fee": en_euros(port["prix_usd"], cfg, taux),
+        "_livraison_2": en_euros(port_2["prix_usd"], cfg, taux) if port_2 else None,
         "evaluate_rate": note, "product_main_image_url": f["image"] or photos[0],
         "product_small_image_urls": photos, "product_detail_url": lien_produit(f["id"], f["titre"]),
         "_source": "CJdropshipping", "_frais_import": 0.0, "_recherche": ", ".join(f["recherches"]),
         "_boutiques": f["boutiques"], "_tendance": f["tendance"], "_nb_avis": nb_avis,
         "_pays_stock": meilleur["pays"], "_stock": sum(stocks) if stocks else None,
         "_delai": port["delai"], "_transporteur": port["nom"],
-        "_variantes": [dict(v, prix_eur=en_euros(v["prix_usd"])) for v in meilleur["variantes"][:20]],
+        "_variantes": [dict(v, prix_eur=en_euros(v["prix_usd"], cfg, taux)) for v in meilleur["variantes"][:20]],
         "_description": texte_simple(detail.get("description") or detail.get("descriptionEn")),
     }
 
@@ -558,9 +562,10 @@ def interet(f):
             + min(max(f.get("progression") or 0, 0) / 50, 0.6))
 
 
-def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=None):
+def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=None, trop_cher=None):
     """Produits CJ au format du robot. « garder(numero, titre) » écarte marques et déjà vus ;
-    « melanger(fiches) » fait alterner les rayons, pour ne pas vérifier 40 lampes.
+    « melanger(fiches) » fait alterner les rayons, pour ne pas vérifier 40 lampes ;
+    « trop_cher(titre, achat, port) » évite de vérifier un objet qui ne se vendrait pas à ce prix.
     Le bilan contient le « radar » : les objets que le plus de boutiques vendent dans le monde."""
     client = client or ClientCJ(cle)
     client.connecter()
@@ -590,12 +595,17 @@ def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=No
         candidats, radar = melanger(candidats), melanger(radar)
     print(f"  {len(trouves)} produits différents, {len(candidats)} dans la niche cadeaux et déco")
 
-    bruts, verifies, refuses, sans_livraison = [], 0, 0, {}
+    bruts, verifies, refuses, sans_livraison, ports, trop_chers = [], 0, 0, {}, {}, 0
     for f in candidats:
         if verifies >= cfg["cj_details"]:
             break
         # Deux objets sans transporteur vers la France : le fournisseur ne livre que chez lui
         if f["fournisseur"] and sans_livraison.get(f["fournisseur"], 0) >= 2:
+            continue
+        # Le port d'un fournisseur change peu d'un objet à l'autre : un seul suffit pour estimer les suivants
+        if trop_cher and f["fournisseur"] in ports and trop_cher(
+                f["titre"], en_euros(f["prix_usd"], cfg, taux), ports[f["fournisseur"]]):
+            trop_chers += 1
             continue
         verifies += 1
         try:
@@ -610,14 +620,17 @@ def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=No
         if b:
             b["_progression"] = f["progression"]
             bruts.append(b)
+            if f["fournisseur"]:
+                ports[f["fournisseur"]] = min(b["shipping_fee"], ports.get(f["fournisseur"], b["shipping_fee"]))
         else:
             refuses += 1
             if f.get("refus") == "port":
                 sans_livraison[f["fournisseur"]] = sans_livraison.get(f["fournisseur"], 0) + 1
-    print(f"  {len(bruts)} produits livrables en France depuis l'Europe, {refuses} écartés")
+    print(f"  {len(bruts)} produits livrables en France depuis l'Europe, {refuses} écartés"
+          + (f", {trop_chers} trop chers à cause du port (pas vérifiés)" if trop_chers else ""))
     bilan = {"appels": client.appels, "points": client.points, "resultats_par_pays": par_pays,
              "produits_differents": len(trouves), "dans_la_niche": len(candidats), "verifies": verifies,
-             "livrables": len(bruts), "quota_atteint": quota, "usd_eur": round(taux, 4),
+             "livrables": len(bruts), "trop_chers": trop_chers, "quota_atteint": quota, "usd_eur": round(taux, 4),
              "radar": [{"id": f["id"], "titre": f["titre"], "boutiques": f["boutiques"],
                         "progression": f["progression"], "prix_usd": f["prix_usd"], "image": f["image"],
                         "recherche": f["recherches"][0], "lien": lien_produit(f["id"], f["titre"])}

@@ -15,7 +15,9 @@ Retirer encore environ 6 € par vente s'il y a de la publicité.
 | Carte du ciel personnalisée A2 (42×59 cm) | TPOP | 17,34 € | 44,90 € | 20,35 € | 14,35 € |
 | Le trio de fleurs sous cloche | AliExpress, stock Europe | 19,87 € (estimé) | 44,99 € | 17,89 € | 11,89 € |
 | Carte du ciel A3 | TPOP | 14,34 € | 34,90 € | 14,89 € | 8,89 € |
-| Duo de mugs « visage fleuri » | CJ, NB MOBILE (Roumanie) | 30,95 € | 49,90 € | 10,97 € | 4,97 € |
+| Deux duos de mugs « visage fleuri » | CJ, NB MOBILE (Roumanie) | 47,00 € | 89,90 € | 28,76 € | 22,76 € |
+| Service à café cactus, 6 tasses | CJ, NB MOBILE (Roumanie) | 36,68 € | 59,90 € | 13,70 € | 7,70 € |
+| Un duo de mugs « visage fleuri » | CJ, NB MOBILE (Roumanie) | 30,95 € | 49,90 € | 10,97 € | 4,97 € |
 | Carte du ciel A4 | TPOP | 10,74 € | 24,90 € | 10,03 € | 4,03 € |
 | Une fleur sous cloche | AliExpress, stock Europe | 8,58 € | 19,99 € | 8,03 € | 2,03 € |
 | Lampe Lune imprimée en 3D | Globiz | 28,44 € (prix public) | 39,90 € | 5,02 € | −0,98 € |
@@ -81,8 +83,10 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
   Italie 12. Sur 20 fournisseurs essayés, 10 livrent la France, à 5,50 à 13 $ de port même pour 2 g. Ceux qui ont
   le plus de décoration, de puzzles et de plaids ne livrent que leur pays.
 - **NB MOBILE** (Roumanie, 173 produits, 13 $ de port, 4 à 9 jours) : le seul à avoir de vrais cadeaux livrables en
-  France. Ses mugs en relief valent le coup s'ils se vendent plus de 45 € les deux ; ses duos classiques et ses
-  bijoux, non. Une partie de ses photos est faite par IA : voir `recherche-continue.md`.
+  France. Le port est **le même pour 1 ou 2 objets** : proposer un lot rapporte bien plus. Ses pièces originales
+  (mugs visage, service cactus) valent le coup ; ses duos classiques et ses bijoux, non. Une partie de ses photos
+  est faite par IA : voir `recherche-continue.md`. Il annonce 40 pièces pour chaque objet, et ces céramiques semblent
+  fabriquées à Kütahya, en Turquie : commander un échantillon avant de vendre, pour vérifier le départ de Roumanie.
 - `listedNum` = nombre de boutiques qui proposent le produit, pas des ventes. Très utile pour savoir quoi chercher.
 - Limites : 1 appel par seconde, 50 000 points par jour, 6 000 produits lisibles par recherche.
 
