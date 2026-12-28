@@ -477,6 +477,17 @@ class SansServeur(unittest.TestCase):
         for non in ("Women Dress Floral", "Phone Case Flower", "Dog Leash", "Garden Hose"):
             self.assertFalse(cj.dans_la_niche(non), non)
 
+    def test_tasse_a_the_n_est_pas_un_aliment(self):
+        for oui in ("Handmade Ceramic Mug Set With Yellow Daisy Design For Coffee And Tea",
+                    "9-Piece Matcha Set | Matcha Tea Set | Matcha Whisk", "Christmas Tea Light Candle Holders",
+                    "Wooden Board For Food Presentation", "Boîte cadeau qualité alimentaire",
+                    "Ten Piece Nesting Gift Box Set With Lids Cream Rainbow Hearts"):
+            self.assertTrue(bot.titre_autorise(oui), oui)
+        for non in ("Slimming Herbal Tea Gift", "Green Tea Bags", "Organic Matcha Powder", "Vitamin Capsules",
+                    "Complément alimentaire", "Baby Food Maker", "Posture Corrector", "Vase Cleaning Medical Device",
+                    "Rose Hand Cream Gift Set", "Crème visage hydratante", "Rose Perfume"):
+            self.assertFalse(bot.titre_autorise(non), non)
+
     def test_historique_recul_insuffisant(self):
         hier = str(date(2027, 1, 8) - timedelta(days=1))
         self.assertIsNone(cj.progression({"A": {hier: 10, "2027-01-08": 20}}, "A", "2027-01-08"))

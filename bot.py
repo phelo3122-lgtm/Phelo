@@ -514,9 +514,16 @@ RISQUES = [
      "électrique : marquage CE + inscription DEEE (éco-organisme) obligatoires"),
     (r"kids?|child|children|baby|bebes?|toddlers?|enfants?|toys?|jouets?",
      "jouet ou enfant : marquage CE jouet et avertissements obligatoires"),
-    (r"creams?|serums?|makeup|maquillage|lipsticks?|cosmetiques?|cosmetics?|parfums?|perfumes?|skincare",
+    # « cream » seul est surtout une couleur (boîte cadeau, table de nuit)
+    (r"(face|facial|hand|body|eye|skin|hair|foot|day|night|sun|bb|whitening|moisturi[sz]ing|repair|anti[\s-]?aging)[\s-]creams?"
+     r"|cremes?[\s-](visage|mains?|corps|hydratantes?)|serums?|makeup|maquillage|lipsticks?|cosmetiques?|cosmetics?|parfums?"
+     r"|perfumes?|skincare",
      "cosmétique : réglementation stricte, à éviter"),
-    (r"food|teas?|supplements?|capsules?|vitamins?|alimentaires?|complements?|medical|medicale?s?|therap\w*"
+    # Ce qui se mange ou se boit, pas l'objet qui sert à le servir : un mug « for coffee and tea » est un cadeau
+    (r"foods?(?![\s-]*(grade|safe|contact|presentation|storage|containers?|covers?|trays?|boards?))"
+     r"|(herbal|green|black|white|fruit|organic|detox|loose|slimming|weight[\s-]loss)[\s-]teas?"
+     r"|teas?[\s-](bags?|leaf|leaves|powders?)|matcha[\s-]powders?|tisanes?"
+     r"|supplements?|capsules?|vitamins?|(?<!qualite )(?<!contact )alimentaires?|complements?|medical|medicale?s?|therap\w*"
      r"|posture|correcteurs?|orthopedi\w*|minceur|slimming",
      "alimentaire ou santé : à éviter"),
     (r"s?925|sterling",
