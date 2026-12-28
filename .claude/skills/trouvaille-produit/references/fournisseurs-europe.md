@@ -39,6 +39,14 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
 - **Printful** (Lettonie, Espagne) : aucun abonnement, application Shopify, mais plus cher
   (affiche 30×40 : 19,36 € TTC livrée). Solution de secours si TPOP est en panne.
 
+- **CJdropshipping** (compte gratuit, sans SIRET) : seulement les produits en stock dans l'UE. Le robot
+  les trouve avec la clé `CJ_API_KEY`, port réel compris. Entrepôts européens variables : vérifier produit
+  par produit. TVA sur ces commandes : non documentée, donc 20 % ajoutés par prudence ; lire la page de paiement.
+- **Connecteur DSers pour Claude** (`https://ai.dsers.com/mcp`, officiel) : cherche AliExpress et prépare les
+  fiches sans clé AliExpress, mais demande une formule payante (« Advanced », environ 20 $ par mois, 14 jours
+  d'essai, selon les pages de DSers lues le 28/12/2026). À proposer seulement si CJ et AliExpress ne suffisent
+  pas. Bloquer alors ses outils de commande et de paiement dans les réglages du connecteur.
+
 ## À ouvrir dès que le SIRET arrive
 - **Globiz Industri** (Rennes, lampes imprimées en 3D) : aucun abonnement, départ en 48 h.
   Demande SIRET, pièce d'identité, RIB et un Kbis (une micro-entreprise n'en a pas : demander
@@ -57,7 +65,13 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
 BigBuy (environ 89 € par mois plus l'inscription), Spocket et Syncee (abonnement d'environ
 40 $ par mois), Puckator (expédie du Royaume-Uni, donc douane), Robotime Europe (vente en
 gros, port de 60 € sous 1 000 €), Cool Mini Prix (articles de fête, pas notre style),
-CJdropshipping sauf produits marqués en stock dans l'UE, les briques « sous licence »
-revendues par RetailerBlocks (marques).
+les produits CJdropshipping qui partent de Chine, les briques « sous licence » revendues par
+RetailerBlocks (marques).
+
+## Impression à la demande : seules les affiches rapportent (28/12/2026)
+Bénéfice sans publicité, port et TVA compris, chez TPOP : body bébé à 24,90 € = 3 €, bavoir à 16,90 € = moins
+de 1 €, tote bag à 19,90 € = 1 €, mug cœur à 24,90 € = 5 €, housse de coussin à 29,90 € = 8,50 €. Printful :
+plaid sherpa à 59,90 € = environ 7 €. La variété doit donc venir de CJ et d'AliExpress (stock en Europe), puis
+d'AW Dropship et de Globiz après le SIRET.
 
 Ces prix bougent : les relire sur le site du fournisseur avant de créer une fiche.

@@ -54,7 +54,10 @@ _NICHE = re.compile(
     r"|dream[\s-]?catchers?|cushions?|pillow[\s-]?(covers?|cases?)|blankets?|mugs?|coasters?|clocks?"
     r"|hourglass(es)?|snow[\s-]?globes?|crystals?|terrariums?|planters?|flower[\s-]?pots?|incense"
     r"|keepsakes?|engraved|personali[sz]ed|customi[sz]ed|couples?|valentines?|weddings?|anniversary"
-    r"|christmas|tapestr(y|ies)|bookends?|book[\s-]?nooks?|miniatures?|resin)\b")
+    r"|christmas|tapestr(y|ies)|bookends?|book[\s-]?nooks?|miniatures?|resin"
+    r"|necklaces?|bracelets?|key[\s-]?(chains?|rings?)|plush(es|ies)?|teddy|tea[\s-]?(sets?|pots?)|teapots?"
+    r"|(wine|whiske?y)[\s-]?(glass(es)?|sets?|openers?|holders?|racks?)|decanters?|diffusers?|humidifiers?|newton"
+    r"|desk[\s-]?(toys?|ornaments?|organizers?|decorations?)|journals?|levitating)\b")
 _HORS_NICHE = re.compile(
     r"\b(phones?|iphone|tablet|laptop|dress(es)?|t?[\s-]?shirts?|blouses?|pants|trousers|jeans|shorts"
     r"|skirts?|shoes?|sneakers?|boots?|sandals?|slippers?|bras?|underwear|lingerie|panties|hoodies?"
@@ -430,8 +433,9 @@ def progression(histo, numero, jour):
 # Tout enchaîner
 # --------------------------------------------------------------------------
 
-def recolter(cle, cfg, garder, chemin_historique, jour, client=None):
-    """Produits CJ au format du robot. « garder(numero, titre) » écarte marques et déjà vus."""
+def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=None):
+    """Produits CJ au format du robot. « garder(numero, titre) » écarte marques et déjà vus ;
+    « melanger(fiches) » fait alterner les rayons, pour ne pas vérifier 40 lampes."""
     client = client or ClientCJ(cle)
     client.connecter()
     taux = taux_dollar(cfg["usd_eur"])
@@ -458,6 +462,8 @@ def recolter(cle, cfg, garder, chemin_historique, jour, client=None):
     # D'abord ce qui marche le mieux ; une tendance ou une forte progression passe devant
     candidats.sort(key=lambda f: -(math.log10(max(f["boutiques"], 1)) + (0.3 if f["tendance"] else 0)
                                    + min(max(f["progression"] or 0, 0) / 50, 0.6)))
+    if melanger:
+        candidats = melanger(candidats)
     print(f"  {len(trouves)} produits différents, {len(candidats)} dans la niche cadeaux et déco")
 
     bruts, refuses = [], 0

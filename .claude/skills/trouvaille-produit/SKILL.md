@@ -138,6 +138,8 @@ pièges déjà rencontrés : statut Actif par défaut, stock à 0 qui affiche
   la description.
 
 ## Pour aller plus loin
+- Trouver de nouveaux produits sans arrêt (robot du matin, tâche programmée, variété des
+  rayons, décisions déjà prises) : `references/recherche-continue.md`.
 - Vidéos TikTok ou Reels du produit : skill `trouvaille-video`.
 - Faire vendre (calendrier, publicité, conversion, service client) : skill
   `trouvaille-ventes`.

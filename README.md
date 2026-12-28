@@ -7,7 +7,7 @@ Chaque matin, le bot :
 2. **calcule le prix de revente** qui couvre le produit, la livraison, les frais d'import, les frais de paiement, l'URSSAF et la pub, et qui garde ta marge ;
 3. **note chaque produit sur 100** (demande, avis, bénéfice, prix « d'achat impulsif » entre 15 et 45 €) ;
 4. **signale les risques** et met en bas du classement ce qu'il faut écarter : marques et licences (contrefaçon), santé, cosmétique, produits pas rentables ;
-5. **oublie les produits déjà examinés** (`boutique/veille/decisions.json`) pour proposer toujours du nouveau ;
+5. **varie les rayons** (fleurs, lumière, jeux à monter, bijoux, cuisine, cocooning, souvenirs, déco : 2 objets de chaque au maximum dans le top 10) et **oublie les produits déjà examinés** (`boutique/veille/decisions.json`) pour proposer toujours du nouveau ;
 6. **crée ses fichiers** dans `resultats/` :
    - `rapport.html` : le classement avec les liens fournisseurs, à ouvrir dans ton navigateur ;
    - `resultats.csv` : tout le tableau, à ouvrir dans Excel ou Google Sheets ;
@@ -89,10 +89,11 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 | `recherche_generale` | `false` | `true` = cherche aussi les meilleures ventes toutes catégories ; `false` = seulement la niche ci-dessous |
 | `recherches_supplementaires` | 8 recherches cadeaux et déco | recherches lancées chaque jour (mots-clés en anglais) : fleurs en briques, boîte à musique, puzzle 3D en bois, déco… |
 | `prix_barre_shopify` | `false` | mettre le prix barré dans l'export Shopify |
-| `cj_recherches` | 14 recherches cadeaux et déco | ce que le bot cherche chez CJ, en plus de la liste « tendance » (mots-clés en anglais) |
+| `cj_recherches` | 28 recherches cadeaux et déco | ce que le bot cherche chez CJ, en plus de la liste « tendance » (mots-clés en anglais) |
 | `cj_pays` | vide | vide = tous les pays de l'Union européenne où CJ a un entrepôt ; sinon par exemple `["FR", "DE"]` |
 | `cj_stock_min` / `cj_jours_max` | 20 / 12 | pièces en stock au minimum, et jours de livraison en France au maximum |
 | `cj_details` | 40 | produits vérifiés un par un (stock, port jusqu'en France, avis) |
+| `maxi_par_rayon` | 2 | variété : pas plus de 2 objets du même rayon (fleurs, lumière, bijoux, cuisine…) dans le top 10 |
 | `cj_tva_pct` / `cj_change_pct` | 0.20 / 0.02 | TVA ajoutée par prudence aux prix de CJ, et frais de change de la carte |
 | `usd_eur` | 0.95 | valeur d'un dollar en euros si le taux du jour de la BCE est indisponible |
 

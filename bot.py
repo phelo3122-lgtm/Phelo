@@ -76,6 +76,7 @@ def charger_config(chemin):
         "cj_recherches": ["gift", "home decor", "music box", "vase", "puzzle"],
         "cj_pays": [],                  # vide = tous les pays de l'UE où CJ a un entrepôt
         "cj_details": 40,               # produits vérifiés en détail (stock, port, avis)
+        "maxi_par_rayon": 2,            # variété : pas plus de 2 lampes, 2 vases… dans le top 10
         "cj_stock_min": 20,             # pièces en stock dans le pays de départ
         "cj_jours_max": 12,             # livraison en France, en jours
         "cj_tva_pct": 0.20,             # prix CJ hors taxes : TVA ajoutée par prudence
@@ -246,6 +247,7 @@ class Produit:
     lien_produit: str = ""                       # page produit AliExpress (sans affiliation)
     boutique: str = ""
     recherche: str = ""                          # mots-clés qui ont trouvé le produit
+    rayon: str = ""                              # famille d'objets, pour varier le classement
     frais_import: float = 0.0
     prix_vente: float = 0.0
     prix_barre: float = 0.0
@@ -328,6 +330,36 @@ def calculer_score(p: Produit):
     p.score = round(demande + confiance + rentab + impulsif, 1)
 
 
+# Rayons de la boutique, du plus précis au plus large : le premier qui correspond gagne.
+RAYONS = [(nom, re.compile(rf"\b({motif})\b")) for nom, motif in (
+    ("À monter et à jouer", r"puzzles?|building[\s-]?blocks?|bricks?|briques?|music(al)?[\s-]?box(es)?|boites? a musique"
+                            r"|book[\s-]?nooks?|maquettes?|miniatures?|newton|board[\s-]?games?|jeux?|plush(es|ies)?|peluches?"),
+    ("Bijoux", r"jewel(le)?ry|necklaces?|bracelets?|rings?|earrings?|brooch(es)?|trinkets?|key[\s-]?(chains?|rings?)|bijoux|colliers?|porte[\s-]cles?"),
+    ("Fleurs", r"flowers?|floral|roses?|tulips?|bouquets?|fleurs?|terrariums?|planters?|vases?"),
+    ("Lumière", r"lamps?|lights?|lanterns?|projectors?|lampes?|veilleuses?|projecteurs?|guirlandes?"),
+    ("Cuisine et café", r"mugs?|cups?|coasters?|tea[\s-]?(sets?|pots?)|teapots?|(wine|whiske?y|beer)|decanters?|tasses?|verres?"),
+    ("Cocooning", r"candles?|candlesticks?|incense|diffusers?|humidifiers?|blankets?|throws?|cushions?|pillows?"
+                  r"|bougies?|bougeoirs?|encens|plaids?|coussins?"),
+    ("Souvenirs", r"photos?|pictures?|frames?|albums?|scrapbooks?|personali[sz]ed|customi[sz]ed|engraved|keepsakes?|cadres?"),
+)]
+
+
+def rayon(titre):
+    texte = sans_accents(titre)
+    return next((nom for nom, motif in RAYONS if motif.search(texte)), "Déco")
+
+
+def varier(elements, rayon_de, maxi=2):
+    """Même classement, mais les rayons alternent : d'abord les `maxi` meilleurs de chaque rayon,
+    puis les `maxi` suivants… Sans cela, dix lampes peuvent remplir tout le top 10."""
+    vus, places = {}, []
+    for e in elements:
+        nom = rayon_de(e)
+        places.append((vus.get(nom, 0) // maxi, e))
+        vus[nom] = vus.get(nom, 0) + 1
+    return [e for _, e in sorted(places, key=lambda x: x[0])]
+
+
 # Un produit avec une de ces alertes finit en bas du classement, hors du top et de l'export Shopify.
 MOTS_A_ECARTER = ("contrefaçon", "à éviter", "pas rentable")
 
@@ -372,6 +404,7 @@ def analyser(bruts, cfg):
             lien_produit=b.get("product_detail_url", "") or "",
             boutique=b.get("shop_url", "") or "",
             recherche=b.get("_recherche", ""),
+            rayon=rayon(b.get("product_title", "")),
             frais_import=nombre(b.get("_frais_import"), cfg["frais_import"]),
             source=b.get("_source", "AliExpress"),
             boutiques=b.get("_boutiques", 0),
@@ -574,7 +607,7 @@ def export_markdown(produits, chemin, devise, demo=False, top=10):
                       f"→ Bénéfice **{p.benefice_sans_pub:+.2f}{s}** sans pub, "
                       f"{p.benefice_net:+.2f}{s} avec pub  ")
         avis = f" · ⭐ {p.note_pct:g} % d'avis positifs" if p.note_pct else ""
-        lignes.append(f"📈 {p.demande}{avis} · Score **{p.score}**/100")
+        lignes.append(f"🗂️ {p.rayon} · 📈 {p.demande}{avis} · Score **{p.score}**/100")
         if p.pays_stock:
             pieces = f" ({p.stock} pièces)" if p.stock is not None else ""
             lignes.append(f"🚚 En stock : {cj.UE.get(p.pays_stock, p.pays_stock)}{pieces}, "
@@ -695,7 +728,8 @@ def main():
             try:
                 trouves, bilan["cj"] = cj.recolter(
                     cfg["cj_api_key"], cfg, lambda numero, titre: numero not in decides and titre_autorise(titre),
-                    os.path.join(args.sortie, "historique.json"), jour)
+                    os.path.join(args.sortie, "historique.json"), jour,
+                    melanger=lambda fiches: varier(fiches, lambda f: rayon(f["titre"]), 5))
                 bruts += trouves
             except cj.ErreurCJ as e:
                 pannes.append(f"CJdropshipping : {e}")
@@ -732,7 +766,7 @@ def main():
 
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
     export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
-    bons = [p for p in produits if not a_ecarter(p)]
+    bons = varier([p for p in produits if not a_ecarter(p)], lambda p: p.rayon, cfg["maxi_par_rayon"])
     export_shopify(bons, os.path.join(args.sortie, "shopify_import.csv"),
                    prix_barre=cfg["prix_barre_shopify"])
     export_markdown(bons, os.path.join(args.sortie, "top.md"), args.devise, args.demo)

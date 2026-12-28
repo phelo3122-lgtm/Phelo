@@ -206,6 +206,18 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertEqual(bilan["livrables"], 2)
         self.assertAlmostEqual(bilan["usd_eur"], .8)
 
+    def test_les_rayons_alternent(self):
+        for titre, attendu in (("LED Mushroom Night Light", "Lumière"), ("Flower Building Blocks Set", "À monter et à jouer"),
+                               ("Preserved Rose In Glass Dome With Light", "Fleurs"), ("Rose Jewelry Box", "Bijoux"),
+                               ("Ceramic Coffee Mug", "Cuisine et café"), ("Scented Candle Holder", "Cocooning"),
+                               ("Wooden Photo Frame", "Souvenirs"), ("Nordic Resin Statue", "Déco"),
+                               ("Boîte à musique en bois", "À monter et à jouer"), ("Lampe champignon", "Lumière")):
+            self.assertEqual(bot.rayon(titre), attendu, titre)
+        titres = ["Lamp 1", "Lamp 2", "Lamp 3", "Lamp 4", "Vase 1", "Mug 1", "Lamp 5", "Statue 1"]
+        self.assertEqual(bot.varier(titres, bot.rayon),
+                         ["Lamp 1", "Lamp 2", "Vase 1", "Mug 1", "Statue 1", "Lamp 3", "Lamp 4", "Lamp 5"])
+        self.assertEqual(bot.varier([], bot.rayon), [])
+
     def test_analyse_et_prix(self):
         bruts, _, _ = self.recolter()
         produits = {p.id: p for p in bot.analyser(list(bruts.values()), self.cfg)}
