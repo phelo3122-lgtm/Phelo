@@ -145,3 +145,11 @@ L'utilisateur ne savait pas bien en quoi consiste la carte du ciel et a demandé
 - **Option photo dans le générateur** (`boutique/carte-du-ciel/`, section « Avec une photo du client ») : rond au milieu, cœur, ou photo en haut. Sans `--photo`, l'affiche est identique à avant (fichiers comparés). Essayé avec des photos tournées, transparentes, en noir et blanc, trop petites et d'iPhone, dans les 3 couleurs et jusqu'au fichier A2 pour l'imprimeur.
 - **Rien n'est changé dans le thème** : pas de case pour envoyer une photo tant que l'utilisateur n'a pas choisi sa mise en page. Même coût d'impression avec ou sans photo ; 5 € de plus sur le prix = environ 4,20 € de bénéfice en plus.
 - **À savoir** : les pages d'aide de Shopify ne s'ouvrent pas depuis ce conteneur ; l'envoi de fichier a été lu dans des résultats de recherche. Taille maximale et types de fichiers acceptés : non trouvés, à tester.
+
+## 28/12/2026 : page d'essai à faire glisser (rien dans la boutique)
+
+L'utilisateur a envoyé l'enregistrement d'un Reel (site de boissons où tout change quand on glisse) et demandé si on pouvait le faire gratuitement.
+- **Le Reel est une publicité** pour un générateur d'images payant relié à Claude. L'effet lui-même est du code de page web : pas besoin de cet outil.
+- **Notre version, avec notre produit** : `boutique/outils/carrousel-etoiles/`, 3 ambiances (brun, crème, bleu bébé), vraies étoiles des 3 affiches, 16 objets 3D faits avec Blender, 3 tailles avec leur prix. Page privée créée pour l'utilisateur, plus une vidéo de 12 secondes.
+- **Vérifié en simulation** : téléphones de 360 à 430 points, tablette, ordinateurs de 980 à 1920 ; doigt, souris, clavier, boutons ; chargement lent, image manquante, 3D coupée, animations réduites. Aucune erreur, rien ne déborde. Pas essayé sur un vrai téléphone.
+- **Boutique inchangée.** Si l'utilisateur dit oui, la poser sur la copie non publiée à la place du film.

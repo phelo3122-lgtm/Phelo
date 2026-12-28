@@ -112,6 +112,10 @@ Les sources du logo sont dans `boutique/marque/` (page HTML et rendu Playwright)
 - `full-screen` veut dire « hauteur de l'écran moins l'en-tête ». Sur une tablette tenue debout, c'est trop haut : la règle `min(…, 56vw)` du script corrige.
 - Tant qu'aucun produit n'est actif, « Nos trouvailles » affiche des t-shirts d'exemple de Shopify, et un bouton vers un brouillon ne mène nulle part. Le dire avant de montrer l'aperçu.
 
+## Accueil à faire glisser (essai)
+
+`boutique/outils/carrousel-etoiles/` : page plein écran où l'on glisse d'un moment à l'autre (rencontre, naissance, maman), les étoiles volent d'une affiche à la suivante. Page d'essai privée, pas encore dans le thème. Son README dit comment la modifier, la tester et la porter dans Shopify. Pour juger une animation 3D ici, toujours passer par `essais/horloge.js` (image par image) : en temps réel, ce conteneur est trop lent.
+
 ## Montrer un rendu sans publier
 
 L'adresse d'aperçu d'un produit affiche toujours le thème **en ligne**, jamais une copie (`preview_theme_id` y est ignoré). Pour montrer une copie :
