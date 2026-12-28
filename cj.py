@@ -73,7 +73,11 @@ _HORS_NICHE = re.compile(
     r"|leash(es)?|(dog|cat|pet)[\s-]?(collars?|beds?|toys?|bowls?|food|clothes|hair|supplies|litter)"
     r"|car|cars|vehicles?|motorcycles?|bikes?|bicycles?|drills?|wrench(es)?|cables?|chargers?|adapters?"
     r"|nails?|lash(es)?|eyelash(es)?|wigs?|makeup|fitness|yoga|dumbbells?|knife|knives|guns?|vapes?"
-    r"|sexy?|vibrators?|costumes?|cosplay|mattress(es)?)\b")
+    r"|sexy?|vibrators?|costumes?|cosplay|mattress(es)?|duvets?|quilts?|(bed|fitted)[\s-]?sheets?"
+    r"|(hand|shoulder|crossbody|tote|shopper|waist|belt|chest)[\s-]?bags?|backpacks?"
+    r"|(round|v|crew)[\s-]?neck|two[\s-]?piece[\s-](sets?|suits?|outfits?)"
+    r"|flashlights?|torch(es)?|ceiling|facial|steamers?|puppy|kitten|pets[\s-]accessories|for[\s-](dogs?|cats?|pets?)"
+    r"|smart[\s-]?bracelets?|(wrist)?watch(es)?(?![\s-]?(box(es)?|holders?|stands?|cases?|organizers?)))\b")
 
 
 class ErreurCJ(Exception):
@@ -169,7 +173,9 @@ class ClientCJ:
         return self._appel(chemin, json.dumps(corps).encode())
 
     def _appel(self, chemin, donnees=None):
-        if self.points and nombre(self.points.get("remaining"), 1e9) < 500:
+        # Le 28/12/2026, CJ annonçait encore 50 000 points « restants » après en avoir compté 25 160 : on calcule
+        total, utilises = nombre(self.points.get("total"), 1e9), nombre(self.points.get("usedToday"))
+        if self.points and min(nombre(self.points.get("remaining"), 1e9), total - utilises) < 500:
             raise QuotaCJ("points CJ du jour presque épuisés")
         entetes = {"User-Agent": "product-research-bot/1.0", "Accept": "application/json"}
         if donnees is not None:
@@ -350,12 +356,12 @@ def lire_variantes(client, detail, numero, pays, stock_min):
     return propres
 
 
-def choisir_port(client, pays, vid, jours_max, destination="FR"):
+def choisir_port(client, pays, vid, jours_max, destination="FR", quantite=1):
     """Le transporteur le moins cher parmi ceux qui livrent assez vite."""
     options = []
     for o in en_liste(client.envoyer("/logistic/freightCalculate", {
             "startCountryCode": pays, "endCountryCode": destination,
-            "products": [{"quantity": 1, "vid": vid}]})):
+            "products": [{"quantity": quantite, "vid": vid}]})):
         if not isinstance(o, dict) or not o.get("logisticName") or o.get("logisticPrice") is None:
             continue
         jours = [int(j) for j in re.findall(r"\d+", str(o.get("logisticAging") or ""))]
@@ -405,7 +411,16 @@ def completer(client, f, cfg, taux):
     if meilleur is None:
         return None
     detail, base, port = meilleur["detail"], meilleur["base"], meilleur["port"]
+    try:
+        # Deux exemplaires dans le même colis : souvent à peine plus cher, donc un bon lot à proposer
+        port_2 = choisir_port(client, meilleur["pays"], base["vid"], cfg["cj_jours_max"], quantite=2)
+    except ErreurCJ:
+        port_2 = None
     note, nb_avis = lire_avis(client, f["id"])
+    if not f["titre"]:                                   # produit demandé par son numéro : la fiche dit le reste
+        f["titre"] = " ".join(str(detail.get("productNameEn") or f["id"]).split())
+        f["categorie"] = str(detail.get("categoryName") or "")
+        f["boutiques"] = int(nombre(detail.get("listedNum")))
     photos = en_liste(detail.get("productImageSet") or detail.get("productImage"))
     photos = [str(u) for u in photos if str(u).startswith("http")] or [f["image"]]
     stocks = [v["stock"] for v in meilleur["variantes"] if v["stock"] is not None]
@@ -414,6 +429,7 @@ def completer(client, f, cfg, taux):
     return {
         "product_id": f["id"], "product_title": f["titre"], "second_level_category_name": f["categorie"],
         "target_sale_price": en_euros(base["prix_usd"]), "shipping_fee": en_euros(port["prix_usd"]),
+        "_livraison_2": en_euros(port_2["prix_usd"]) if port_2 else None,
         "evaluate_rate": note, "product_main_image_url": f["image"] or photos[0],
         "product_small_image_urls": photos, "product_detail_url": lien_produit(f["id"], f["titre"]),
         "_source": "CJdropshipping", "_frais_import": 0.0, "_recherche": ", ".join(f["recherches"]),
@@ -499,6 +515,41 @@ def chercher_en_europe(client, cfg, trouves, taux):
     for pays, b in bilan.items():
         print(f"  {UE[pays]} : {b.get('entrepot', 0)} produits en entrepôt, {b.get('fournisseurs', 0)} chez des fournisseurs")
     return bilan
+
+
+def lire_demandes(texte):
+    """« 1983480170059292673:RO, https://…-p-1980.html:DE » -> [("1983480170059292673", "RO"), ("1980", "DE")]"""
+    demandes = []
+    for mot in re.split(r"[\s,;]+", texte.strip()):
+        m = re.fullmatch(r"(?:https?://\S+-p-)?([\w-]+?)(?:\.html)?:([A-Za-z]{2})", mot)
+        if not m or m.group(2).upper() not in UE:
+            raise ErreurCJ(f"demande illisible : « {mot[:80]} ». Écris numéro:PAYS, par exemple 1983480170059292673:RO")
+        demandes.append((m.group(1), m.group(2).upper()))
+    return demandes
+
+
+def verifier(cle, cfg, demandes, client=None):
+    """Contrôle complet de produits choisis, sans refaire toute la recherche (environ 40 points chacun)."""
+    client = client or ClientCJ(cle)
+    client.connecter()
+    taux = taux_dollar(cfg["usd_eur"])
+    bruts, refus = [], []
+    for numero, pays in demandes:
+        f = {"id": numero, "titre": "", "categorie": "", "boutiques": 0, "tendance": False, "image": "",
+             "pays": [pays], "recherches": ["vérification"], "fournisseur": ""}
+        try:
+            b = completer(client, f, cfg, taux)
+            raison = {"stock": f"pas assez de stock ({UE[pays]})",
+                      "port": "aucun transporteur jusqu'en France"}[f["refus"]]
+        except AccesEnPause:
+            raise
+        except ErreurCJ as e:
+            b, raison = None, str(e)
+        if b:
+            bruts.append(b)
+        else:
+            refus.append({"id": numero, "pays": pays, "raison": raison})
+    return bruts, {"refus": refus, "appels": client.appels, "points": client.points, "usd_eur": round(taux, 4)}
 
 
 def interet(f):

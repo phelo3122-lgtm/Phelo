@@ -78,6 +78,7 @@ def charger_config(chemin):
         "cj_details": 40,               # produits vérifiés en détail (stock, port, avis)
         "cj_radar": True,               # suit aussi ce que les boutiques du monde entier vendent le plus
         "maxi_par_rayon": 2,            # variété : pas plus de 2 lampes, 2 vases… dans le top 10
+        "prix_maxi_par_rayon": {},      # ex : {"Bijoux": 35} écarte un bijou qu'il faudrait vendre 45 €
         "cj_stock_min": 20,             # pièces en stock dans le pays de départ
         "cj_jours_max": 12,             # livraison en France, en jours
         "cj_tva_pct": 0.20,             # prix CJ hors taxes : TVA ajoutée par prudence
@@ -266,6 +267,7 @@ class Produit:
     stock: int = None
     delai: str = ""
     transporteur: str = ""
+    livraison_2: float = None                    # port pour 2 exemplaires dans le même colis
     variantes: list = field(default_factory=list)
     description: str = ""
     alertes: list = field(default_factory=list)
@@ -362,7 +364,7 @@ def varier(elements, rayon_de, maxi=2):
 
 
 # Un produit avec une de ces alertes finit en bas du classement, hors du top et de l'export Shopify.
-MOTS_A_ECARTER = ("contrefaçon", "à éviter", "pas rentable")
+MOTS_A_ECARTER = ("contrefaçon", "à éviter", "pas rentable", "trop cher")
 
 
 def lire_decisions(chemin, jour):
@@ -416,6 +418,7 @@ def analyser(bruts, cfg):
             stock=b.get("_stock"),
             delai=b.get("_delai", ""),
             transporteur=b.get("_transporteur", ""),
+            livraison_2=b.get("_livraison_2"),
             variantes=b.get("_variantes", []),
             description=b.get("_description", ""),
         )
@@ -431,6 +434,9 @@ def analyser(bruts, cfg):
             p.alertes.append("pas rentable")
         if cj_ and p.stock is None:
             p.alertes.append("stock en Europe à vérifier")
+        plafond = cfg["prix_maxi_par_rayon"].get(p.rayon)
+        if plafond and p.prix_vente > plafond:
+            p.alertes.append(f"trop cher : ce rayon se vend {plafond:g} € au plus")
         marque = marque_detectee(p.titre)
         if marque:
             p.alertes.append(f"marque déposée ({marque}) : risque contrefaçon")
@@ -627,8 +633,10 @@ def export_markdown(produits, chemin, devise, demo=False, top=10, radar=()):
         lignes.append(f"🗂️ {p.rayon} · 📈 {p.demande}{avis} · Score **{p.score}**/100")
         if p.pays_stock:
             pieces = f" ({p.stock} pièces)" if p.stock is not None else ""
+            par_deux = f", port de {p.livraison_2:.2f}{s} pour 2 au lieu de {2 * p.livraison:.2f}{s}" \
+                if p.livraison_2 and p.livraison_2 < 2 * p.livraison - 1 else ""
             lignes.append(f"🚚 En stock : {cj.UE.get(p.pays_stock, p.pays_stock)}{pieces}, "
-                          f"livré en {p.delai or '?'} jours")
+                          f"livré en {p.delai or '?'} jours{par_deux}")
         if p.alertes:
             lignes.append(f"⚠️ {', '.join(p.alertes)}")
         lignes.append("")
@@ -696,6 +704,26 @@ Coût = produit + livraison + frais d'import.</p>
 # Main
 # --------------------------------------------------------------------------
 
+def verifier_produits(texte, cfg, sortie):
+    """Contrôle quelques produits CJ choisis : coût livré, port pour 1 et pour 2, stock, photos."""
+    if not cfg["cj_api_key"]:
+        sys.exit("Il manque la clé CJ_API_KEY (voir LISEZMOI.md).")
+    try:
+        bruts, bilan = cj.verifier(cfg["cj_api_key"], cfg, cj.lire_demandes(texte))
+    except cj.ErreurCJ as e:
+        print(f"⚠️ CJdropshipping : {e}")
+        sys.exit(3 if isinstance(e, cj.AccesEnPause) else "Vérification impossible.")
+    # On veut tout voir, même un objet cher ou une marque : les alertes le disent
+    produits = analyser(bruts, {**cfg, "prix_achat_min": 0, "prix_achat_max": 1e9})
+    export_json(produits, os.path.join(sortie, "verifications.json"), ["vérification"], bilan={"cj": bilan})
+    for p in produits:
+        deux = f"{2 * p.prix_achat + p.livraison_2:.2f} € les 2" if p.livraison_2 else "pas de port pour 2"
+        print(f"{p.id} | {p.titre[:60]} | coût livré {p.cout:.2f} € ({deux}) | {p.demande} | "
+              f"stock {p.stock} | {p.transporteur} {p.delai} j{' | ' + ', '.join(p.alertes) if p.alertes else ''}")
+    for r in bilan["refus"]:
+        print(f"{r['id']} | refusé : {r['raison']}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Bot de recherche de produits gagnants (CJ et AliExpress)")
     ap.add_argument("--demo", action="store_true", help="utilise des données d'exemple (sans clé API)")
@@ -714,6 +742,8 @@ def main():
     ap.add_argument("--sortie", default=os.path.join(DOSSIER, "resultats"))
     ap.add_argument("--decisions", default=os.path.join(DOSSIER, "boutique", "veille", "decisions.json"),
                     help="produits déjà examinés, à ne plus proposer")
+    ap.add_argument("--verifier", default="", metavar="NUMÉRO:PAYS",
+                    help="contrôle seulement ces produits CJ, ex : 1983480170059292673:RO (virgule entre deux)")
     args = ap.parse_args()
 
     cfg = charger_config(args.config)
@@ -721,6 +751,8 @@ def main():
         cfg["frais_import"] = 0.0
     os.makedirs(args.sortie, exist_ok=True)
     jour = time.strftime("%Y-%m-%d")
+    if args.verifier.strip():
+        return verifier_produits(args.verifier, cfg, args.sortie)
     decides, bilan, pannes = set(), {}, []
 
     recherches = ["démo"]
@@ -789,7 +821,9 @@ def main():
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
     export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
     bons = varier([p for p in produits if not a_ecarter(p)], lambda p: p.rayon, cfg["maxi_par_rayon"])
-    radar = [dict(r, rayon=rayon(r["titre"])) for r in bilan.get("cj", {}).pop("radar", [])]
+    # Un objet de chaque rayon d'abord : les premières lignes du radar doivent donner des idées variées
+    radar = varier([dict(r, rayon=rayon(r["titre"])) for r in bilan.get("cj", {}).pop("radar", [])],
+                   lambda r: r["rayon"], 1)
     if radar:
         with open(os.path.join(args.sortie, "radar.json"), "w", encoding="utf-8") as f:
             json.dump({"date": jour, "produits": radar}, f, ensure_ascii=False, indent=1)

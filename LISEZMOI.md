@@ -96,6 +96,7 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 | `cj_details` | 40 | produits vérifiés un par un (stock, port jusqu'en France, avis) |
 | `cj_radar` | `true` | suivre aussi ce que les boutiques du monde entier vendent le plus (`false` = seulement les produits en Europe) |
 | `maxi_par_rayon` | 2 | variété : pas plus de 2 objets du même rayon (fleurs, lumière, bijoux, cuisine…) dans le top 10 |
+| `prix_maxi_par_rayon` | `{"Bijoux": 35}` | écarte un objet qu'il faudrait vendre plus cher que ce prix : un bijou fantaisie à 45 € ne se vend pas |
 | `cj_tva_pct` / `cj_change_pct` | 0.20 / 0.02 | TVA ajoutée par prudence aux prix de CJ, et frais de change de la carte |
 | `usd_eur` | 0.95 | valeur d'un dollar en euros si le taux du jour de la BCE est indisponible |
 
@@ -125,7 +126,7 @@ Sans aucune clé, il vérifie seulement qu'il marche et n'envoie rien.
 
 Personne ne peut relire ces secrets, même pas toi après les avoir enregistrés.
 
-**Le lancer à la main** : onglet **Actions** → **Produits gagnants du jour** → **Run workflow**. Tu peux y taper des mots-clés.
+**Le lancer à la main** : onglet **Actions** → **Produits gagnants du jour** → **Run workflow**. Tu peux y taper des mots-clés, ou contrôler un produit CJ précis (numéro et pays du stock, par exemple `1983480170059292673:RO`) : le bot donne alors son vrai port jusqu'en France, pour 1 et pour 2, dans `verifications.json`.
 
 **Sur un ordinateur**, tu peux aussi le lancer chaque jour avec cron (Linux, Mac) :
 ```

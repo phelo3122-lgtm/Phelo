@@ -63,6 +63,7 @@
   "cj_details": 40,
   "cj_radar": true,
   "maxi_par_rayon": 2,
+  "prix_maxi_par_rayon": {"Bijoux": 35},
   "cj_stock_min": 20,
   "cj_jours_max": 12,
   "cj_tva_pct": 0.2,

@@ -85,6 +85,16 @@ Regarde toujours le résultat avant de l'envoyer. Il ne doit rester ni barre
 d'interface, ni texte AliExpress, ni prix, ni logo de vendeur. Nomme les fichiers
 dans l'ordre de la galerie : `1-…jpg`, `2-…jpg`…
 
+**Photos données par un fournisseur** (fichiers, pas captures) : `scripts/studio.py` découpe l'objet et le pose sur
+un fond de la marque, avec son ombre. Toutes les fiches se ressemblent alors, et un lot peut être montré en entier à
+partir de vraies photos du même objet. Le haut du script donne un exemple et l'adresse du modèle à télécharger (hors
+du dépôt).
+```
+python3 scripts/studio.py produit/studio.json --modele isnet-general-use.onnx --sortie produit/
+```
+Donner la photo entière, pas un recadrage (une anse coupée disparaît), puis regarder les bords et l'intérieur des
+anses en grand. Avant cela, vérifier que la photo n'est pas faite par IA (signes dans `references/recherche-continue.md`).
+
 ### 5. Fabriquer les visuels de vente
 `scripts/visuels.py` dessine des visuels carrés de 1200 px à partir d'un fichier
 JSON. Le haut du script donne un exemple complet. Il y a 4 types :

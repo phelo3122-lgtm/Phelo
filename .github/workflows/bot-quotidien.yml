@@ -9,6 +9,10 @@ on:
         description: "Mots-clés en anglais (laisser vide = recherches de config.json)"
         required: false
         default: ""
+      verifier:
+        description: "Contrôler seulement ces produits CJ, ex : 1983480170059292673:RO (laisser vide = recherche complète)"
+        required: false
+        default: ""
 
 permissions:
   contents: write   # publie les vrais résultats dans la branche « resultats »
@@ -42,18 +46,24 @@ jobs:
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
           MOTS_CLES: ${{ github.event.inputs.mots_cles }}
+          VERIFIER: ${{ github.event.inputs.verifier }}
         run: |
           if [ -z "$CJ_API_KEY" ] && { [ -z "$ALI_APP_KEY" ] || [ -z "$ALI_APP_SECRET" ]; }; then
             echo "::notice::Pas encore de clé CJ ni AliExpress : rien à chercher, aucun message envoyé."
           else
-            code=0
-            python bot.py --pages 3 --mots-cles "$MOTS_CLES" || code=$?
+            code=0; mode=reel
+            if [ -n "$VERIFIER" ]; then
+              mode=verification
+              python bot.py --verifier "$VERIFIER" || code=$?
+            else
+              python bot.py --pages 3 --mots-cles "$MOTS_CLES" || code=$?
+            fi
             if [ "$code" = 3 ]; then
               echo "::warning::CJ a mis l'accès en pause (compte sans achat depuis 30 jours). Il se rouvre sur cjdropshipping.com : My CJ, puis API."
             elif [ "$code" != 0 ]; then
               exit "$code"
             else
-              echo "MODE=reel" >> "$GITHUB_ENV"
+              echo "MODE=$mode" >> "$GITHUB_ENV"
             fi
           fi
 
@@ -78,6 +88,21 @@ jobs:
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Résultats du $(TZ=Europe/Paris date +%d/%m/%Y)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" resultats
+
+      - name: Ajouter la vérification demandée (même branche, sans toucher au reste)
+        if: env.MODE == 'verification'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 --branch resultats \
+              "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" publie
+          cp resultats/verifications.json publie/
+          cd publie
+          git add verifications.json
+          git diff --cached --quiet || git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Vérification du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')"
+          git push -q origin resultats
 
       - name: M'envoyer le top 10 (notification GitHub, le lundi ou au lancement à la main)
         if: env.MODE == 'reel'

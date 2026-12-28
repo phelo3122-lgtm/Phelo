@@ -20,8 +20,9 @@ progression sur une semaine. Ce sont des idées. La plupart partent de Chine : n
 (voir « Chine » dans `fournisseurs-europe.md`).
 
 **Où l'acheter sans douane**, dans cet ordre :
-1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Vide le 28/12/2026 (7 395
-   produits lus), mais relu chaque jour.
+1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Première vraie recherche le
+   28/12/2026 : 23 produits livrables, **1 seul gardé** (duo de mugs « visage fleuri »). Les autres : photos par
+   IA, bijoux trop chers à cause du port, objets hors sujet. C'est normal d'en refuser beaucoup.
 2. **AliExpress, stock en Europe** : le coût le plus bas. Le site refuse les robots, donc deux chemins :
    l'ordinateur de l'utilisateur s'il est relié (`list_computer_folders`), ou un export Portals fait par lui avec
    le filtre **Expédié depuis** réglé sur un pays d'Europe, puis `bot.py --stock-europe --fichier FICHIER.xls`.
@@ -61,12 +62,18 @@ mêmes que dans `bot.py` (`RAYONS`) :
    - 90 % d'avis positifs ou plus quand la note existe ;
    - aucune marque, aucun personnage (`scripts/marques.py`), rien qui touche à la santé.
      Électrique ou jouet : seulement si le vendeur montre les documents CE.
-3. **Regarder les photos une par une.** Refuser si une marque, un visage connu, un logo de vendeur ou un
-   objet différent apparaît. Si l'hébergeur des images est bloqué, demander son ajout avec l'outil
+3. **Regarder les photos une par une**, en grand. Refuser si une marque, un visage connu, un logo de vendeur ou un
+   objet différent apparaît. **Beaucoup de vendeurs mettent des photos faites par IA** : l'objet reçu serait
+   différent, donc refuser. Les signes : l'objet change d'une photo à l'autre (forme de l'anse, nombre de fleurs),
+   taille exacte 1024×1024, 1536×1024 ou 1024×1536, mot « Grok » ou petite étoile en bas à droite. Garder
+   seulement si 2 vraies photos montrent le même objet, et n'utiliser que celles-là. Si l'hébergeur des images est bloqué, demander son ajout avec l'outil
    `update_environment` (adresses exactes lues dans `produits.json`).
 4. **Vérifier le prix du marché** avec une recherche web (2 ou 3 boutiques françaises), puis `scripts/prix.py`.
-5. **Créer 2 fiches au plus** : dossier `boutique/produits/<nom>/`, texte selon `redaction.md`, visuels avec
-   `visuels.py`, puis `fiche.py` (skill `trouvaille-boutique`) en simulation, puis avec `--appliquer`.
+   Le prix conseillé par le robot n'est pas un prix de marché : le 28/12, il conseillait 48,99 € pour un duo de
+   mugs à cœurs vendu 13 à 28 € ailleurs.
+   Port inconnu, ou prix pour 2 exemplaires : faire **contrôler le produit par le robot** (voir plus bas).
+5. **Créer 2 fiches au plus** : dossier `boutique/produits/<nom>/`, texte selon `redaction.md` (on dit « vous »),
+   photo principale sur fond de marque avec `studio.py`, visuels avec `visuels.py`, puis `fiche.py` (skill `trouvaille-boutique`) en simulation, puis avec `--appliquer`.
    Toujours en **Brouillon**.
 6. **Noter chaque décision** dans `boutique/veille/decisions.json`, gardé ou refusé, pour que le robot ne
    repropose plus le produit :
@@ -79,6 +86,26 @@ mêmes que dans `bot.py` (`RAYONS`) :
    Brouillon, le prix, le bénéfice, une image. Rien de nouveau : une seule ligne, sans détour. Si tout est
    bloqué par une chose qu'il doit faire (relier l'ordinateur, envoyer un export), la rappeler en une phrase,
    une fois par semaine au plus.
+
+## Contrôler un produit précis (port réel, stock, prix pour 2)
+Le site de CJ refuse les robots, mais leur accès officiel répond. Le numéro est à la fin du lien du produit
+(`…-p-1983480170059292673.html`) ; le pays est celui du stock.
+```
+gh api -X POST repos/{owner}/{repo}/actions/workflows/bot-quotidien.yml/dispatches \
+  -f ref=main -f "inputs[verifier]=1983480170059292673:RO, 1983491573394595842:RO"
+git fetch origin resultats && git show origin/resultats:verifications.json      # 2 minutes plus tard
+```
+Attendre 5 minutes entre deux lancements. Ce contrôle ne touche ni au classement ni à l'historique.
+
+## Papiers à demander avant de vendre
+Une fiche peut attendre en Brouillon sans eux, mais **ne jamais proposer d'activer le produit** avant de les avoir :
+- **Vaisselle en céramique** : déclaration écrite « contact alimentaire » (plomb et cadmium), qui nomme le
+  fabricant et l'objet. Elle est obligatoire à chaque étape de la vente
+  ([règles européennes](https://eur-lex.europa.eu/FR/legal-content/summary/ceramic-objects-in-contact-with-foodstuffs.html),
+  [DGCCRF](https://www.economie.gouv.fr/dgccrf/materiaux-inorganiques-hors-metaux-et-alliages)).
+- **Électrique, jouet** : déclaration de conformité CE.
+- **Tout produit** : nom et adresse du fabricant, ou de son responsable dans l'Union européenne.
+- « Fait main » : seulement si le vendeur le prouve. Sinon, ne pas l'écrire.
 
 ## Sans clé
 Ne pas remplir la boutique d'affiches. Un passage utile :

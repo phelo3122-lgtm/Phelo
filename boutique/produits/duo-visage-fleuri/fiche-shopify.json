@@ -1,0 +1,23 @@
+{
+  "handle": "duo-de-mugs-visage-fleuri",
+  "titre": "Duo de mugs visage fleuri en céramique",
+  "description_html": "<p><strong>Le mug qui vous fait un clin d'œil 😉</strong></p><p>Une grande fleur, un œil fermé, une bouche rouge : ces deux mugs ont un visage, et la fleur est en relief sous les doigts. Un cadeau qu'on garde sur la table, pas au fond du placard.</p><p>✔️ Le lot de 2 mugs : un pour vous et un à offrir, ou les deux pour le café à deux<br>✔️ Fleur, œil et bouche en relief<br>✔️ 400 ml chacun : café, thé ou grand chocolat chaud<br>✔️ Compatibles micro-ondes et lave-vaisselle</p><p>🎁 Pour la Saint-Valentin, la fête des mères, un anniversaire ou une crémaillère.</p><p>📦 Dans la boîte : 2 mugs en céramique. La peinture et le relief peuvent varier un peu d'un mug à l'autre.</p><p>🚚 Livraison suivie offerte : expédié depuis l'Union européenne, sans frais de douane, livré en 5 à 12 jours ouvrés en France métropolitaine.</p>",
+  "seo": {
+    "titre": "Duo de mugs visage fleuri en céramique | Trouvaille",
+    "description": "Deux mugs en céramique de 400 ml avec une fleur, un œil et une bouche en relief. Un cadeau original à offrir ou à partager. Livraison suivie offerte."
+  },
+  "type": "Cuisine et café",
+  "tags": ["cadeau", "saint-valentin", "fête des mères", "mug", "céramique", "cuisine et café"],
+  "vendeur": "Trouvaille",
+  "images": [
+    {"source": "1-duo-visage-fleuri.jpg", "alt": "Duo de mugs en céramique avec une fleur rouge, un œil fermé et une bouche en relief, sur fond bleu"},
+    {"source": "2-visage-fleuri-table.jpg", "alt": "Mug visage fleuri en céramique posé sur une table en bois"},
+    {"source": "4-fleur-en-relief.jpg", "alt": "Fleur rouge en relief sur le côté du mug"},
+    {"source": "5-clin-d-oeil.jpg", "alt": "Le mug qui vous fait un clin d'œil : Saint-Valentin, fête des mères, anniversaire, crémaillère"},
+    {"source": "6-ce-que-vous-recevez.jpg", "alt": "Le lot de 2 mugs en céramique : 400 ml chacun, fleur, œil et bouche en relief"},
+    {"source": "3-visage-fleuri-fleurs.jpg", "alt": "Mug visage fleuri vu de dessus, entouré de fleurs"}
+  ],
+  "variantes": [
+    {"prix": 49.9, "cout": 30.95, "poids_kg": 0.4}
+  ]
+}

@@ -99,7 +99,7 @@ class FauxCJ(BaseHTTPRequestHandler):
 
     def repondre(self, data, statut=200, **autres):
         rep = {"code": 200 if statut == 200 else statut, "result": statut == 200, "message": "Success",
-               "data": data, "pointsInfo": {"usedToday": 50, "remaining": self.server.points, "total": 50000},
+               "data": data, "pointsInfo": {"usedToday": self.server.utilises, "remaining": self.server.points, "total": 50000},
                **autres}
         corps = json.dumps(rep).encode()
         self.send_response(statut)
@@ -174,16 +174,19 @@ class FauxCJ(BaseHTTPRequestHandler):
             elif corps["startCountryCode"] == "ES":
                 self.repondre([{"logisticName": "Correos", "logisticPrice": 9.0, "logisticAging": "3-5"}])
             else:
+                en_plus = corps["products"][0]["quantity"] - 1     # 1 $ de port par exemplaire de plus
                 self.repondre([
                     {"logisticName": "Lent", "logisticPrice": 2.0, "logisticAging": "20-30"},
                     {"logisticName": "DHL", "logisticPrice": 5.0, "logisticAging": "3-6", "taxesFee": 1.0},
-                    {"logisticName": "GLS", "logisticPrice": 5.5, "logisticAging": "4-7", "totalPostageFee": 5.5}])
+                    {"logisticName": "GLS", "logisticPrice": 5.5 + en_plus, "logisticAging": "4-7",
+                     "totalPostageFee": 5.5 + en_plus}])
 
 
 class AvecFauxCJ(unittest.TestCase):
     def setUp(self):
         self.serveur = ThreadingHTTPServer(("127.0.0.1", 0), FauxCJ)
         self.serveur.points, self.serveur.pannes, self.serveur.total = 40000, [], 0
+        self.serveur.utilises = 50
         for nom in ("appels", "recherches", "listes", "fiches", "ports"):
             setattr(self.serveur, nom, [])
         threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
@@ -227,6 +230,7 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertAlmostEqual(vase["target_sale_price"], round(4.10 * .8 * 1.02 * 1.2, 2))
         self.assertAlmostEqual(vase["shipping_fee"], round(5.5 * .8 * 1.02 * 1.2, 2))
         self.assertEqual(vase["_transporteur"], "GLS")            # DHL : 5 $ + 1 $ de taxes = plus cher
+        self.assertAlmostEqual(vase["_livraison_2"], round(6.0 * .8 * 1.02 * 1.2, 2))   # 2 vases : DHL à 6 $ < GLS à 6,5 $
         self.assertEqual(vase["product_small_image_urls"], ["https://img.test/P-VASE-1.jpg",
                                                             "https://img.test/P-VASE-2.jpg"])
         self.assertEqual(vase["_description"], "Ceramic, 20 cm")
@@ -289,6 +293,14 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertAlmostEqual(rose.benefice_sans_pub, attendu, places=2)
         self.assertAlmostEqual(rose.benefice_net, attendu - 6, places=2)
 
+    def test_bijou_trop_cher_pour_son_rayon(self):
+        def bijou(prix):
+            return bot.analyser([{"product_id": "B", "product_title": "Stainless Steel Heart Necklace",
+                                  "target_sale_price": prix, "shipping_fee": 15, "_source": "CJdropshipping"}], self.cfg)[0]
+        self.assertTrue(bot.a_ecarter(bijou(11)))                  # 26 € livré : il faudrait le vendre 45 €
+        self.cfg["prix_maxi_par_rayon"] = {}
+        self.assertFalse(bot.a_ecarter(bijou(11)))
+
     def test_progression_sur_une_semaine(self):
         avant = {"P-ROSE": {"2027-01-01": 1170, "2026-11-01": 5}, "VIEUX": {"2026-11-01": 9}}
         with open(self.chemin("historique.json"), "w") as f:
@@ -319,6 +331,11 @@ class AvecFauxCJ(unittest.TestCase):
         self.serveur.points = 100
         _, bilan, _ = self.recolter()
         self.assertTrue(bilan["quota_atteint"])
+        self.assertLess(len(self.serveur.appels), 4)
+        # CJ annonce parfois trop de points restants : on regarde aussi ce qui est déjà utilisé
+        self.serveur.points, self.serveur.utilises = 50000, 49800
+        self.serveur.appels.clear()
+        self.assertTrue(self.recolter()[1]["quota_atteint"])
         self.assertLess(len(self.serveur.appels), 4)
 
     def test_mauvaise_cle_jamais_affichee(self):
@@ -355,12 +372,36 @@ class AvecFauxCJ(unittest.TestCase):
             top = f.read()
         self.assertIn("En stock : Allemagne (140 pièces), livré en 4-7 jours", top)
         self.assertNotIn("Mode démo", top)
+        self.assertIn(", port de ", top)                           # 2 exemplaires dans le même colis
         self.assertIn("Lumière : [Flame Aroma Diffuser Lamp]", top)
         self.assertIn("12 047 boutiques", top)
         self.assertNotIn("radar", resultat["bilan"]["cj"])         # rangé dans son propre fichier
         self.assertEqual(sorted(os.listdir(self.chemin("sortie"))),
                          ["historique.json", "produits.json", "radar.json", "rapport.html", "resultats.csv",
                           "shopify_import.csv", "top.md"])
+
+    def test_verifier_quelques_produits(self):
+        lien = "https://cjdropshipping.com/product/handmade-mug-p-F-TASSE.html"
+        self.assertEqual(cj.lire_demandes(f" 1983480170059292673:ro, {lien}:RO "),
+                         [("1983480170059292673", "RO"), ("F-TASSE", "RO")])
+        for faux in ("1983480170059292673", "1983:CN", "a b:c"):
+            with self.assertRaises(cj.ErreurCJ):
+                cj.lire_demandes(faux)
+        r = self.lancer("--verifier", f"{lien}:RO, P-VIDE:DE, P-LENT:DE")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn(CLE, r.stdout + r.stderr)
+        with open(self.chemin("sortie/verifications.json"), encoding="utf-8") as f:
+            resultat = json.load(f)
+        self.assertEqual([(p["id"], p["stock"], p["livraison_2"]) for p in resultat["produits"]],
+                         [("F-TASSE", 40, round(6.0 * .8 * 1.02 * 1.2, 2))])
+        self.assertEqual({r["id"]: r["raison"] for r in resultat["bilan"]["cj"]["refus"]},
+                         {"P-VIDE": "pas assez de stock (Allemagne)", "P-LENT": "aucun transporteur jusqu'en France"})
+        # Rien d'autre n'est touché : ni recherche, ni historique, ni top 10
+        self.assertEqual(os.listdir(self.chemin("sortie")), ["verifications.json"])
+        self.assertEqual(self.serveur.recherches + self.serveur.listes, [])
+        self.serveur.pannes = [("/product/query", 403, 1600014)]
+        self.assertEqual(self.lancer("--verifier", "F-TASSE:RO").returncode, 3)
+        self.assertNotEqual(self.lancer("--verifier", "F-TASSE").returncode, 0)
 
     def test_aucun_produit_pret(self):
         """Rien à vendre en Europe ce jour-là : le rapport le dit et montre quand même le radar."""
@@ -424,6 +465,15 @@ class SansServeur(unittest.TestCase):
     def test_niche(self):
         for oui in ("Preserved Rose Gift Box With Necklace", "3D Wooden Puzzle Clock", "Galaxy Projector Lamp"):
             self.assertTrue(cj.dans_la_niche(oui), oui)
+        for oui in ("Wooden Watch Box Gift For Men", "Cute Cat Paws Glass Mug", "3 Piece Mini LED Rose Night Light Set",
+                    "Personalized Pet Portrait Photo Frame", "Set Of 2 Handmade Embossed Flower Face Mugs 400ml"):
+            self.assertTrue(cj.dans_la_niche(oui), oui)
+        # Intrus vus dans la vraie recherche du 28/12/2026
+        for non in ("Elegant Floral Print Two-Piece Set - Round Neck", "Zippered Shoulder Bag Handbag With Scarf Gift",
+                    "LED Flashlight Torch Emergency Lamp", "Facial Steamer Beauty Humidifier", "30W Ceiling Fan Lamp LED",
+                    "Three Piece Cotton Duvet Cover Set Plaid Pillowcases", "Rose Gold Women Watches Starry Sky",
+                    "Pet Cooling Pad Bed For Dogs Cats Pet Blanket"):
+            self.assertFalse(cj.dans_la_niche(non), non)
         for non in ("Women Dress Floral", "Phone Case Flower", "Dog Leash", "Garden Hose"):
             self.assertFalse(cj.dans_la_niche(non), non)
 

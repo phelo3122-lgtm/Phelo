@@ -1,0 +1,35 @@
+{
+  "marque": "Trouvaille",
+  "taille": 1200,
+  "visuels": [
+    {
+      "type": "accroche",
+      "fichier": "5-clin-d-oeil.jpg",
+      "photo": "duo-brun.jpg",
+      "titre": [
+        "Le mug qui vous fait",
+        "un clin d'œil."
+      ],
+      "etiquettes": [
+        "Saint-Valentin",
+        "Fête des mères",
+        "Anniversaire",
+        "Crémaillère"
+      ]
+    },
+    {
+      "type": "liste",
+      "fichier": "6-ce-que-vous-recevez.jpg",
+      "photo": "1-duo-visage-fleuri.jpg",
+      "titre": [
+        "Le lot *de 2 mugs*"
+      ],
+      "points": [
+        "2 mugs en céramique",
+        "400 ml chacun",
+        "Fleur, œil et bouche en relief",
+        "Micro-ondes et lave-vaisselle"
+      ]
+    }
+  ]
+}

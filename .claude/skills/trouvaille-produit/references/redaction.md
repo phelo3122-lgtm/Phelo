@@ -1,6 +1,7 @@
 # Rédiger une fiche produit Trouvaille
 
-Ton : français simple, chaleureux, tutoiement, phrases courtes. La boutique vend des
+Ton : français simple, chaleureux, phrases courtes, et **« vous »**, comme le thème, la carte
+du ciel et les mugs (la fiche fleur dit encore « tu » : à reprendre). La boutique vend des
 « trouvailles » : cadeaux et objets déco originaux, pour un public large (pas que des
 jeunes : les personnes âgées achètent des cadeaux aussi).
 
