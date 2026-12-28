@@ -11,8 +11,8 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
       (« signés manuscritement en original »). Sans imprimante, une feuille
       blanche écrite à la main suffit : le
       [code de commerce](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033258093)
-      demande une attestation « sur papier libre ». L'attestation d'hébergement
-      est signée par la personne qui héberge.
+      accepte le « papier libre » pour la non-condamnation. L'attestation
+      d'hébergement est signée par la personne qui héberge.
 - [ ] SIRET reçu ; compte créé sur autoentrepreneur.urssaf.fr.
 - [ ] **Mentions légales** : nom, adresse de l'entreprise, SIRET, e-mail,
       hébergeur (Shopify).
