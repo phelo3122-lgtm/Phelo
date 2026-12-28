@@ -1,0 +1,15 @@
+Cartes de la Lune (face visible, longitudes et latitudes de -90° à 90°, 32 points par degré)
+
+lune-sol.webp : clarté du sol, sonde Clementine (UVVIS, 750 nm)
+  Moon Clementine UVVIS Global Mosaic 118m, USGS Astrogeology
+  https://astrogeology.usgs.gov/search/map/moon_clementine_uvvis_global_mosaic_118m
+  Licence indiquée sur la page : domaine public.
+
+lune-pentes.webp : pentes calculées à partir du relief mesuré par le laser LOLA de la sonde LRO
+  Moon LRO LOLA DEM 118m, NASA et USGS Astrogeology
+  https://astrogeology.usgs.gov/search/map/moon_lro_lola_dem_118m
+  Données publiques de la NASA. La licence n'a pas été vue sur la page le 28/12/2026 : la relire avant la vente.
+
+Fichiers lus le 28/12/2026 sur https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/
+Retouches : trous de la mosaïque remplis avec le voisinage, rayures verticales atténuées, pôles adoucis.
+Position de la Lune et du Soleil : paquet Python « ephem » (licence MIT).

@@ -1,0 +1,85 @@
+Comment les deux cartes de la Lune ont été faites (à relancer seulement pour changer leur finesse).
+Installer rasterio, numpy, scipy et pillow, copier chaque partie dans son fichier, puis :
+
+  python prendre.py Lunar_Clementine_UVVIS_750nm_Global_Mosaic_118m_v2.tif sol.npy 4 14
+  python prendre.py Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif relief.npy 4 14
+  python preparer.py sol.npy relief.npy . 5760 70
+
+======== prendre.py ========
+"""Face visible de la Lune (±90° de longitude et de latitude) à 16 points par degré, depuis les fichiers
+officiels de l'USGS, sans les télécharger en entier : quelques lignes sur 16, moyennées sur 16 colonnes."""
+import os, sys, threading, time
+os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT="30", GDAL_HTTP_MAX_RETRY="3",
+                  GDAL_HTTP_RETRY_DELAY="1", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_CACHEMAX="64",
+                  CPL_VSIL_CURL_CHUNK_SIZE="65536", CPL_VSIL_CURL_CACHE_SIZE="1000000")
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np, rasterio
+from rasterio.windows import Window
+B = "/vsicurl/https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/"
+fichier, sortie, decalages, fils = sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3].split(",")], int(sys.argv[4])
+F, PPD = 8, 256
+local = threading.local()
+def ouvrir():
+    if not hasattr(local, "d"):
+        local.d = rasterio.open(B + fichier)
+    return local.d
+N = 180 * PPD // F                       # 2880 lignes et colonnes
+total = np.zeros((N, N), np.float32); nb = np.zeros((N, N), np.float32); verrou = threading.Lock()
+def ligne(t):
+    i, k = t
+    d = ouvrir()
+    # Projection cylindrique simple, longitudes de -180 à 180 : la face visible est au milieu
+    v = d.read(1, window=Window(d.width // 4, i * F + k, d.width // 2, 1)).astype(np.float32)[0]
+    m = v != (d.nodata if d.nodata is not None else -99999)
+    v = np.where(m, v, 0).reshape(N, F).sum(1); m = m.reshape(N, F).sum(1)
+    with verrou:
+        total[i] += v; nb[i] += m
+t0 = time.time()
+with ThreadPoolExecutor(fils) as p:
+    list(p.map(ligne, [(i, k) for i in range(N) for k in decalages]))
+np.save(sortie, np.where(nb > 0, total / np.maximum(nb, 1), np.nan).astype(np.float32))
+print(sortie, f"{time.time() - t0:.0f} s", "trous", int((nb == 0).sum()), "min/max", np.nanmin(total / np.maximum(nb, 1)), np.nanmax(total / np.maximum(nb, 1)))
+
+======== preparer.py ========
+"""Prépare les deux petites cartes du dépôt à partir des lignes lues dans les fichiers de l'USGS."""
+import sys
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter, uniform_filter
+alb, rel, dossier, cote = np.load(sys.argv[1]), np.load(sys.argv[2]), sys.argv[3], int(sys.argv[4])
+n = alb.shape[0]
+# 1. trous de la mosaïque : remplir avec le voisinage (moyenne pondérée de plus en plus large)
+bon = ~np.isnan(alb) & (alb > 3)
+v, p = np.where(bon, alb, 0).astype(np.float32), bon.astype(np.float32)
+rempli, reste = v.copy(), ~bon
+for r in (2, 5, 12, 30):
+    a, b = uniform_filter(v, 2 * r + 1), uniform_filter(p, 2 * r + 1)
+    ok = reste & (b > .02)
+    rempli[ok] = a[ok] / b[ok]; reste &= ~ok
+rempli[reste] = np.nanmedian(alb)
+# 1 bis. rayures verticales de la mosaïque (bandes d'images de la sonde) : ce qui est fin en largeur et très long en hauteur
+d = n / 180
+from scipy.ndimage import gaussian_filter1d
+fin = rempli - gaussian_filter1d(rempli, .9 * d, axis=1)
+raies = gaussian_filter1d(np.clip(fin, -14, 14), 4.5 * d, axis=0)
+rempli = rempli - raies
+# 2. vers les pôles, la mosaïque montre des ombres, pas la couleur du sol : fondre vers un ton moyen, très flou
+lat = 90 - (np.arange(n) + .5) * 180 / n
+flou = gaussian_filter(rempli, n / 60)
+ton = np.median(rempli[(np.abs(lat) > 50) & (np.abs(lat) < 60)])
+q = np.clip((np.abs(lat) - 58) / 16, 0, 1)[:, None]
+rempli = rempli * (1 - q) + (0.35 * flou + 0.65 * ton) * q
+# 3. ranger de 0 à 1 : mers vers 0,3, hauts plateaux vers 0,7, cratères jeunes vers 1
+bas, haut = np.percentile(rempli, (.5, 99.7))
+sol = np.clip((rempli - bas) / (haut - bas), 0, 1) ** .8
+Image.fromarray((sol * 255).astype(np.uint8)).resize((cote, cote), Image.LANCZOS).save(f"{dossier}/lune-sol.webp", quality=82, method=6)
+# 4. pentes : hauteur en mètres (échelle 0,5), distances réelles selon la latitude
+h = rel * .5
+pas = np.radians(180 / n) * 1737400
+nord = -np.gradient(h, axis=0) / pas
+est = np.gradient(h, axis=1) / (pas * np.maximum(np.cos(np.radians(lat)), .08))[:, None]
+g = np.stack([est, nord, np.zeros_like(est)], -1)
+k = np.sign(g) * np.sqrt(np.clip(np.abs(g) / 1.2, 0, 1))
+im = Image.fromarray(np.round(128 + 127 * k).clip(0, 255).astype(np.uint8)).resize((cote, cote), Image.LANCZOS)
+im.save(f"{dossier}/lune-pentes.webp", quality=int(sys.argv[5]) if len(sys.argv) > 5 else 80, method=5)
+print("pentes : 99 % sous", float(np.percentile(np.abs(est), 99)), float(np.percentile(np.abs(nord), 99)), "ton des plateaux", float(ton))
