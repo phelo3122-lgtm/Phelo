@@ -126,8 +126,10 @@ L'adresse d'aperçu d'un produit affiche toujours le thème **en ligne**, jamais
 
 Le bot (`bot.py`) tourne chaque matin sur GitHub Actions et ne cherche que la niche cadeaux et déco (`config.json`).
 
-- **Sans clés AliExpress**, il est en **mode démo** : les produits sont inventés et ne doivent **jamais** être importés.
-- **Avec les secrets `ALI_APP_KEY`, `ALI_APP_SECRET` et `ALI_TRACKING_ID`**, il publie les vrais résultats dans la branche `resultats`. Pour les lire :
+- **Sans clé**, il ne cherche rien et n'envoie rien. L'option `--demo` invente des produits : ils ne doivent **jamais** être importés.
+- **Avec le secret `CJ_API_KEY`** (branché) ou les 3 secrets AliExpress, il publie les vrais résultats dans la branche `resultats` :
+  `produits.json` (prêts à vérifier) et `radar.json` (idées seulement, souvent expédiées de Chine). Mode d'emploi complet :
+  `trouvaille-produit/references/recherche-continue.md`. Pour les lire :
   ```bash
   git fetch origin resultats && git show origin/resultats:produits.json > /tmp/produits.json
   ```

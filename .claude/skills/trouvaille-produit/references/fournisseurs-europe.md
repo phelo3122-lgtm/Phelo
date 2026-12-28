@@ -1,4 +1,4 @@
-# Fournisseurs sans douane ni abonnement (recherche du 26/12/2026)
+# Fournisseurs sans douane ni abonnement (26 et 28/12/2026)
 
 But : des produits envoyés depuis l'Union européenne, donc sans les 6 € environ ajoutés
 aux colis de Chine (voir la section douane de `trouvaille-ventes/references/legal.md`).
@@ -39,9 +39,24 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
 - **Printful** (Lettonie, Espagne) : aucun abonnement, application Shopify, mais plus cher
   (affiche 30×40 : 19,36 € TTC livrée). Solution de secours si TPOP est en panne.
 
-- **CJdropshipping** (compte gratuit, sans SIRET) : seulement les produits en stock dans l'UE. Le robot
-  les trouve avec la clé `CJ_API_KEY`, port réel compris. Entrepôts européens variables : vérifier produit
-  par produit. TVA sur ces commandes : non documentée, donc 20 % ajoutés par prudence ; lire la page de paiement.
+- **Hertwill** (Estonie, environ 200 marques européennes) : utilisable **sans entreprise ni numéro de TVA**
+  ([FAQ](https://hertwill.com/resources/faq)). Offre gratuite : 5 produits, 10 commandes par mois, sans carte
+  ([prix](https://hertwill.com/pricing)). Les produits arrivent dans Shopify en brouillon.
+  - **Port vers la France : 6,99 à 14,99 € HT par commande**, 3 à 8 jours, point relais
+    ([port](https://hertwill.com/resources/shipping)), à payer avec la TVA en plus. **Estimation**, en supposant un prix
+    d'achat à la moitié du prix public HT et 10 € HT de port : un objet vendu 30 € perd 2 €, 50 € rapporte 5 €, 80 €
+    rapporte 15 €. À regarder donc **à partir de 60 € environ**. Exception : Minicamp (tipis et coussins d'enfant),
+    Noordi et Tutis, expédiés pour 0,99 € ([retours](https://hertwill.com/resources/returns-refunds)).
+  - Prix d'achat visibles seulement après connexion. Des marchands trouvent la marge petite et le port cher
+    ([avis](https://www.trustpilot.com/review/hertwill.com)) : calculer chaque produit avant de l'ajouter.
+  - Accord de la marque : plus lent tant que la boutique est fermée. 418 produits n'en demandent pas
+    ([liste](https://hertwill.com/collection/products-that-dont-require-approval)). Écarter ANCHOR & CREW : départ
+    du Royaume-Uni, donc douane.
+  - Les pages donnent le **vrai nombre de ventes** (`sold_quantity`) : porte-cartes en cuir Papillon 258, veilleuse
+    ourson 24 (28/12/2026). Tri « Bestselling » sur chaque page.
+  - Connecteur officiel pour Claude : `https://mcp.hertwill.com/mcp/store` ([page](https://hertwill.com/mcp)). Aucun
+    outil de commande. `request_brand_access` écrit à la marque : demander à l'utilisateur avant.
+  - Retour client : ils remboursent la commande moins le port aller et le port retour.
 - **Connecteur DSers pour Claude** (`https://ai.dsers.com/mcp`, officiel) : cherche AliExpress et prépare les
   fiches sans clé AliExpress, mais demande une formule payante (« Advanced », environ 20 $ par mois, 14 jours
   d'essai, selon les pages de DSers lues le 28/12/2026). À proposer seulement si CJ et AliExpress ne suffisent
@@ -58,20 +73,34 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
   (9,36 € TTC) jusqu'à 2 kg : intéressant surtout pour les paniers de plus de 50 €. Ne pas
   relever les prix réservés cachés dans le code de leurs pages.
 - **Ikonka** (Pologne, jouets et briques) : réservé aux pros, numéro de TVA demandé.
-- **Hertwill** (marques européennes) : offre gratuite limitée à 5 produits, prix de gros
-  visibles après inscription.
+
+## CJdropshipping : un radar, pas un fournisseur (vérifié par leur accès officiel le 28/12/2026)
+- Entrepôts de CJ dans l'UE : 41 produits en tout (Espagne 31, France 5, Allemagne 5), du maquillage.
+- Fournisseurs installés dans l'UE : Allemagne 21 140 produits, Pologne 889, Roumanie 173, Espagne 112, France 59,
+  Italie 12. Sur 20 fournisseurs essayés, 10 livrent la France, à 5,50 à 13 $ de port même pour 2 g. Ceux qui ont
+  de beaux cadeaux (décoration, puzzles, plaids) ne livrent que leur pays.
+- `listedNum` = nombre de boutiques qui proposent le produit, pas des ventes. Très utile pour savoir quoi chercher.
+- Limites : 1 appel par seconde, 50 000 points par jour, 6 000 produits lisibles par recherche.
+
+## Chine : déconseillé pour cette boutique
+Un colis de Chine paie 3 € de douane par catégorie d'article et 2 € de traitement
+([douane](https://www.douane.gouv.fr/petits-colis-ce-qui-change-pour-vos-achats-en-ligne)). Et la franchise de TVA ne
+dispense pas de la TVA à l'importation : sans guichet IOSS, le vendeur doit en général la déclarer lui-même
+([rescrit BOI-RES-TVA-000184](https://bofip.impots.gouv.fr/bofip/14482-PGP.html/identifiant%3DBOI-RES-TVA-000184-20260304),
+lu seulement par des extraits : à relire avant toute décision, ou à demander aux impôts).
 
 ## À éviter pour l'instant
 BigBuy (environ 89 € par mois plus l'inscription), Spocket et Syncee (abonnement d'environ
 40 $ par mois), Puckator (expédie du Royaume-Uni, donc douane), Robotime Europe (vente en
 gros, port de 60 € sous 1 000 €), Cool Mini Prix (articles de fête, pas notre style),
-les produits CJdropshipping qui partent de Chine, les briques « sous licence » revendues par
+les produits CJdropshipping qui partent de Chine, Something Different (Royaume-Uni, environ 15 € de
+dédouanement), Shopify Collective (pas ouvert aux boutiques françaises), les briques « sous licence » revendues par
 RetailerBlocks (marques).
 
 ## Impression à la demande : seules les affiches rapportent (28/12/2026)
 Bénéfice sans publicité, port et TVA compris, chez TPOP : body bébé à 24,90 € = 3 €, bavoir à 16,90 € = moins
 de 1 €, tote bag à 19,90 € = 1 €, mug cœur à 24,90 € = 5 €, housse de coussin à 29,90 € = 8,50 €. Printful :
-plaid sherpa à 59,90 € = environ 7 €. La variété doit donc venir de CJ et d'AliExpress (stock en Europe), puis
-d'AW Dropship et de Globiz après le SIRET.
+plaid sherpa à 59,90 € = environ 7 €. La variété doit donc venir d'AliExpress (stock en Europe), puis d'AW Dropship
+et de Globiz après le SIRET.
 
 Ces prix bougent : les relire sur le site du fournisseur avant de créer une fiche.
