@@ -23,8 +23,11 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
   - garantie légale de conformité (2 ans) et garantie des vices cachés ;
   - médiateur de la consommation.
 - [ ] **Médiateur de la consommation** : l'adhésion est obligatoire et payante
-      (quelques dizaines d'euros par an selon l'organisme). Son nom et son site
-      doivent figurer dans les CGV.
+      (30 à 48 € pour 3 ans chez les moins chers, voir `frais.md`). Son nom et son
+      site doivent figurer dans les CGV.
+- [ ] **Emballages** : cotisation Citeo ou Léko si un produit vient d'un autre pays,
+      confirmation écrite du fournisseur s'il est français (voir `frais.md`).
+- [ ] **Plateforme agréée** choisie pour recevoir les factures électroniques (gratuit).
 - [ ] Politique de confidentialité (RGPD) et bandeau cookies (réglages de
       confidentialité de Shopify).
 - [ ] Politiques de remboursement et d'expédition cohérentes avec les CGV.

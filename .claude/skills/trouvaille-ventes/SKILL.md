@@ -19,6 +19,8 @@ lecture des chiffres.
   dans l'app (boutons en **gras**) et la raison en une phrase.
 - Demande des captures plutôt que des chiffres tapés : statistiques Shopify,
   statistiques TikTok, dépenses de pub.
+- Annonce chaque frais **avant** l'étape qui le déclenche, avec son prix exact
+  (`references/frais.md`). Pas de surprise.
 - Ne fais jamais de promesse de revenus. Donne des ordres de grandeur et dis
   qu'ils varient beaucoup.
 - Ne recopie jamais les données personnelles de l'utilisateur ou de ses clients
@@ -111,5 +113,7 @@ jours pour se rétracter.
 - `references/calendrier-2027.md` : dates, vidéos et dates limites de commande,
   soldes.
 - `references/service-client.md` : 8 réponses types.
+- `references/frais.md` : **tous** les frais avec montants et dates. À relire avant de
+  parler d'argent, d'ajouter un produit ou de proposer un outil ; règles du test en cours.
 - `references/legal.md` : liste légale avant d'ouvrir, prix, avis, influence,
   produits à éviter, URSSAF et comptabilité.

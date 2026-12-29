@@ -4,6 +4,16 @@ But : trouver sans arrêt des objets qui se vendent, **variés**, et préparer l
 **Brouillon**. À lire à chaque passage de la tâche programmée, ou quand l'utilisateur demande
 de nouveaux produits.
 
+## Pendant le test (29/12/2026 → mi-mars 2027), à lire en premier
+L'utilisateur teste la boutique avec **la carte du ciel seule**, pour dépenser le moins possible
+(voir `trouvaille-ventes/references/frais.md`). À chaque passage, dans cet ordre :
+1. Ce qui bloque l'ouverture (visée avant le 15 janvier) : avancer ce que Claude peut faire seul, et
+   rappeler à l'utilisateur **une seule** chose à faire.
+2. Les vidéos TikTok de la carte du ciel (skill `trouvaille-video`) : le test n'a pas de budget pub.
+3. La recherche de produits, avec une règle en plus : **fabriqué et emballé en France d'abord**. Un produit
+   qui part d'un autre pays, même d'Europe, ajoute 114 à 132 € par an pour les emballages : il reste en
+   Brouillon, et ce coût est dit à l'utilisateur en même temps que le bénéfice.
+
 ## Qui fait quoi
 | Qui | Quand | Quoi |
 |---|---|---|

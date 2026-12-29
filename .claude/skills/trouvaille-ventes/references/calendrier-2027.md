@@ -23,6 +23,9 @@ lent, recule d'autant.
 Les dates de soldes indiquées suivent la règle nationale. Quelques départements
 (zones frontalières, outre-mer) ont d'autres dates.
 
+**Carte du ciel (TPOP)** : impression en 2 à 6 jours ouvrés, puis 2 à 7 jours de livraison. Dernière commande
+sûre pour la Saint-Valentin : **jeudi 28 janvier**. C'est cette date qu'il faut afficher, pas le 31.
+
 ## Comment s'en servir
 - Regarde toujours **l'occasion des 8 prochaines semaines** et prépare-la : produit
   adapté, visuels, 3 vidéos ou plus, puis la date limite affichée.
