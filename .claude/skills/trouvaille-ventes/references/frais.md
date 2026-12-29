@@ -30,7 +30,13 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 €), nom de domaine (10 à 15 �
 
 ## À dire avant, même sans frais
 - **Adresse visible** : TPOP écrit l'adresse du vendeur sur les colis ([conditions](https://www.tpop.com/terms), partie VI),
-  et la loi la demande dans les mentions légales. Une domiciliation l'évite, contre un abonnement.
+  et la loi la demande dans les mentions légales. Pour ne pas montrer la sienne, il faut une **domiciliation**
+  (prix lus le 29/12/2026, TVA comprise) : [Les Tricolores](https://www.lestricolores.fr/article/domiciliation-auto-entrepreneur-Paris)
+  17,88 € par mois, courrier renvoyé une fois par mois ; [SeDomicilier](https://sedomicilier.fr/tarifs) 19,20 € par mois,
+  courrier renvoyé en option. Contrat de [3 mois minimum](https://bpifrance-creation.fr/encyclopedie/locaux-lentreprise/quels-locaux-jeune-entreprise/domiciliation-collective),
+  donc environ 54 € au départ. L'adresse de l'entreprise change : demande à l'INPI et
+  [nouveau SIRET](https://www.insee.fr/fr/information/6790269), à redonner à Shopify. Le faire avant de régler les
+  paiements, ou plus tard si la boutique marche. Coût de la demande au greffe non confirmé.
 - **Shopify Payments** demande le SIRET **et** le numéro fiscal personnel à 13 chiffres
   ([Shopify France](https://www.shopify.com/fr/blog/numero-nif)). Un numéro fiscal se demande
   [gratuitement](https://www.impots.gouv.fr/particulier/acceder-mon-espace) au centre des Finances publiques.
