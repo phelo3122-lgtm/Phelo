@@ -130,6 +130,20 @@ Lu dans des résultats de recherche, sauf AliExpress et Printful (accès officie
 > warehouse? Please send me your reseller price list, the shipping price and delivery time to France, the minimum order,
 > the CE and safety documents of your kits, and confirm that I may use your product photos. Thank you!
 
+### Passer commande chez TPOP, étape par étape (lu sur leur site le 30/12/2026, compte créé le même jour)
+1. **+ Nouveau produit** (en haut) → **Créer un produit TPOP** → **Poster Vertical** (il existe aussi « Poster Horizontal »).
+2. **Image** → importer le PNG, qui doit couvrir toute la page. Papier **mat**, taille du fichier seulement, le reste décoché.
+   Leur aide demande un PNG de 2 000 à 5 000 points de large : A4 2 480 et A2 4 961, donc bons.
+3. **Suivant** : nom et prix (sans importance pour un essai) → **Suivant** → créer.
+4. **Passer une commande** : ajouter les produits au panier, adresse, carte. La carte est débitée au départ de l'impression ;
+   annulation possible seulement avant. « La validation de création fait office de bon à tirer » : vérifier l'aperçu.
+- **Remise de 10 % sur une commande d'essai de 2 à 6 produits, une fois par mois**
+  ([guide](https://www.tpop.com/academy/create-a-tpop-product)). Deux affiches A4 : environ 17 € TTC au lieu de 18,18 €. À
+  vérifier au panier : si la remise porte aussi sur le port, et si elle vaut pour une commande destinée à un client.
+- **Emballage** : enveloppe cartonnée ou tube triangulaire selon la taille, papier de soie, carton recyclé, sans plastique
+  ([page](https://www.tpop.com/blog/nouveau-produit-les-affiches-premium)). Reste à savoir quelle taille part dans quoi.
+- Ne pas relier la boutique Shopify : chaque affiche a son propre fichier, donc les commandes se passent à la main.
+
 ### Message à envoyer à TPOP (l'utilisateur l'envoie, une fois son compte créé, avant l'ouverture)
 À l'adresse support de TPOP, depuis l'e-mail du compte. Garder la réponse : c'est la preuve pour les emballages.
 
@@ -142,7 +156,7 @@ Lu dans des résultats de recherche, sauf AliExpress et Printful (accès officie
 >
 > 1. Emballages : est-ce vous qui déclarez et payez la contribution (Citeo ou Léko) pour l'emballage d'envoi ? Si oui,
 >    quel est votre identifiant unique (IDU) ?
-> 2. Comment les affiches A4, A3 et A2 sont-elles protégées : enveloppe cartonnée ou tube ?
+> 2. Quelles tailles d'affiche partent en enveloppe cartonnée, et lesquelles en tube ?
 > 3. Le client voit-il vos prix, votre nom ou une facture dans le colis ?
 > 4. Peut-on ajouter un petit mot cadeau ?
 > 5. Si une commande contient une affiche et un mug, partent-ils ensemble avec un seul port ? Avez-vous la déclaration
