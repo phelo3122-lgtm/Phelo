@@ -4,7 +4,8 @@ Bot de recherche de produits gagnants (dropshipping).
 
 1. Récupère les produits les plus vendus par les accès officiels dont on a la clé :
    - CJdropshipping (cj.py) : les produits que le plus de boutiques vendent, en stock en Europe ;
-   - AliExpress Affiliate (aliexpress.affiliate.hotproduct.query) : les ventes des 30 derniers jours.
+   - AliExpress (ali.py) : ce que les clients achètent le plus depuis 30 jours. Des idées à chercher
+     en Europe (« radar »), car ces colis partent souvent de Chine.
 2. Calcule un prix de revente rentable (coût + livraison + frais + URSSAF + pub + marge).
 3. Donne un score à chaque produit et sort un classement :
    - resultats.csv           (tableau complet)
@@ -15,15 +16,12 @@ Bot de recherche de produits gagnants (dropshipping).
 Usage :
     python3 bot.py --demo                       # test sans clé API
     python3 bot.py                              # toutes les sources dont on a la clé
-    python3 bot.py --mots-cles "gadget cuisine" --pages 3
-    python3 bot.py --categories 15,44 --pays FR --devise EUR
+    python3 bot.py --mots-cles "coffee mug"     # ajoute une recherche (en anglais)
     python3 bot.py --fichier export.xls         # sans clé : fichier exporté depuis Portals
 """
 
 import argparse
 import csv
-import hashlib
-import hmac
 import html
 import json
 import math
@@ -32,13 +30,12 @@ import re
 import sys
 import time
 import unicodedata
-import urllib.parse
-import urllib.request
 from dataclasses import dataclass, asdict, field
+from datetime import date
 
+import ali
 import cj
 
-API_URL = "https://api-sg.aliexpress.com/sync"
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -67,11 +64,8 @@ def charger_config(chemin):
         "prix_achat_max": 40.0,         # ignore les produits trop chers
         "note_min_pct": 90.0,           # avis positifs minimum
         "ventes_min": 100,              # ventes minimum (30 derniers jours)
-        # Recherche « meilleures ventes toutes catégories » quand aucun mot-clé n'est donné.
-        # Mettre false pour ne chercher que dans la niche (recherches_supplementaires).
-        "recherche_generale": True,
-        # Recherches lancées en plus de la recherche principale (mots-clés en anglais)
-        "recherches_supplementaires": ["building blocks"],
+        # Ce que le robot cherche sur AliExpress (mots-clés en anglais)
+        "recherches_supplementaires": ["home decor gift"],
         # CJdropshipping : produits en stock dans l'Union européenne
         "cj_recherches": ["gift", "home decor", "music box", "vase", "puzzle"],
         "cj_pays": [],                  # vide = tous les pays de l'UE où CJ a un entrepôt
@@ -94,70 +88,6 @@ def charger_config(chemin):
             with open(fichier, encoding="utf-8") as f:
                 config.update({k: v for k, v in json.load(f).items() if v not in ("", None)})
     return config
-
-
-# --------------------------------------------------------------------------
-# API AliExpress (Open Platform / Affiliate)
-# --------------------------------------------------------------------------
-
-class ErreurSource(Exception):
-    """Une source ne répond pas : les autres continuent."""
-
-
-def signer(params, secret):
-    """Signature HMAC-SHA256 des paramètres triés (format AliExpress Open Platform)."""
-    chaine = "".join(f"{k}{params[k]}" for k in sorted(params))
-    return hmac.new(secret.encode(), chaine.encode(), hashlib.sha256).hexdigest().upper()
-
-
-def appel_api(methode, params_metier, config):
-    params = {
-        "app_key": config["app_key"],
-        "method": methode,
-        "sign_method": "sha256",
-        "timestamp": str(int(time.time() * 1000)),
-        **{k: str(v) for k, v in params_metier.items() if v not in ("", None)},
-    }
-    params["sign"] = signer(params, config["app_secret"])
-    donnees = urllib.parse.urlencode(params).encode()
-    req = urllib.request.Request(
-        API_URL, data=donnees,
-        headers={"Content-Type": "application/x-www-form-urlencoded;charset=utf-8"},
-    )
-    with urllib.request.urlopen(req, timeout=30) as rep:
-        return json.loads(rep.read().decode())
-
-
-def produits_tendance(config, mots_cles="", categories="", pays="FR", devise="EUR",
-                      langue="FR", pages=1, par_page=50):
-    """Produits les plus vendus, triés par volume de ventes récent."""
-    resultats = []
-    for page in range(1, pages + 1):
-        rep = appel_api("aliexpress.affiliate.hotproduct.query", {
-            "keywords": mots_cles,
-            "category_ids": categories,
-            "sort": "LAST_VOLUME_DESC",
-            "page_no": page,
-            "page_size": par_page,
-            "target_currency": devise,
-            "target_language": langue,
-            "ship_to_country": pays,
-            "tracking_id": config.get("tracking_id", ""),
-        }, config)
-
-        if "error_response" in rep:
-            err = rep["error_response"]
-            raise ErreurSource(f"{err.get('code')} — {err.get('msg')}")
-
-        corps = rep.get("aliexpress_affiliate_hotproduct_query_response", {})
-        resultat = corps.get("resp_result", {}).get("result", {}) or {}
-        produits = (resultat.get("products") or {}).get("product", [])
-        if not produits:
-            break
-        resultats.extend(produits)
-        print(f"  page {page} : {len(produits)} produits")
-        time.sleep(1)  # reste poli avec l'API
-    return resultats
 
 
 # --------------------------------------------------------------------------
@@ -397,6 +327,20 @@ def titre_autorise(titre):
                 or any("à éviter" in r for r in risques_reglementaires(titre)))
 
 
+# Une boutique ne prépare pas Noël en janvier. Mois et jour, début et fin de la vraie période de vente.
+SAISONS = [(re.compile(rf"\b({motif})\b"), debut, fin) for motif, debut, fin in (
+    (r"christmas|xmas|santa|snowm[ae]n|advent|reindeers?|noel", (9, 15), (12, 15)),
+    (r"halloween", (8, 1), (10, 20)),
+    (r"easter|paques", (1, 15), (4, 5)),
+    (r"new year", (11, 1), (12, 20)),
+)]
+
+
+def de_saison(titre, jour):
+    texte, d = sans_accents(titre), date.fromisoformat(jour)
+    return all(debut <= (d.month, d.day) <= fin for motif, debut, fin in SAISONS if motif.search(texte))
+
+
 def a_ecarter(p: Produit):
     return any(mot in alerte for alerte in p.alertes for mot in MOTS_A_ECARTER)
 
@@ -634,7 +578,23 @@ def lignes_radar(radar, maxi=8):
     return lignes
 
 
-def export_markdown(produits, chemin, devise, demo=False, top=10, radar=()):
+def lignes_radar_ali(radar, maxi=8):
+    """Les vraies ventes d'AliExpress : la meilleure preuve qu'un objet plaît en ce moment."""
+    if not radar:
+        return []
+    lignes = ["\n## AliExpress : ce que les clients achètent le plus\n",
+              "Ventes des 30 derniers jours, dans le monde. Des idées, pas des produits à importer : AliExpress ne "
+              "dit pas d'où part le colis, et la plupart viennent de Chine (douane, longue attente).\n"]
+    for r in radar[:maxi]:
+        monte = f" ({r['progression']:+d} en une semaine)" if r.get("progression") else ""
+        titre = r["titre"][:70].replace("[", "(").replace("]", ")")
+        ventes = f"{r['ventes_30j']:,}".replace(",", " ")
+        avis = f", {r['avis_pct']:g} % d'avis positifs" if r["avis_pct"] else ""
+        lignes.append(f"- {r['rayon']} : [{titre}]({r['lien']}), **{ventes} ventes**{monte}, {r['prix']:.2f} €{avis}")
+    return lignes
+
+
+def export_markdown(produits, chemin, devise, demo=False, top=10, radar=(), radar_ali=()):
     """Résumé du top produits en Markdown (utilisé pour la notification GitHub)."""
     s = "€" if devise == "EUR" else " " + devise
     lignes = []
@@ -661,6 +621,7 @@ def export_markdown(produits, chemin, devise, demo=False, top=10, radar=()):
         lignes.append("")
     if not produits:
         lignes[-1] = "**Aucun produit prêt aujourd'hui** : rien n'est à la fois en Europe, livrable et rentable.\n"
+    lignes.extend(lignes_radar_ali(radar_ali))
     lignes.extend(lignes_radar(radar))
     lignes.append("\nAchat = produit + livraison + frais d'import. Bénéfice = après frais de paiement et "
                   "URSSAF (12,4 %) ; « avec pub » compte 6 € de publicité par vente. Prix CJ convertis en "
@@ -752,11 +713,8 @@ def main():
                     help="auto = toutes les sources dont on a la clé")
     ap.add_argument("--stock-europe", action="store_true",
                     help="produits expédiés depuis l'Europe : pas de frais d'import")
-    ap.add_argument("--mots-cles", default="", help='ex : "gadget cuisine"')
-    ap.add_argument("--categories", default="", help="IDs de catégories AliExpress, séparés par des virgules")
-    ap.add_argument("--pays", default="FR")
-    ap.add_argument("--devise", default="EUR")
-    ap.add_argument("--pages", type=int, default=2, help="pages de 50 produits")
+    ap.add_argument("--mots-cles", default="", help='une recherche en plus, en anglais, ex : "coffee mug"')
+    ap.add_argument("--pages", type=int, default=2, help="AliExpress : pages de 50 produits par recherche")
     ap.add_argument("--config", default=os.path.join(DOSSIER, "config.json"))
     ap.add_argument("--sortie", default=os.path.join(DOSSIER, "resultats"))
     ap.add_argument("--decisions", default=os.path.join(DOSSIER, "boutique", "veille", "decisions.json"),
@@ -772,7 +730,7 @@ def main():
     jour = time.strftime("%Y-%m-%d")
     if args.verifier.strip():
         return verifier_produits(args.verifier, cfg, args.sortie)
-    decides, bilan, pannes = set(), {}, []
+    decides, bilan, pannes, radar_ali = set(), {}, [], []
 
     recherches = ["démo"]
     if args.demo:
@@ -791,42 +749,40 @@ def main():
             sys.exit("Il manque une clé : CJ_API_KEY, ou app_key et app_secret d'AliExpress "
                      "(voir LISEZMOI.md). Lance avec --demo pour tester.")
         bruts, recherches, en_pause = [], [], False
+
+        def garder(numero, titre):
+            return numero not in decides and titre_autorise(titre) and de_saison(titre, jour)
+
+        def alterner(fiches, maxi=5):
+            return varier(fiches, lambda f: rayon(f["titre"]), maxi)
+
         if avec_cj:
             print("Recherche des produits les plus vendus par les boutiques sur CJdropshipping…")
             if args.mots_cles:
                 cfg["cj_recherches"] = [args.mots_cles] + cfg["cj_recherches"]
             recherches += ["CJ : tendances"] + [f"CJ : {m}" for m in cfg["cj_recherches"]]
             try:
-                trouves, bilan["cj"] = cj.recolter(
-                    cfg["cj_api_key"], cfg, lambda numero, titre: numero not in decides and titre_autorise(titre),
-                    os.path.join(args.sortie, "historique.json"), jour,
-                    melanger=lambda fiches: varier(fiches, lambda f: rayon(f["titre"]), 5),
-                    trop_cher=trop_cher_pour_son_rayon(cfg))
-                bruts += trouves
+                bruts, bilan["cj"] = cj.recolter(
+                    cfg["cj_api_key"], cfg, garder, os.path.join(args.sortie, "historique.json"), jour,
+                    melanger=alterner, trop_cher=trop_cher_pour_son_rayon(cfg))
             except cj.ErreurCJ as e:
                 pannes.append(f"CJdropshipping : {e}")
                 en_pause = isinstance(e, cj.AccesEnPause)
         if avec_ali:
-            principale = [args.mots_cles] if (args.mots_cles or cfg.get("recherche_generale", True)) else []
-            recherches_ali = principale + [m for m in cfg["recherches_supplementaires"]
-                                           if m and m != args.mots_cles]
-            recherches += [f"AliExpress : {m or 'toutes catégories'}" for m in recherches_ali]
-            vus = set()
+            print("Recherche des produits les plus achetés sur AliExpress…")
+            if args.mots_cles:
+                cfg["recherches_supplementaires"] = [args.mots_cles] + cfg["recherches_supplementaires"]
+            recherches += [f"AliExpress : {m}" for m in cfg["recherches_supplementaires"]]
             try:
-                for mots in recherches_ali:
-                    print(f"Recherche des produits les plus vendus sur AliExpress : "
-                          f"{mots or 'toutes catégories'}…")
-                    for b in produits_tendance(cfg, mots, args.categories, args.pays,
-                                               args.devise, pages=args.pages):
-                        if b.get("product_id") not in vus:
-                            vus.add(b.get("product_id"))
-                            b["_recherche"] = mots or "toutes catégories"
-                            bruts.append(b)
-            except (ErreurSource, OSError, ValueError) as e:
+                radar_ali, bilan["aliexpress"] = ali.recolter(
+                    ali.ClientAli(cfg["app_key"], cfg["app_secret"], cfg["tracking_id"]), cfg, garder,
+                    os.path.join(args.sortie, "historique-aliexpress.json"), jour, pages=args.pages,
+                    melanger=lambda fiches: alterner(fiches, 1))
+            except ali.ErreurAli as e:
                 pannes.append(f"AliExpress : {e}")
         for panne in pannes:
             print(f"⚠️ {panne}")
-        if pannes and not bruts:
+        if pannes and not bruts and not radar_ali:
             # Code 3 : accès CJ en pause et rien d'autre. L'automatisme prévient sans annoncer une panne
             sys.exit(3 if en_pause and len(pannes) == 1 else "Aucune source n'a répondu.")
         if pannes:
@@ -839,17 +795,18 @@ def main():
     produits = [p for p in produits if p.id not in decides]
 
     export_csv(produits, os.path.join(args.sortie, "resultats.csv"))
-    export_html(produits, os.path.join(args.sortie, "rapport.html"), args.devise)
+    export_html(produits, os.path.join(args.sortie, "rapport.html"), "EUR")
     bons = varier([p for p in produits if not a_ecarter(p)], lambda p: p.rayon, cfg["maxi_par_rayon"])
     # Un objet de chaque rayon d'abord : les premières lignes du radar doivent donner des idées variées
     radar = varier([dict(r, rayon=rayon(r["titre"])) for r in bilan.get("cj", {}).pop("radar", [])],
                    lambda r: r["rayon"], 1)
-    if radar:
+    radar_ali = [dict(r, rayon=rayon(r["titre"])) for r in radar_ali]
+    if radar or radar_ali:
         with open(os.path.join(args.sortie, "radar.json"), "w", encoding="utf-8") as f:
-            json.dump({"date": jour, "produits": radar}, f, ensure_ascii=False, indent=1)
+            json.dump({"date": jour, "produits": radar, "aliexpress": radar_ali}, f, ensure_ascii=False, indent=1)
     export_shopify(bons, os.path.join(args.sortie, "shopify_import.csv"),
                    prix_barre=cfg["prix_barre_shopify"])
-    export_markdown(bons, os.path.join(args.sortie, "top.md"), args.devise, args.demo, radar=radar)
+    export_markdown(bons, os.path.join(args.sortie, "top.md"), "EUR", args.demo, radar=radar, radar_ali=radar_ali)
     export_json(bons, os.path.join(args.sortie, "produits.json"), recherches, args.demo, bilan=bilan)
 
     print(f"\n{len(bons)} produits retenus sur {len(bruts)} "
@@ -860,7 +817,7 @@ def main():
         print(f"{p.score:>5}  {p.cout:>7.2f}  {p.prix_vente:>7.2f}  {p.benefice_sans_pub:>+8.2f}  "
               f"{p.benefice_net:>+8.2f}  {p.titre[:50]} — {p.demande}")
     print(f"\nFichiers créés dans {args.sortie}/ : rapport.html, resultats.csv, shopify_import.csv, "
-          f"top.md, produits.json" + (", radar.json" if radar else ""))
+          f"top.md, produits.json" + (", radar.json" if radar or radar_ali else ""))
 
 
 if __name__ == "__main__":

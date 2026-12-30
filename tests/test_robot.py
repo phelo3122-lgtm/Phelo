@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Tests du robot, sans clé et sans Internet : une fausse boutique CJ répond sur cet ordinateur,
-avec les mêmes noms de champs que la documentation officielle.
+Tests du robot, sans clé et sans Internet : une fausse boutique CJ et un faux AliExpress répondent sur cet
+ordinateur, avec les mêmes noms de champs que les vrais.
 
     python3 -m unittest discover -s tests -v
 """
 
 import contextlib
+import hashlib
+import hmac
 import io
 import json
 import os
@@ -25,6 +27,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RACINE)
 os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"
 
+import ali  # noqa: E402
 import bot  # noqa: E402
 import cj   # noqa: E402
 
@@ -183,6 +186,56 @@ class FauxCJ(BaseHTTPRequestHandler):
                      "totalPostageFee": 5.5 + en_plus}])
 
 
+ALI_CLE, ALI_SECRET = "5550001", "secretdetestaliexpress0123456789"
+
+
+def vendu(numero, titre, ventes, prix="6.40", avis="98.0%"):
+    """Un produit comme AliExpress les renvoie vraiment (relevé le 30/12/2026)."""
+    return {"product_id": numero, "product_title": titre, "lastest_volume": ventes, "target_sale_price": prix,
+            "evaluate_rate": avis, "tax_rate": "0.20", "sku_id": numero * 10, "shop_name": "Vendeur 42",
+            "product_main_image_url": f"https://ae-pic-a1.aliexpress-media.com/kf/{numero}.jpg",
+            "product_detail_url": f"https://fr.aliexpress.com/item/{numero}.html?pdp_npi=suivi-du-compte",
+            "promotion_link": f"https://s.click.aliexpress.com/e/_{numero}"}
+
+
+VENDUS = {
+    "candle holder": [vendu(101, "Christmas Tree Candle Holder Ornament", 9000), vendu(102, "Metal Candle Holder Set", 618),
+                      vendu(103, "Glass Candle Holder", 1420, "4.10", "95.5%"), vendu(104, "Disney Castle Candle Holder", 5000),
+                      vendu(105, "Women Summer Dress", 7000), vendu(106, "Old Candle Holder", 40)],
+    "mug gift": [vendu(103, "Glass Candle Holder", 1420), vendu(201, "Ceramic Mug Gift", 227, "12.39"),
+                 vendu(202, "Mushroom Night Light Gift", 3300, "8.00")],
+}
+
+
+class FauxAli(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_POST(self):
+        s = self.server
+        q = {k: v[0] for k, v in parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode()).items()}
+        s.appels.append(q)
+        signe = q.pop("sign")
+        chaine = "".join(k + q[k] for k in sorted(q))
+        if signe != hmac.new(ALI_SECRET.encode(), chaine.encode(), hashlib.sha256).hexdigest().upper():
+            rep = {"error_response": {"type": "ISV", "code": "IncompleteSignature", "request_id": "1",
+                                      "msg": f"The request signature does not conform to platform standards {q['app_key']}"}}
+        elif s.pannes and s.pannes[0][0] in (q["method"], q.get("keywords")):
+            rep = s.pannes.pop(0)[1]
+        elif q["method"] in s.refuses:
+            rep = {"error_response": {"type": "ISP", "code": "InsufficientPermission", "request_id": "1",
+                                      "msg": "App does not have permission to access this api"}}
+        else:
+            produits = VENDUS.get(q.get("keywords"), []) if q.get("page_no") == "1" else []
+            corps = {"resp_code": 200, "resp_msg": "Call succeeds", "result": {
+                "total_record_count": len(produits), "products": {"product": produits}}} if produits else {
+                "resp_code": 405, "resp_msg": "The result is empty"}
+            rep = {q["method"].replace(".", "_") + "_response": {"resp_result": corps, "request_id": "1"}}
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(rep).encode())
+
+
 class AvecFauxCJ(unittest.TestCase):
     def setUp(self):
         self.serveur = ThreadingHTTPServer(("127.0.0.1", 0), FauxCJ)
@@ -190,16 +243,21 @@ class AvecFauxCJ(unittest.TestCase):
         self.serveur.utilises = 50
         for nom in ("appels", "recherches", "listes", "fiches", "ports"):
             setattr(self.serveur, nom, [])
-        threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
+        threading.Thread(target=self.serveur.serve_forever, args=(0.02,), daemon=True).start()
         self.base = f"http://127.0.0.1:{self.serveur.server_port}"
+        self.ali = ThreadingHTTPServer(("127.0.0.1", 0), FauxAli)
+        self.ali.appels, self.ali.pannes = [], []
+        self.ali.refuses = {ali.MEILLEURES_VENTES, ali.VARIANTES, ali.PORT}      # l'accès de base du 30/12/2026
+        threading.Thread(target=self.ali.serve_forever, args=(0.02,), daemon=True).start()
         self.dossier = tempfile.TemporaryDirectory()
         os.environ["TAUX_BCE_URL"] = self.base + "/bce.xml"
         self.cfg = bot.charger_config(os.path.join(RACINE, "config.json"))
         self.cfg["cj_recherches"] = ["vase"]
 
     def tearDown(self):
-        self.serveur.shutdown()
-        self.serveur.server_close()
+        for s in (self.serveur, self.ali):
+            s.shutdown()
+            s.server_close()
         self.dossier.cleanup()
 
     def chemin(self, nom):
@@ -362,8 +420,11 @@ class AvecFauxCJ(unittest.TestCase):
         # Le programme entier, comme sur GitHub, mais contre la fausse boutique
         code = ("import sys, cj; init = cj.ClientCJ.__init__; "
                 "cj.ClientCJ.__init__ = lambda s, c, **k: init(s, c, pause=0, attente_quota=0); "
+                "import ali; init_ali = ali.ClientAli.__init__; "
+                "ali.ClientAli.__init__ = lambda s, *a: init_ali(s, *a, pause=0); "
                 "import bot; bot.main()")
         environ = {**os.environ, "CJ_API_BASE": self.base, "CJ_API_KEY": cle, "ALI_APP_KEY": "",
+                   "ALI_API_BASE": f"http://127.0.0.1:{self.ali.server_port}",
                    "ALI_APP_SECRET": "", "PYTHONPATH": RACINE, "PYTHONDONTWRITEBYTECODE": "1", **env}
         return subprocess.run([sys.executable, "-c", code, *options, "--sortie", self.chemin("sortie")],
                               capture_output=True, text=True, env=environ, timeout=60)
@@ -447,6 +508,93 @@ class AvecFauxCJ(unittest.TestCase):
         r = self.lancer(cle="")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("Il manque une clé", r.stderr)
+
+    # ---------------------------------------------------------------- AliExpress
+
+    def radar_ali(self, secret=ALI_SECRET, jour="2027-01-08", mots=("candle holder", "mug gift"), **options):
+        self.cfg["recherches_supplementaires"] = list(mots)
+        client = ali.ClientAli(ALI_CLE, secret, base=f"http://127.0.0.1:{self.ali.server_port}", pause=0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            return ali.recolter(client, self.cfg, lambda n, t: bot.titre_autorise(t) and bot.de_saison(t, jour),
+                                self.chemin("historique-aliexpress.json"), jour, **options)
+
+    def test_ali_radar(self):
+        radar, bilan = self.radar_ali()
+        # Écartés : Noël en janvier, Disney, une robe, et un objet vendu 40 fois
+        self.assertEqual([(f["id"], f["ventes_30j"]) for f in radar], [("202", 3300), ("103", 1420), ("102", 618), ("201", 227)])
+        self.assertEqual(radar[1], {
+            "id": "103", "titre": "Glass Candle Holder", "ventes_30j": 1420, "prix": 4.1, "avis_pct": 95.5,
+            "image": "https://ae-pic-a1.aliexpress-media.com/kf/103.jpg", "recherche": "candle holder",
+            "lien": "https://fr.aliexpress.com/item/103.html", "progression": None})
+        self.assertFalse(bilan["advanced_api"])
+        # Les « meilleures ventes » sont essayées une fois, puis la recherche normale suffit
+        self.assertEqual([q["method"] for q in self.ali.appels].count(ali.MEILLEURES_VENTES), 1)
+        self.assertEqual({q["sort"] for q in self.ali.appels}, {"LAST_VOLUME_DESC"})
+        # Le jour où AliExpress donne l'autorisation, le robot s'en sert tout seul
+        self.ali.refuses = set()
+        self.assertTrue(self.radar_ali()[1]["advanced_api"])
+
+    def test_ali_noel_revient_a_l_automne(self):
+        self.assertIn("101", [f["id"] for f in self.radar_ali(jour="2027-11-20")[0]])
+        self.assertFalse(bot.de_saison("Halloween Pumpkin Lamp", "2027-12-01"))
+        self.assertTrue(bot.de_saison("Halloween Pumpkin Lamp", "2027-09-15"))
+        self.assertTrue(bot.de_saison("Rose Lamp", "2027-01-05"))
+
+    def test_ali_progression(self):
+        self.radar_ali(jour="2027-01-01")
+        with unittest.mock.patch.dict(VENDUS, {"mug gift": [vendu(202, "Mushroom Night Light Gift", 4000, "8.00")]}):
+            radar, _ = self.radar_ali(jour="2027-01-08")
+        self.assertEqual({f["id"]: f["progression"] for f in radar}, {"202": 700, "103": 0, "102": 0})
+
+    def test_ali_mauvais_secret_jamais_affiche(self):
+        with self.assertRaises(ali.ErreurAli) as e:
+            self.radar_ali(secret="mauvaissecret0123456789")
+        self.assertIn("IncompleteSignature", str(e.exception))
+        self.assertNotIn(ALI_CLE, str(e.exception))
+        self.assertNotIn("mauvaissecret", str(e.exception))
+
+    def test_ali_une_recherche_en_panne(self):
+        """« System Error » arrive vraiment de temps en temps : les autres recherches continuent."""
+        panne = {"x_response": {"resp_result": {"resp_code": 404, "resp_msg": "System Error"}}}
+        limite = {"error_response": {"type": "ISP", "code": "ApiCallLimit", "msg": "Api access frequency exceeds the limit"}}
+        self.ali.pannes = [("candle holder", {**limite}), ("candle holder", panne), ("mug gift", limite)]
+        radar, bilan = self.radar_ali()
+        self.assertEqual(list(bilan["erreurs"]), ["candle holder"])
+        self.assertEqual([f["id"] for f in radar], ["202", "103", "201"])
+
+    def test_programme_avec_aliexpress_seul(self):
+        r = self.lancer(cle="", ALI_APP_KEY=ALI_CLE, ALI_APP_SECRET=ALI_SECRET, ALI_TRACKING_ID="default")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        fichiers = {}
+        for nom in os.listdir(self.chemin("sortie")):
+            with open(self.chemin("sortie/" + nom), encoding="utf-8") as f:
+                fichiers[nom] = f.read()
+        tout = r.stdout + r.stderr + "".join(fichiers.values())
+        for secret in (ALI_CLE, ALI_SECRET, "s.click", "pdp_npi", "Vendeur 42"):       # rien de privé en public
+            self.assertNotIn(secret, tout)
+        self.assertEqual(json.loads(fichiers["produits.json"])["produits"], [])        # départ inconnu : jamais proposé
+        radar = json.loads(fichiers["radar.json"])
+        self.assertEqual(radar["produits"], [])
+        self.assertEqual([(f["id"], f["rayon"]) for f in radar["aliexpress"]][:3],
+                         [("202", "Lumière"), ("103", "Cocooning"), ("201", "Cuisine et café")])
+        self.assertIn("**3 300 ventes**, 8.00 €, 98 % d'avis positifs", fichiers["top.md"])
+
+    def test_une_source_en_panne_n_arrete_pas_l_autre(self):
+        r = self.lancer(ALI_APP_KEY=ALI_CLE, ALI_APP_SECRET="mauvaissecret0123456789")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("⚠️ AliExpress : IncompleteSignature", r.stdout)
+        with open(self.chemin("sortie/produits.json"), encoding="utf-8") as f:
+            self.assertIn("P-ROSE", [p["id"] for p in json.load(f)["produits"]])
+        self.serveur.pannes = [("/authentication/getAccessToken", 403, 1600014)]
+        r = self.lancer(ALI_APP_KEY=ALI_CLE, ALI_APP_SECRET=ALI_SECRET)
+        self.assertEqual(r.returncode, 0, r.stderr)                                    # CJ en pause, AliExpress répond
+        self.assertIn("accès en pause", r.stdout)
+
+    def test_ali_controle_des_cles(self):
+        client = ali.ClientAli(ALI_CLE, ALI_SECRET, base=f"http://127.0.0.1:{self.ali.server_port}", pause=0)
+        rapport = ali.controler(client)
+        self.assertEqual(rapport["autorisations"]["recherche"], "ok")
+        self.assertIn("InsufficientPermission", rapport["autorisations"]["port et pays de départ"])
 
 
 class SansServeur(unittest.TestCase):

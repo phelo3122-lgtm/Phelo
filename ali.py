@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """
-AliExpress (programme d'affiliation, Open Platform) : ce qui se vend le plus, livrable en France.
+Source AliExpress (programme d'affiliation, Open Platform) : ce que les clients achètent le plus.
+
+Contrairement à CJ, AliExpress donne de vrais chiffres : les ventes des 30 derniers jours. Il ne dit pas
+d'où part le colis (il faudrait l'autorisation « Advanced API »), et la plupart partent de Chine. Le
+résultat est donc un « radar » : des idées à chercher chez un fournisseur européen, jamais des produits à
+importer tels quels. Le réglage « delivery_days » ne prouve rien : AliExpress renvoie les mêmes produits
+avec ou sans lui (essayé le 30/12/2026).
 
 Les clés viennent de l'environnement : ALI_APP_KEY, ALI_APP_SECRET, ALI_TRACKING_ID (secrets GitHub).
-Elles ne s'écrivent ni dans ce fichier, ni dans les journaux, qui sont publics.
+Elles ne s'écrivent ni dans ce fichier, ni dans les journaux, qui sont publics. Les liens d'affiliation
+non plus : le robot garde seulement l'adresse simple du produit.
 
-    python3 ali.py [DOSSIER]     # contrôle les clés : ce qu'AliExpress autorise et ce qu'il renvoie
+    python3 ali.py [DOSSIER]     # contrôle les clés : ce qu'AliExpress autorise
 """
 
 import hashlib
@@ -18,12 +25,15 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import cj
+
 API = "https://api-sg.aliexpress.com/sync"
 # Les meilleures ventes demandent l'autorisation « Advanced API » ; la recherche normale, triée par
 # nombre de ventes, est ouverte à toutes les applications.
 MEILLEURES_VENTES = "aliexpress.affiliate.hotproduct.query"
 RECHERCHE = "aliexpress.affiliate.product.query"
-PORT = "aliexpress.affiliate.product.shipping.get"
+VARIANTES = "aliexpress.affiliate.product.sku.detail.get"      # « Advanced API » aussi
+PORT = "aliexpress.affiliate.product.shipping.get"             # « Advanced API » aussi
 
 
 class ErreurAli(Exception):
@@ -111,17 +121,78 @@ def liste(contenu, *cles):
 
 
 # --------------------------------------------------------------------------
+# Radar : les ventes des 30 derniers jours, dans la niche de la boutique
+# --------------------------------------------------------------------------
+
+def reglages(client, **autres):
+    # Titres en anglais : les filtres (niche, marques, rayons) sont faits pour cette langue
+    return {"target_currency": "EUR", "target_language": "EN", "ship_to_country": "FR",
+            "tracking_id": client.suivi, "sort": "LAST_VOLUME_DESC", "page_size": 50, **autres}
+
+
+def fiche(b, mots):
+    numero = str(b.get("product_id", ""))
+    return {"id": numero, "titre": str(b.get("product_title") or "").strip(),
+            "ventes_30j": int(cj.nombre(b.get("lastest_volume"))), "prix": cj.nombre(b.get("target_sale_price")),
+            "avis_pct": cj.nombre(b.get("evaluate_rate")), "image": b.get("product_main_image_url") or "",
+            "recherche": mots, "lien": f"https://fr.aliexpress.com/item/{numero}.html"}
+
+
+def recolter(client, cfg, garder, chemin_historique, jour, pages=1, melanger=None):
+    """Les objets les plus achetés. « garder(numero, titre) » écarte marques, hors saison et déjà vus ;
+    « melanger(fiches) » fait alterner les rayons. Renvoie (radar, bilan)."""
+    methode, trouves, erreurs = MEILLEURES_VENTES, {}, {}
+    for mots in cfg["recherches_supplementaires"]:
+        for page in range(1, pages + 1):
+            demande = reglages(client, keywords=mots, page_no=page)
+            try:
+                try:
+                    recus = liste(client.appel(methode, **demande), "products")
+                except AccesRefuse:
+                    if methode == RECHERCHE:
+                        raise
+                    methode = RECHERCHE
+                    recus = liste(client.appel(methode, **demande), "products")
+            except AccesRefuse:
+                raise
+            except ErreurAli as e:
+                erreurs[mots] = str(e)
+                break
+            for b in recus:
+                f = fiche(b, mots)
+                if f["id"] and f["titre"]:
+                    trouves.setdefault(f["id"], f)
+            if len(recus) < 20:                                  # dernière page
+                break
+    if erreurs and not trouves:
+        raise ErreurAli(next(iter(erreurs.values())))
+
+    histo = cj.noter_historique(cj.lire_historique(chemin_historique),
+                                {n: {"id": n, "boutiques": f["ventes_30j"]} for n, f in trouves.items()}, jour)
+    os.makedirs(os.path.dirname(os.path.abspath(chemin_historique)), exist_ok=True)
+    with open(chemin_historique, "w", encoding="utf-8") as f:
+        json.dump(histo, f, separators=(",", ":"))
+
+    radar = [f for f in trouves.values() if f["ventes_30j"] >= cfg["ventes_min"]
+             and cj.dans_la_niche(f["titre"]) and garder(f["id"], f["titre"])]
+    for f in radar:
+        f["progression"] = cj.progression(histo, f["id"], jour)
+    radar.sort(key=lambda f: -f["ventes_30j"])
+    if melanger:
+        radar = melanger(radar)
+    print(f"  {len(trouves)} produits différents, {len(radar)} dans la niche cadeaux et déco"
+          + (f", {len(erreurs)} recherches sans réponse" if erreurs else ""))
+    return radar[:40], {"appels": client.appels, "advanced_api": methode == MEILLEURES_VENTES,
+                        "produits_differents": len(trouves), "dans_la_niche": len(radar), "erreurs": erreurs}
+
+
+# --------------------------------------------------------------------------
 # Contrôle des clés (lancement à la main, onglet Actions)
 # --------------------------------------------------------------------------
 
-FRANCE = {"target_currency": "EUR", "target_language": "FR", "ship_to_country": "FR"}
-
-
 def controler(client):
-    """Essaie chaque appel utile. Ne garde ni clé, ni lien d'affiliation, ni nom de vendeur."""
-    rapport = {"date": time.strftime("%Y-%m-%d %H:%M"), "autorisations": {}, "livraison": [], "champs": [],
-               "exemples": []}
-    commun = {**FRANCE, "tracking_id": client.suivi, "page_size": 50, "page_no": 1, "sort": "LAST_VOLUME_DESC"}
+    """Essaie chaque appel utile, une fois. Ne garde ni clé, ni lien d'affiliation, ni nom de vendeur."""
+    rapport = {"date": time.strftime("%Y-%m-%d %H:%M"), "autorisations": {}, "port": None}
 
     def essayer(nom, methode, **metier):
         try:
@@ -132,29 +203,15 @@ def controler(client):
             rapport["autorisations"][nom] = str(e)
             return {}
 
-    essayer("meilleures ventes", MEILLEURES_VENTES, keywords="home decor gift", **commun)
-    base = liste(essayer("recherche", RECHERCHE, keywords="home decor gift", **commun), "products")
-    if rapport["autorisations"]["recherche"] != "ok":
-        return rapport
-    rapport["champs"] = sorted({c for p in base for c in p})
-    for mots in ("home decor gift", "3d wooden puzzle", "mug gift", "candle holder"):
-        try:
-            r = client.appel(RECHERCHE, keywords=mots, **commun)
-        except ErreurAli as e:
-            rapport["livraison"].append({"mots": mots, "erreur": str(e)})
-            continue
-        produits = liste(r, "products")
-        rapport["livraison"].append({"mots": mots, "total": r.get("total_record_count"), "recus": len(produits)})
-        for p in produits[:6]:
-            exemple = {"mots": mots, **{c: p.get(c) for c in ("product_id", "sku_id", "product_title", "target_sale_price",
-                                                              "lastest_volume", "evaluate_rate")}}
-            try:
-                exemple["port"] = client.appel(PORT, product_id=p["product_id"], sku_id=p.get("sku_id"),
-                                               target_sale_price=p.get("target_sale_price"), tax_rate=p.get("tax_rate"), **FRANCE)
-            except ErreurAli as e:
-                exemple["port"] = str(e)
-            rapport["exemples"].append(exemple)
-    rapport["appels"] = client.appels
+    trouves = liste(essayer("recherche", RECHERCHE, **reglages(client, keywords="candle holder", page_no=1)), "products")
+    essayer("meilleures ventes", MEILLEURES_VENTES, **reglages(client, keywords="candle holder", page_no=1))
+    if trouves:
+        p = trouves[0]
+        lieu = {"target_currency": "EUR", "target_language": "FR", "ship_to_country": "FR"}
+        essayer("variantes", VARIANTES, product_id=p["product_id"], need_deliver_info="Yes", **lieu)
+        # Le jour où cet appel est autorisé, sa réponse dira comment lire le pays de départ
+        rapport["port"] = essayer("port et pays de départ", PORT, product_id=p["product_id"], sku_id=p.get("sku_id"),
+                                  target_sale_price=p.get("target_sale_price"), tax_rate=p.get("tax_rate"), **lieu)
     return rapport
 
 
@@ -169,8 +226,6 @@ def main():
     rapport = controler(client)
     for nom, etat in rapport["autorisations"].items():
         print(f"{nom} : {etat}")
-    for l in rapport["livraison"] + rapport["exemples"][:12]:
-        print(json.dumps(l, ensure_ascii=False)[:700])
     dossier = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(dossier, exist_ok=True)
     with open(os.path.join(dossier, "aliexpress-controle.json"), "w", encoding="utf-8") as f:

@@ -14,7 +14,6 @@
   "prix_achat_max": 40.0,
   "note_min_pct": 90.0,
   "ventes_min": 100,
-  "recherche_generale": false,
   "recherches_supplementaires": [
     "building blocks flowers",
     "eternal flower gift",

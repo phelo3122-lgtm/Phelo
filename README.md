@@ -3,10 +3,10 @@
 Chaque matin, le bot :
 1. **cherche** les produits les plus vendus, par les accès officiels dont il a la clé :
    - **CJdropshipping** : les produits que le plus de boutiques vendent, **en stock en Europe** (pas de douane), et ceux qui montent d'une semaine à l'autre. Il tient aussi un **radar** : ce que les boutiques du monde entier vendent le plus, pour savoir quoi chercher chez un fournisseur européen ;
-   - **AliExpress** : les produits triés par ventes récentes ;
+   - **AliExpress** : ce que les clients achètent vraiment le plus, avec les ventes des 30 derniers jours. Ce sont des **idées** à chercher en Europe : AliExpress ne dit pas d'où part le colis, et la plupart viennent de Chine ;
 2. **calcule le prix de revente** qui couvre le produit, la livraison, les frais d'import, les frais de paiement, l'URSSAF et la pub, et qui garde ta marge ;
 3. **note chaque produit sur 100** (demande, avis, bénéfice, prix « d'achat impulsif » entre 15 et 45 €) ;
-4. **signale les risques** et met en bas du classement ce qu'il faut écarter : marques et licences (contrefaçon), santé, cosmétique, produits pas rentables ;
+4. **signale les risques** et met en bas du classement ce qu'il faut écarter : marques et licences (contrefaçon), santé, cosmétique, produits pas rentables. Les objets de Noël, d'Halloween ou de Pâques disparaissent hors saison ;
 5. **varie les rayons** (fleurs, lumière, jeux à monter, bijoux, cuisine, cocooning, souvenirs, déco : 2 objets de chaque au maximum dans le top 10) et **oublie les produits déjà examinés** (`boutique/veille/decisions.json`) pour proposer toujours du nouveau ;
 6. **crée ses fichiers** dans `resultats/` :
    - `rapport.html` : le classement avec les liens fournisseurs, à ouvrir dans ton navigateur ;
@@ -14,7 +14,7 @@ Chaque matin, le bot :
    - `shopify_import.csv` : les 20 meilleurs produits, prêts à importer dans Shopify **en brouillon** ;
    - `top.md` : le top 10 en résumé (sert à la notification quotidienne) ;
    - `produits.json` : le top 30 avec toutes les photos du vendeur, pour créer les fiches Shopify ;
-   - `radar.json` : les 40 objets que le plus de boutiques vendent dans le monde. Ce sont des **idées**, pas des produits à importer : la plupart partent de Chine.
+   - `radar.json` : les 40 objets que le plus de boutiques vendent dans le monde, et les 40 que les clients d'AliExpress achètent le plus. Ce sont des **idées**, pas des produits à importer : la plupart partent de Chine.
 
 Il signale aussi les **catégories réglementées** : électrique (marquage CE + DEEE) et jouet ou enfant (CE jouet) perdent 10 points chacune, parce qu'elles demandent des formalités. Cosmétique, alimentaire, santé et « argent 925 » sont à écarter.
 
@@ -42,23 +42,25 @@ CJ ne donne pas le nombre de ventes. Le bot regarde donc combien de boutiques ve
 
 1. Inscris-toi au programme **AliExpress Portals** (affiliation) : https://portals.aliexpress.com
 2. Va sur **https://openservice.aliexpress.com**, crée une application de type **Affiliates API**, puis note l'**App Key** et l'**App Secret**.
-3. Dans Portals, crée un **Tracking ID**. Avec lui, les liens générés te rapportent aussi une commission.
-4. Crée un fichier `config.local.json` à côté de `bot.py` avec ces 3 valeurs :
+3. Range-les dans les secrets GitHub (partie 5). Sur un ordinateur, tu peux aussi les mettre dans un fichier `config.local.json` à côté de `bot.py` :
    ```json
-   { "app_key": "...", "app_secret": "...", "tracking_id": "..." }
+   { "app_key": "...", "app_secret": "..." }
    ```
    Ce fichier n'est **jamais envoyé sur GitHub** (il est dans `.gitignore`), donc tes clés restent secrètes. Ne les mets pas dans `config.json`.
-5. Lance une recherche :
+4. Contrôle les clés : onglet **Actions** → **Contrôler les clés AliExpress** → **Run workflow** (ou `python3 ali.py` sur un ordinateur).
 
 ```bash
-python3 bot.py --mots-cles "gadget cuisine" --pages 3
-python3 bot.py --mots-cles "accessoire chien" --pays FR --devise EUR
-python3 bot.py --pages 5          # meilleures ventes, toutes catégories
+python3 bot.py --source aliexpress                 # seulement le radar AliExpress
+python3 bot.py --mots-cles "coffee mug"            # une recherche en plus, en anglais
 ```
 
-### En attendant les clés : partir d'un fichier Portals
+**Ce que permet l'accès de base** (essayé le 30/12/2026) : chercher par mots-clés, trier par ventes, lire le prix, les avis et les photos. **Ce qu'il refuse** : la liste officielle des meilleures ventes, le détail des variantes, le prix du port et le pays de départ. Pour cela, AliExpress demande une autorisation en plus, « Advanced API ». Le robot essaie la liste officielle à chaque lancement et s'en sert dès qu'elle est ouverte ; le contrôle des clés dit si le pays de départ l'est aussi.
 
-Avec un compte Portals accepté, le bot peut déjà travailler sans clé API :
+Le robot ne publie jamais tes liens d'affiliation : seulement l'adresse simple du produit.
+
+### Trouver ce qui part d'Europe : un fichier Portals
+
+Le site de Portals a un filtre que les clés n'ont pas : le pays de départ.
 
 1. Sur https://portals.aliexpress.com, ouvre **Centre publicitaire** → **Produits vedettes** et choisis une catégorie. Dans **Expédié depuis**, choisis un pays d'Europe : pas de frais d'import, et une livraison plus rapide.
 2. Clique sur **Tout sélectionner**, puis **Exporter la sélection**. Le fichier se télécharge dans **Historique d'exportation**.
@@ -87,8 +89,7 @@ Le fichier donne les ventes sur 180 jours : le bot les divise par 6 pour estimer
 | `prix_achat_min` / `max` | 2 € – 40 € | fourchette de prix d'achat retenue |
 | `ventes_min` | 100 | ventes minimum sur 30 jours |
 | `note_min_pct` | 90 | pourcentage d'avis positifs minimum |
-| `recherche_generale` | `false` | `true` = cherche aussi les meilleures ventes toutes catégories ; `false` = seulement la niche ci-dessous |
-| `recherches_supplementaires` | 8 recherches cadeaux et déco | recherches lancées chaque jour (mots-clés en anglais) : fleurs en briques, boîte à musique, puzzle 3D en bois, déco… |
+| `recherches_supplementaires` | 12 recherches cadeaux et déco | ce que le bot cherche sur AliExpress (mots-clés en anglais) : fleurs en briques, boîte à musique, puzzle 3D en bois, déco… |
 | `prix_barre_shopify` | `false` | mettre le prix barré dans l'export Shopify |
 | `cj_recherches` | 28 recherches cadeaux et déco | ce que le bot cherche chez CJ, en plus de la liste « tendance » (mots-clés en anglais) |
 | `cj_pays` | vide | vide = tous les pays de l'Union européenne où CJ a un entrepôt ; sinon par exemple `["FR", "DE"]` |
@@ -115,7 +116,7 @@ Le dépôt contient `.github/workflows/bot-quotidien.yml`. Chaque matin entre 8 
 
 Sans aucune clé, il vérifie seulement qu'il marche et n'envoie rien.
 
-**Ajouter tes clés (une seule fois)** : sur GitHub, dans ton dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Une seule source suffit pour démarrer (CJ, ou les 3 secrets AliExpress) :
+**Ajouter tes clés (une seule fois)** : sur GitHub, dans ton dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Une seule source suffit pour démarrer (CJ, ou les 2 clés AliExpress) :
 
 | Name | Valeur |
 |---|---|
