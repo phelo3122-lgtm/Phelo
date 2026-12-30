@@ -488,6 +488,15 @@ class SansServeur(unittest.TestCase):
                     "Three Piece Cotton Duvet Cover Set Plaid Pillowcases", "Rose Gold Women Watches Starry Sky",
                     "Pet Cooling Pad Bed For Dogs Cats Pet Blanket", "Garden Shear Rose Shear Flower Shear"):
             self.assertFalse(cj.dans_la_niche(non), non)
+        # Intrus du 30/12/2026
+        for non in ("Pop-Up Foldable Football Goal Nylon Mini Net Perfect Christmas Gift",
+                    "Waterproof Storage Box Foldable Organiser With Lid Floral Print",
+                    "Ten Piece Rectangular Nesting Gift Box Set With Lids Red Tartan Plaid Base Teddy Bear",
+                    "Extra Long Bathroom Flexible Stainless Steel Pipe Household Flower Wine Shower Hose",
+                    "Body Cleaning Care Orange Moisturizing Whitening Fragrance Gift Set Gentle"):
+            self.assertFalse(cj.dans_la_niche(non), non)
+        for oui in ("Personalized Baby Shower Gift Wooden Photo Frame", "Wooden Nesting Dolls Christmas Ornaments"):
+            self.assertTrue(cj.dans_la_niche(oui), oui)
         for non in ("Women Dress Floral", "Phone Case Flower", "Dog Leash", "Garden Hose"):
             self.assertFalse(cj.dans_la_niche(non), non)
 

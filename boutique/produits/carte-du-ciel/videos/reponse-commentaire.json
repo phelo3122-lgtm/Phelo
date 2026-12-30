@@ -1,0 +1,16 @@
+{
+  "duree": 8.6,
+  "premier_tour": 130,
+  "derive": 5,
+  "titres": [[0, "Tu m’as donné une date"], [2.0, "Voilà ton ciel"], [4.75, null], [5.6, "Et toi, quelle date ?"]],
+  "etapes": [
+    {"style": "creme", "date": "12 mars 2001", "heure": "22 h", "ville": "Lille", "noms": "Ce soir-là", "phrase": "Le vrai ciel de ta date", "frappe": [0.6, 1.15], "tourne": [1.05, 2.45], "textes": 2.35}
+  ],
+  "recul": [5.0, 5.9],
+  "vide": 5.2,
+  "appel": 6.4,
+  "marque": 6.8,
+  "phrases": [],
+  "voix": [],
+  "legende": "Le vrai ciel de ta date ✨ Écris la tienne avec ta ville, je te réponds en vidéo 👇\n#carteduciel #etoiles #ideecadeau #trouvaille"
+}

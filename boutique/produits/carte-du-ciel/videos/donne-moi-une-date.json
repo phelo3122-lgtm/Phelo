@@ -1,0 +1,18 @@
+{
+  "duree": 14.25,
+  "premier_tour": 130,
+  "derive": 5,
+  "titres": [[0, "Donne-moi une date"], [1.9, "Le vrai ciel de ce soir-là"], [4.45, "La nuit de ta naissance"], [6.97, "Votre premier baiser"], [9.45, null], [10.37, "Et toi, quelle date ?"]],
+  "etapes": [
+    {"style": "bleu", "date": "15 juillet 2018", "heure": "22 h 30", "ville": "Paris", "noms": "Ce soir-là", "phrase": "Où étais-tu ?", "frappe": [0.8, 1.35], "tourne": [1.25, 2.65], "textes": 2.55},
+    {"style": "creme", "date": "3 novembre 2005", "heure": "4 h 40", "ville": "Lyon", "noms": "Lina", "phrase": "La nuit où tu es née", "efface": 4.37, "frappe": [4.6, 5.15], "tourne": [5.05, 6.25], "textes": 6.15},
+    {"style": "brun", "date": "19 août 2023", "heure": "23 h", "ville": "Marseille", "noms": "Inès ❤ Karim", "phrase": "Sous le même ciel", "efface": 6.87, "frappe": [7.1, 7.6], "tourne": [7.5, 8.7], "textes": 8.6}
+  ],
+  "recul": [9.75, 10.65],
+  "vide": 9.95,
+  "appel": 12.25,
+  "marque": 12.6,
+  "phrases": ["Donne-moi une date... je te montre le vrai ciel de ce soir-là.", "La nuit de ta naissance.", "Le soir de votre premier baiser.", "Et toi, ce serait quelle date ?", "Écris-la en commentaire !"],
+  "voix": [0.1, 4.6, 7.15, 10.6, 12.3],
+  "legende": "Donne-moi une date, je te montre le vrai ciel de ce soir-là ✨ Ta naissance, votre premier baiser, un soir que tu n'oublieras jamais… Et toi, ce serait quelle date ? Écris-la avec ta ville 👇\n#carteduciel #ideecadeau #couple #etoiles #trouvaille\nVoix IA : Kokoro, données SIWIS (CC BY 4.0)"
+}

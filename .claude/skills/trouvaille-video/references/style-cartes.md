@@ -141,3 +141,38 @@ quelle date ? ».
   restent nets (écart de 30 à 35 dB).
 - **Flou de bougé** : au plus 2,5 px entre deux copies de l'image. Avec 5 copies fixes, les textes
   des affiches se dédoublaient pendant les glissements.
+
+## Une date, un ciel (`film_dates.mjs`, 30/12/2026)
+On tape une date, les étoiles filent jusqu'à elle, l'affiche s'écrit. L'image vient du même code que
+l'aperçu de la boutique (`boutique/carte-du-ciel/apercu/assets`) : chaque ciel est exact, et la vidéo
+montre ce que le client vivra sur la fiche. 14 s de film = 30 s de calcul, sans Cinetic.
+
+```
+node film_dates.mjs FILM.json images ctrl 0 1.5 3 8        # contrôle
+node film_dates.mjs FILM.json film image.mp4
+python voix_ia.py dire kokoro voix "phrase 1" "phrase 2"   # « phrases » du JSON, dans l'ordre
+python film_dates.py son FILM.json voix son.wav
+python film_dates.py final image.mp4 son.wav video.mp4
+```
+
+Réglages et légendes dans `boutique/produits/carte-du-ciel/videos/` :
+
+| Fichier | Pour |
+|---|---|
+| `donne-moi-une-date.json` | l'accroche générale : 3 dates, 3 couleurs d'affiche, 14 s |
+| `ciel-du-31-decembre.json` | une date du calendrier : l'horloge avance avec le ciel, 10 s |
+| `reponse-commentaire.json` | répondre en vidéo à une date écrite en commentaire, 9 s, sans voix |
+
+- **Une à trois étapes.** `frappe` : la date s'écrit ; `tourne` : le ciel file ; `textes` : l'affiche
+  s'écrit ; `recul` : retour au mur ; `vide` : le champ se vide pour inviter à répondre.
+- **Autres dates pour la même recette** : fête des grands-mères (7 mars), solstice, 14 juillet, une naissance,
+  un mariage. Ne jamais nommer un événement protégé (compétition, marque) : la date suffit.
+- **Réponse à un commentaire** : seulement la date et la ville que la personne a écrites. Jamais son pseudo ni
+  son prénom, ni dans la vidéo ni dans ce dépôt public. Sans voix, l'étiquette « IA » n'est pas nécessaire.
+- **Textes** : titre à y = 296, champ de 336 à 440, prénoms et phrase au-dessus de 1480, appel de 750 px de
+  large au plus. Au-delà, TikTok les cache.
+- **Changement de couleur** : une onde part du ciel. Un simple fondu rendait le titre illisible au milieu.
+- **Voix** : une phrase de trois mots, seule, est mal articulée (« Donne-moi une date. » n'était pas
+  comprise). La relier à la suivante par « ... », puis faire réécouter par Whisper, bruitages compris.
+- **Encodage** : `-refs 4 -level 4.2`, lisible par tous les iPhone.
+- **Après l'ouverture** : remplacer le dernier titre par le prix (« Dès 24,90 € ») et l'appel par « Lien en bio ».

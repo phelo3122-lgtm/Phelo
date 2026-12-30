@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Scène de film_dates.mjs : une date s'écrit, le ciel tourne jusqu'à elle. Même dessin que l'aperçu de la boutique.
+     Une à trois étapes ; avec trois, les deux premières affiches rejoignent la dernière au mur. -->
+<html lang="fr"><head><meta charset="utf-8"><style>body{margin:0;background:#888}canvas{display:block}</style></head><body><canvas id="toile" width="1080" height="1920"></canvas>
+<script type="module">
+import * as A from './apercu/apercu-ciel.js';
+import * as donnees from './apercu/ciel-etoiles.js';
+import villes from './apercu/ciel-villes.js';
+const W = 1080, H = 1920, RAD = Math.PI / 180, BRUN = '#3B2418', CREME = '#F6EEE3', BLEU = '#9CC4E8', SECOND = '#6B4F3A', SIDERAL = 360.98564736629;
+const borne = (x) => Math.max(0, Math.min(1, x)), doux = (x) => (1 - Math.cos(Math.PI * borne(x))) / 2, sortie = (x) => 1 - (1 - borne(x)) ** 3, io = (x) => { x = borne(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
+const mix = (a, b, u) => a + (b - a) * u, rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const teinte = (a, b, u) => `rgb(${rvb(a).map((v, i) => Math.round(mix(v, rvb(b)[i], u))).join()})`;
+const film = await (await fetch('./film.json')).json();
+await Promise.all([new FontFace('TrouvailleSerif', 'url(./apercu/ciel-serif.woff2)', { style: 'italic' }), new FontFace('TrouvailleInter', 'url(./apercu/ciel-inter.woff2)', { weight: '500' })].map((p) => p.load().then((x) => document.fonts.add(x))));
+const logo = new Image(); logo.src = './marque/trouvaille-logo-brun.png'; await logo.decode();
+const ciel = A.ouvrirCiel(donnees), index = A.indexer(villes), toile = document.getElementById('toile'), c = toile.getContext('2d');
+
+/* ---------- les dates, lues comme sur la fiche ---------- */
+const etapes = film.etapes.map((e) => {
+  const d = A.lireDate(e.date), h = A.lireHeure(e.heure), l = A.lireLieu(e.ville, index); if (!d || !h || !l) throw new Error('date, heure ou ville illisible : ' + JSON.stringify(e));
+  if (A.interdits(e.noms, e.phrase).length) throw new Error('caractère impossible à imprimer');
+  return { ...e, jj: A.jourJulien(A.instant(d, h, l.fuseau).utc), lat: l.lat, lon: l.lon, lieu: l.lieu, ligne: `${l.lieu} · ${A.dateCourte(d)}, ${A.heureCourte(h)}`, coord: A.coordonnees(l.lat, l.lon) };
+});
+const sideral = (jj, lon) => (280.46061837 + SIDERAL * (jj - 2451545) + lon) % 360;
+etapes.forEach((e, i) => {
+  if (!i) { e.angle = film.premier_tour || 130; e.lat0 = e.lat; return; }
+  const p = etapes[i - 1], a = ((sideral(e.jj, e.lon) - sideral(p.jj, p.lon)) % 360 + 540) % 360 - 180;     // le chemin le plus court
+  e.angle = a; e.lat0 = p.lat;
+});
+const RESTE = film.reste ?? 2.2;                                                            // derniers degrés parcourus lentement : l'image reste vivante, puis exacte
+/** Où en est le ciel à l'instant t : étape, moment, latitude et vitesse en degrés par seconde. */
+function moment(t) {
+  let i = etapes.findLastIndex((e) => t >= e.tourne[0]); const debut = i < 0; if (debut) i = 0;
+  const e = etapes[i], fin = etapes[i + 1]?.tourne[0] ?? film.recul[0], [a, b] = e.tourne, r = RESTE / Math.abs(e.angle);
+  const avance = (x) => (x < a ? -(a - x) * (film.derive || 5) / Math.abs(e.angle) * (debut ? 1 : 0) : x < b ? doux((x - a) / (b - a)) * (1 - r) : mix(1 - r, 1, borne((x - b) / (fin - b))));
+  const u = avance(t), v = Math.abs(avance(t + .008) - avance(t - .008)) / .016 * Math.abs(e.angle);
+  return { i, u, jj: e.jj - e.angle * (1 - u) / SIDERAL, lat: mix(e.lat0, e.lat, borne(u)), lon: e.lon, v, eclat: t < b ? borne(1 - (b - t) / .12) : Math.exp(-(t - b) / .24) };
+}
+const traits = ciel.lignes.map((l) => { const s = []; for (let i = 0; i + 3 < l.length; i += 2) s.push([l[i], l[i + 1], ((l[i + 2] - l[i] + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, l[i + 3] - l[i + 1]]); return s; });
+const hasard = traits.map((_, i) => (Math.sin(i * 78.233) * 43758.5453 % 1 + 1) % 1);
+const vives = [...ciel.mag.keys()].filter((i) => ciel.mag[i] < 3.7);
+
+/** Le disque du ciel pendant le film : filé d'étoiles quand il tourne, constellations qui se dessinent quand il s'arrête. */
+function disque(x, m, lignes, style, fond) {
+  const s = A.STYLES[style], { CX, CY, R } = A;
+  x.beginPath(); x.arc(CX, CY, R, 0, 7); x.fillStyle = fond || s.ciel; x.fill(); x.save(); x.clip();
+  x.imageSmoothingQuality = 'high'; x.drawImage(A.voieLactee(ciel, m.jj, m.lat, m.lon, 340), CX - R, CY - R, 2 * R, 2 * R);
+  x.strokeStyle = 'rgba(246,238,227,.13)'; x.lineWidth = .18;
+  for (const h of [30, 60]) { x.beginPath(); x.arc(CX, CY, R * Math.tan((90 - h) / 2 * RAD), 0, 7); x.stroke(); }
+  for (let a = 0; a < 180; a += 45) { const u = Math.sin(a * RAD) * R, v = Math.cos(a * RAD) * R; x.beginPath(); x.moveTo(CX - u, CY - v); x.lineTo(CX + u, CY + v); x.stroke(); }
+  const p = A.projection(m.jj, m.lat, m.lon), points = 1 - borne((m.v - 12) / 70), file = borne((m.v - 8) / 50);
+  if (lignes > 0) {
+    x.strokeStyle = `rgba(${s.ligne},.78)`; x.lineWidth = .42; x.lineCap = x.lineJoin = 'round';
+    traits.forEach((l, k) => { const q = borne((lignes * 1.6 - hasard[k] * .6)) * l.length;
+      l.forEach(([r0, d0, dr, dd], j) => { const f = borne(q - j); if (f <= 0) return; let trace = false; x.beginPath();
+        for (let n = 0; n <= 16; n++) { const [X, Y, alt] = p(r0 + dr * f * n / 16, d0 + dd * f * n / 16); if (alt > 0) x[trace ? 'lineTo' : 'moveTo'](CX + X * R, CY + Y * R); trace = alt > 0; } x.stroke(); }); });
+  }
+  if (file > 0) {                                                             // traînées : la position des étoiles vives dans les instants d'avant
+    const N = 14, long = Math.min(30, m.v * .17), sens = Math.sign(etapes[m.i].angle), P = Array.from({ length: N + 1 }, (_, k) => A.projection(m.jj - sens * long * k / N / SIDERAL, m.lat, m.lon));
+    const pos = vives.map((i) => P.map((f) => f(ciel.ra[i], ciel.dec[i]))); x.lineCap = 'butt';
+    for (let k = 0; k < N; k++) for (const [lo, hi, larg] of [[-9, 1.2, .95], [1.2, 2.5, .72], [2.5, 3.7, .5]]) {
+      x.beginPath(); vives.forEach((i, n) => { if (ciel.mag[i] < lo || ciel.mag[i] >= hi) return; const a = pos[n][k], b = pos[n][k + 1]; if (a[2] < -.05 && b[2] < -.05) return; x.moveTo(CX + a[0] * R, CY + a[1] * R); x.lineTo(CX + b[0] * R, CY + b[1] * R); });
+      x.lineWidth = larg; x.strokeStyle = `rgba(${s.etoile},${(file * .92 * Math.min(1, (N - k) / N * 1.5)).toFixed(3)})`; x.stroke();
+    }
+  }
+  if (points > 0) {
+    const seaux = new Map(), ec = m.eclat || 0; x.globalAlpha = points;
+    for (let i = 0; i < ciel.n; i++) { const [X0, Y0, alt] = p(ciel.ra[i], ciel.dec[i]); if (alt <= 0) continue;
+      const g = ciel.mag[i], r = Math.max(.1, 1.25 * 10 ** (-.15 * (g + 1))), X = CX + X0 * R, Y = CY + Y0 * R;
+      const halo = g < 2.2 ? .38 + .42 * ec : g < 3.6 ? .5 * ec : 0, rh = r * (3.4 + 5 * ec);
+      if (halo > .01) { const h = x.createRadialGradient(X, Y, 0, X, Y, rh); h.addColorStop(0, `rgba(${s.etoile},${halo.toFixed(3)})`); h.addColorStop(1, `rgba(${s.etoile},0)`); x.fillStyle = h; x.beginPath(); x.arc(X, Y, rh, 0, 7); x.fill(); }
+      const a = g <= 4.5 ? 20 : Math.round((1 - (g - 4.5) / 2.9 * .55) * 20); if (!seaux.has(a)) seaux.set(a, new Path2D()); const q = seaux.get(a); q.moveTo(X + r, Y); q.arc(X, Y, r, 0, 7); }
+    for (const [a, q] of seaux) { x.fillStyle = `rgba(${s.etoile},${a / 20})`; x.fill(q); }
+    x.globalAlpha = 1;
+  }
+  x.restore();
+}
+
+const L = 880, E = L / 297, HA = Math.round(L * 420 / 297), PX = 100, PY = 392;   // affiche à l'écran : un pixel pour un pixel
+const nouvelle = () => { const k = document.createElement('canvas'); k.width = L; k.height = HA; return k; };
+const tampon = nouvelle(), vue = nouvelle(), vue2 = nouvelle();
+function affiche(cible, i, m, lignes, u, fond) {                                   // u : part des textes déjà écrite
+  const e = etapes[i], x = tampon.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, L, HA); x.scale(E, E); disque(x, m, lignes, e.style, fond);
+  const reste = borne((u - .55) / .45), ecrits = borne(u / .7), ms = A.STYLES[e.style];
+  A.dessinerAffiche(cible, [[tampon, 1]], { noms: u > 0 ? A.propre(e.noms) : '', phrase: ' ', ligne: '', coord: '' }, e.style);
+  if (u > 0 && ecrits < 1) {                                                 // les prénoms s'écrivent de gauche à droite, déjà à leur place
+    const z = cible.getContext('2d'); z.font = 'italic 31px TrouvailleSerif'; const l = Math.min(240, z.measureText(A.propre(e.noms)).width) / 2 + 3, X = mix(A.CX - l - 16, A.CX + l, ecrits), g = z.createLinearGradient(X, 0, X + 16, 0);
+    g.addColorStop(0, ms.fond + '00'); g.addColorStop(1, ms.fond); z.fillStyle = g; z.fillRect(X, 298, 297 - X, 42);
+  }
+  const y = cible.getContext('2d'), s = ms; y.fillStyle = s.fond; y.globalAlpha = 1 - reste; y.fillRect(A.CX - 12, 358, 24, 3); y.globalAlpha = reste; y.textAlign = 'center'; y.fillStyle = s.texte; y.fontKerning = 'none';
+  y.font = '500 8.2px TrouvailleInter'; y.fillText(e.phrase, A.CX, 348); y.font = '500 6px TrouvailleInter'; y.fillText(e.ligne, A.CX, 373); y.fillStyle = s.second; y.font = '500 4.6px TrouvailleInter'; y.fillText(e.coord, A.CX, 384); y.globalAlpha = 1;
+}
+const finies = etapes.map((e, i) => { const k = nouvelle(); affiche(k, i, { i, jj: e.jj, lat: e.lat, lon: e.lon, v: 0 }, 1, 1); return k; });
+
+/* ---------- textes et champ ---------- */
+function ecrire(t, x, y, taille, couleur, alpha = 1, ancre = 'center') { c.globalAlpha = alpha; c.font = `500 ${taille}px TrouvailleInter`; c.letterSpacing = `${-.012 * taille}px`; c.textAlign = ancre; c.textBaseline = 'alphabetic'; c.fillStyle = couleur; c.fillText(t, x, y); const l = c.measureText(t).width; c.letterSpacing = '0px'; c.globalAlpha = 1; return l; }
+const TY = 296, TT = 68;
+function titre(t, couleur) {
+  const i = film.titres.findLastIndex(([a]) => t >= a), [debut, texte] = film.titres[i], avant = i ? film.titres[i - 1][1] : null, p = i ? io((t - debut) / .28) : 1;
+  c.save(); c.beginPath(); c.rect(0, TY - 66, W, 92); c.clip();
+  if (avant && p < 1) ecrire(avant, W / 2, TY - 92 * p, TT, couleur, texte ? 1 : 1 - p); if (texte) ecrire(texte, W / 2, TY + 92 * (1 - p), TT, couleur); c.restore();
+}
+function champ(t, m) {
+  const x = 150, y = 336, w = 780, h = 104; c.save(); c.shadowColor = 'rgba(42,24,15,.28)'; c.shadowBlur = 34; c.shadowOffsetY = 12; c.fillStyle = '#FFFBF4'; c.beginPath(); c.roundRect(x, y, w, h, 24); c.fill(); c.restore();
+  c.strokeStyle = 'rgba(59,36,24,.16)'; c.lineWidth = 2; c.beginPath(); c.roundRect(x + 1, y + 1, w - 2, h - 2, 23); c.stroke();
+  const i = etapes.findLastIndex((e) => t >= (e.efface ?? e.frappe[0])), e = etapes[i]; let ecrit = '', ville = '', av = 0, dernier = -1;
+  if (e && t < film.vide) {
+    if (t < e.frappe[0]) { const a = etapes[i - 1].date, u = borne((t - e.efface) / (e.frappe[0] - e.efface - .04)); ecrit = a.slice(0, Math.round(a.length * (1 - u))); dernier = t; }
+    else { const u = (t - e.frappe[0]) / (e.frappe[1] - e.frappe[0]); ecrit = e.date.slice(0, Math.floor(e.date.length * borne(u) + 1e-6)); dernier = Math.min(t, e.frappe[1]); ville = e.ville; av = sortie((t - e.frappe[1] - .02) / .3); }
+  } else if (e) { const a = e.horloge ? e.horloge + 'minuit' : e.date, u = borne((t - film.vide) / .16); ecrit = a.slice(0, Math.round(a.length * (1 - u))); dernier = Math.min(t, film.vide + .16); }
+  if (e?.horloge && t < film.vide || !e && etapes[0].horloge) {
+    const q = etapes[0], h = A.lireHeure(q.heure), min = ((h.h * 60 + h.min + Math.round((m.jj - q.jj) * 1440)) % 1440 + 1440) % 1440;
+    ecrit = q.horloge + (min ? A.heureCourte({ h: Math.floor(min / 60), min: min % 60 }) : 'minuit'); ville = q.ville; av = 1; dernier = t < q.tourne[1] ? t : q.tourne[1];
+  }
+  const l = ecrire(ecrit, x + 38, y + 71, 54, BRUN, 1, 'left');
+  if (ville && av > 0) ecrire(ville, x + w - 38 + 14 * (1 - av), y + 69, 40, SECOND, av, 'right');
+  if (t - dernier < .35 || Math.floor((t - Math.max(0, dernier)) / .45) % 2 === 0) { c.fillStyle = BRUN; c.fillRect(x + 38 + (ecrit ? l + 5 : 0), y + 25, 4, 56); }
+}
+
+function mur(a) {
+  if (a <= 0) return; c.globalAlpha = a; let g = c.createLinearGradient(0, 0, W * .5, H); g.addColorStop(0, '#EFE3D2'); g.addColorStop(1, '#D9C4A9'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(330, 620, 40, 420, 760, 1050); g.addColorStop(0, 'rgba(255,250,240,.75)'); g.addColorStop(1, 'rgba(255,250,240,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+}
+function poser(k, x, y, ech, alpha = 1, ombre = 1) {
+  const w = L * ech, h = HA * ech; c.save(); c.globalAlpha = alpha; c.imageSmoothingQuality = 'high';
+  if (ombre > 0) { c.shadowColor = `rgba(59,36,24,${.34 * ombre})`; c.shadowBlur = 46; c.shadowOffsetY = 22; } c.drawImage(k, x - w / 2, y - h / 2, w, h); c.restore();
+}
+
+/** Fond, affiche et titre dans les couleurs d'une étape. */
+function couche(i, t, m, lignes, ecrit, fini) {
+  const s = A.STYLES[etapes[i].style], k = i === m.i ? vue : vue2, e = etapes[m.i], a = etapes[m.i - 1];
+  affiche(k, i, m, lignes, ecrit, a && teinte(A.STYLES[a.style].ciel, A.STYLES[e.style].ciel, doux((t - e.tourne[0]) / (e.tourne[1] - e.tourne[0])))); c.fillStyle = s.fond; c.fillRect(0, 0, W, H); c.drawImage(k, PX, PY);
+  if (fini < 1 && ecrit > 0) { c.globalAlpha = 1 - fini; c.fillRect(0, PY + 293 * E, W, H); c.globalAlpha = 1; } titre(t, s.texte);
+}
+const OX = PX + A.CX * E, OY = PY + A.CY * E, OR = Math.hypot(Math.max(OX, W - OX), Math.max(OY, H - OY)) + 4;
+
+/** Dessine l'instant t (secondes) sur la toile de 1080 × 1920. */
+window.dessiner = (t) => {
+  const m = moment(t), e = etapes[m.i], suivante = etapes[m.i + 1], [r0, r1] = film.recul, k = io((t - r0) / (r1 - r0)); c.setTransform(1, 0, 0, 1, 0, 0);
+  const eteint = (x) => 1 - borne((t - x.tourne[0] + .16) / .16);                                          // les constellations s'effacent avant que le ciel tourne
+  let lignes = t < etapes[0].tourne[0] ? eteint(etapes[0]) : borne((t - e.tourne[1] + .12) / .75); if (suivante) lignes = Math.min(lignes, eteint(suivante));
+  const ecrit = borne((t - e.textes) / .55), fini = suivante ? 1 - borne((t - (suivante.efface ?? suivante.frappe[0])) / .2) : 1, onde = m.i ? mix(A.R * E, OR, io((t - e.tourne[0] - .1) / 1)) : OR;
+  if (k <= 0) {
+    if (onde < OR) couche(m.i - 1, t, m, lignes, 0, 1);
+    if (onde > A.R * E) { c.save(); if (onde < OR) { c.beginPath(); c.arc(OX, OY, onde, 0, 7); c.clip(); } couche(m.i, t, m, lignes, ecrit, fini); c.restore(); }
+  } else {
+    c.fillStyle = A.STYLES[e.style].fond; c.fillRect(0, 0, W, H); mur(borne((t - r0) / .3)); titre(t, BRUN);
+    (etapes.length > 2 ? [[0, -1], [1, 1]] : []).forEach(([j, cote], q) => { const g = sortie((t - r0 - .22 - .1 * q) / .75); if (g > 0) poser(finies[j], W / 2 + cote * mix(860, 318, g), 905, 385 / L, 1, g); });
+    poser(finies.at(-1), W / 2, mix(PY + HA / 2, 872, k), mix(1, (etapes.length > 2 ? 503 : 528) / L, k), 1, borne(k * 2));
+  }
+  if (t >= film.appel) {
+    const a = sortie((t - film.appel) / .35), y = 1336 + 18 * (1 - a), b = sortie((t - film.appel - .3) / .45); const texteAppel = film.appel_texte || 'Écris-la en commentaire', larg = (x, q) => { c.font = `500 ${x}px TrouvailleInter`; c.letterSpacing = `${-.012 * x}px`; const l = c.measureText(q).width; c.letterSpacing = '0px'; return l; };
+    const T = Math.min(56, 56 * 750 / larg(56, texteAppel)), l = larg(T, texteAppel), d = larg(T, texteAppel.split(' ').at(-1));   // jamais sous les boutons de TikTok
+    if (b > 0) { c.fillStyle = BLEU; c.fillRect(W / 2 + l / 2 - d - 8, y - .36 * T, (d + 16) * b, .54 * T); } ecrire(texteAppel, W / 2, y, T, BRUN, a);
+  }
+  if (t >= film.marque) { const a = sortie((t - film.marque) / .4), w = 330, h = w * 182 / 1016; c.globalAlpha = a; c.imageSmoothingQuality = 'high'; c.drawImage(logo, 100, 90, 1016, 182, W / 2 - w / 2, 1404 + 14 * (1 - a), w, h); c.globalAlpha = 1; }
+  champ(t, m);
+};
+window.infos = etapes.map((e) => ({ ligne: e.ligne, coord: e.coord, angle: Math.round(e.angle) }));
+window.pret = true;
+</script></body></html>

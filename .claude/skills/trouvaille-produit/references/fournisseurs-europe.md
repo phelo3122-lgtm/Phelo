@@ -36,7 +36,7 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
 - **TPOP** (tpop.com, imprimé en France) : offre gratuite, marque blanche. Affiche mate HT :
   A4 5 €, A3 8 €, A2 10,50 €, A1 15 €. Port France HT 3,95 €, puis 1,20 € par article en
   plus. Production 2 à 4 jours, livraison 2 à 3 jours ouvrés. Mugs et coussins : port
-  4,90 € HT, marge trop faible. Ses conditions traitent tout compte qui commande comme un
+  4,90 € HT, marge trop faible seuls, correcte ajoutés à une affiche (voir « Le même ciel sur un mug »). Ses conditions traitent tout compte qui commande comme un
   professionnel et peuvent demander un justificatif. À vérifier : l'application Shopify
   (une page de l'App Store la disait indisponible) ; les commandes à la main marchent.
 - **Printful** (Lettonie, Espagne) : aucun abonnement, application Shopify, mais plus cher
@@ -110,5 +110,22 @@ Bénéfice sans publicité, port et TVA compris, chez TPOP : body bébé à 24,9
 de 1 €, tote bag à 19,90 € = 1 €, mug cœur à 24,90 € = 5 €, housse de coussin à 29,90 € = 8,50 €. Printful :
 plaid sherpa à 59,90 € = environ 7 €. La variété doit donc venir d'AliExpress (stock en Europe), puis d'AW Dropship
 et de Globiz après le SIRET.
+
+### Le même ciel sur un mug, ajouté à l'affiche (idée du 30/12/2026, à proposer après l'ouverture)
+Le mug est fabriqué en France comme l'affiche, donc sans les 114 à 132 € par an d'emballages d'un produit venu
+d'ailleurs. Prix lus le 30/12 sur [le catalogue](https://www.tpop.com/products), [la page des ports](https://www.tpop.com/shipping)
+et [la page du mug cœur](https://www.tpop.com/en/products/ceramic-heart-shaped-mug) :
+
+| Objet | Prix HT | Coût livré TTC | Prix de vente | Bénéfice |
+|---|---|---|---|---|
+| Mug en céramique, dans la commande d'une affiche | 5,95 € | 9,72 € | 19,90 € | 7,11 € |
+| Mug à anse cœur (33 cl), dans la commande d'une affiche | 8,30 € | 12,54 € | 19,90 € | 4,30 € |
+| Mug à anse cœur, seul | 8,30 € | 15,84 € | 29,90 € | 9,16 € |
+| Coussin complet 40×40 cm, seul | 16,20 € | 25,32 € | 39,90 € | 8,13 € |
+| Body bébé, seul | 11,80 € | 17,75 € | 29,90 € | 7,25 € |
+
+Hypothèse à vérifier : le mug et l'affiche partent dans le même envoi, au port du plus cher (4,90 € HT) plus
+1,20 € HT. Avant une fiche, demander à TPOP : ce port groupé, la taille exacte d'impression (l'aide en ligne n'est
+pas lisible d'ici) et la **déclaration « contact alimentaire »** du mug.
 
 Ces prix bougent : les relire sur le site du fournisseur avant de créer une fiche.

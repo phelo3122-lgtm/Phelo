@@ -7,7 +7,7 @@ const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const EXEMPLE = { noms: 'Léa & Tom', phrase: 'Le soir où tout a commencé', date: '14 février 2025', heure: '21 h 30', ville: 'Paris, France' };
 const PARIS = { lieu: 'Paris', lat: 175872 / 3600, lon: 8456 / 3600, fuseau: 'Europe/Paris', pays: 'FR' };
-const STYLES = {
+export const STYLES = {
   brun: { fond: '#3B2418', ciel: '#2A180F', bord: '#F6EEE3', etoile: '255,249,239', ligne: '156,196,232', texte: '#F6EEE3', second: '#CDB9A3', trait: '#9CC4E8' },
   creme: { fond: '#F6EEE3', ciel: '#3B2418', bord: '#3B2418', etoile: '255,249,239', ligne: '156,196,232', texte: '#3B2418', second: '#6B4F3A', trait: '#3B2418' },
   bleu: { fond: '#9CC4E8', ciel: '#3B2418', bord: '#3B2418', etoile: '255,249,239', ligne: '156,196,232', texte: '#3B2418', second: '#4A3022', trait: '#3B2418' },
@@ -160,7 +160,7 @@ function tempsSideral(jj, lon) {
 }
 
 /** Renvoie une fonction (ascension droite, déclinaison en radians, J2000) → [x, y, hauteur], rayon 1 = horizon. */
-function projection(jj, lat, lon) {
+export function projection(jj, lat, lon) {
   const { zeta, z, theta } = precession(jj), ts = tempsSideral(jj, lon), phi = lat * RAD;
   const ct = Math.cos(theta), st = Math.sin(theta), cp = Math.cos(phi), sp = Math.sin(phi);
   return (ra, dec) => {
@@ -187,9 +187,9 @@ export function ouvrirCiel(d) {
 }
 
 /* ---------- dessin, en millimètres sur un A3 (297 × 420) ---------- */
-const CX = 148.5, CY = 158, R = 122;
+export const CX = 148.5, CY = 158, R = 122;
 
-function voieLactee(ciel, jj, lat, lon, n) {
+export function voieLactee(ciel, jj, lat, lon, n) {
   const { l: L, h: H, d } = ciel.lactee, ts = tempsSideral(jj, lon), phi = lat * RAD, cp = Math.cos(phi), sp = Math.sin(phi);
   const toile = document.createElement('canvas'); toile.width = toile.height = n;
   const c = toile.getContext('2d'), im = c.createImageData(n, n), px = im.data;

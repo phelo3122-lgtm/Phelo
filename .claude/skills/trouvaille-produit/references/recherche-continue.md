@@ -9,7 +9,10 @@ L'utilisateur teste la boutique avec **la carte du ciel seule**, pour dépenser 
 (voir `trouvaille-ventes/references/frais.md`). À chaque passage, dans cet ordre :
 1. Ce qui bloque l'ouverture (visée avant le 15 janvier) : avancer ce que Claude peut faire seul, et
    rappeler à l'utilisateur **une seule** chose à faire.
-2. Les vidéos TikTok de la carte du ciel (skill `trouvaille-video`) : le test n'a pas de budget pub.
+2. Les vidéos TikTok de la carte du ciel (skill `trouvaille-video`) : le test n'a pas de budget pub. L'outil
+   `film_dates.mjs` en fait une en une minute à partir d'un petit fichier JSON. Envoyées le 30/12 : le ciel du
+   31 décembre et « Donne-moi une date ». À faire ensuite : une naissance, la Saint-Valentin (dernière commande sûre :
+   28 janvier), puis des réponses en vidéo aux dates écrites en commentaire.
 3. La recherche de produits, avec une règle en plus : **fabriqué et emballé en France d'abord**. Un produit
    qui part d'un autre pays, même d'Europe, ajoute 114 à 132 € par an pour les emballages : il reste en
    Brouillon, et ce coût est dit à l'utilisateur en même temps que le bénéfice.
