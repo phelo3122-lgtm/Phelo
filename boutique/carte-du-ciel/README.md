@@ -72,6 +72,8 @@ python3 carte_du_ciel.py … --photo photo.jpg --disposition centre --cadrage 0.
 - `photo_exemple.py` dessine la fausse photo de couple des exemples : aucune vraie personne.
 - Une photo de client est une donnée personnelle : jamais dans ce dépôt, effacée après l'impression.
 
+**La plus belle version** : la photo peinte à l'aquarelle devant le ciel, voir [portrait/](portrait/README.md) (animaux).
+
 **Pas encore proposé sur la fiche** (27/12/2026). Pour recevoir la photo, il faut un champ fichier
 `properties[Photo]` dans le formulaire du produit : Shopify le permet
 ([page produit](https://shopify.dev/docs/storefronts/themes/architecture/templates/product/overview),
