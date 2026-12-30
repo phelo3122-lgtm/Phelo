@@ -80,6 +80,7 @@ Relevé le 30/12/2026, dans des résultats de recherche et l'étude AliExpress d
 Aucune de ces boutiques n'a été vue avec le vrai ciel derrière l'animal.
 
 ## Vie privée
-Une photo de client est une donnée personnelle : jamais dans ce dépôt, jamais dans un service en ligne. Nos copies sont
+Une photo de client est une donnée personnelle : jamais dans ce dépôt, jamais publiée, jamais donnée à un générateur
+d'images en ligne. Nos copies sont
 supprimées après la livraison. **Celle jointe à la commande reste chez Shopify** : la page du produit le dit, ne pas promettre
 qu'elle est effacée.
