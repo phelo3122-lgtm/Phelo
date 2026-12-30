@@ -8,7 +8,8 @@ C'est lui qui crée le compte et qui publie. Une étape par message.
 1. TikTok → **Profil** → toucher le nom en haut → **Ajouter un compte** → **S'inscrire**. Vraie date de naissance.
 2. **Modifier le profil** :
    - photo : `boutique/marque/trouvaille-carre-brun.png` (lisible en rond, même en petit), à envoyer dans la discussion ;
-   - nom : Trouvaille ; nom d'utilisateur au choix, court, sans date de naissance ni nom de famille ;
+   - nom : Trouvaille ; nom d'utilisateur conseillé : `trouvaille.cadeaux` (aucun compte à ce nom le 30/12/2026, comme
+     `trouvaille.boutique` et `trouvaille.etoiles` ; `trouvaille.shop` est pris). Jamais de date de naissance ni de nom de famille ;
    - bio (80 caractères au plus) : « Donne-moi une date, je te montre le vrai ciel de ce soir-là ✨ ».
 3. S'il ne veut pas que ses contacts tombent dessus : **Paramètres et confidentialité** → **Confidentialité** →
    **Suggérer ton compte à d'autres personnes** → tout couper.
@@ -18,6 +19,25 @@ C'est lui qui crée le compte et qui publie. Une étape par message.
 - **Contenu généré par l'IA** : oui (voix IA, images de synthèse) ;
 - **Divulguer le contenu** → **Votre marque** : oui, c'est notre propre boutique ;
 - pas de musique connue : seulement la bibliothèque commerciale, ou rien.
+
+## Laisser Claude publier : Buffer (gratuit, trouvé le 30/12/2026)
+Claude ne peut pas créer le compte TikTok : TikTok envoie un code sur le téléphone ou l'e-mail. Ensuite, il peut publier à la place de
+l'utilisateur avec Buffer, un connecteur officiel de Claude, [inclus dans le forfait gratuit](https://buffer.com/mcp). Une étape par
+message :
+1. Compte TikTok créé, puis passé en compte entreprise (gratuit) : l'[aide de
+   Buffer](https://support.buffer.com/articles/using-tiktok-with-buffer-oGEroY9Of2) le demande, [une autre page](https://buffer.com/tiktok)
+   dit que non. Essayer d'abord sans.
+2. L'utilisateur crée un compte gratuit sur buffer.com et y ajoute TikTok.
+3. Il branche Buffer à Claude : carte à toucher dans la discussion (`SuggestConnectors`, `9e536e6c-e8bf-42be-bea4-ef8e02c4d848`) ou
+   https://claude.ai/customize/connectors.
+4. Claude programme la vidéo **après un « oui »** : légende, heure, case
+   [« AI-generated »](https://support.buffer.com/articles/flagging-posts-as-ai-generated-in-buffer-V7jAnzYJ5n) cochée. Jamais de
+   publication sans accord, ni de réponse automatique aux commentaires.
+
+Forfait gratuit, d'après des extraits : 3 réseaux, 10 publications en attente par réseau. La vidéo peut être
+[envoyée directement](https://buffer.com/resources/api-media-uploads/) depuis le 15/12/2026. À vérifier au premier essai : la mention
+« Votre marque » dans Buffer. Si elle manque, l'ajouter dans TikTok ou publier cette vidéo à la main. Metricool marche aussi
+[en gratuit](https://help.metricool.com/en/article/mcp-limits-and-plan-requirements-h72jg/), en secours.
 
 ## Le lien vers la boutique (à l'ouverture, pas avant)
 - Regarder d'abord dans **Modifier le profil** s'il y a une case **Site web**. Les guides se contredisent :
