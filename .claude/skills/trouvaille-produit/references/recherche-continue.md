@@ -24,13 +24,20 @@ L'utilisateur teste la boutique avec **la carte du ciel seule**, pour dépenser 
 | Claude (tâche programmée) | lundi, mercredi, vendredi | contrôle les résultats, crée 2 fiches au plus, note chaque décision |
 | L'utilisateur | quand il veut | regarde les brouillons, dit oui ou non, active après le SIRET |
 
-Le robot a besoin d'une clé : `CJ_API_KEY` (branchée le 28/12/2026) ou les clés AliExpress. Sans clé,
-il ne fait rien et n'invente rien.
+Le robot a deux accès : CJ (branché le 28/12/2026) et AliExpress (branché le 30/12/2026). Si l'un tombe en
+panne, l'autre continue ; `bilan.pannes` dans `produits.json` le dit.
 
 ## Deux questions séparées : quoi vendre, et où l'acheter
-**Quoi vendre : le radar.** `radar.json` donne les 40 objets repris par le plus de boutiques sur CJ, avec leur
-progression sur une semaine. Ce sont des idées. La plupart partent de Chine : ne pas les importer tels quels
-(voir « Chine » dans `fournisseurs-europe.md`).
+**Quoi vendre : le radar.** `radar.json` donne deux listes d'idées, avec leur progression sur une semaine :
+- `aliexpress` : les 40 objets que les clients **achètent** le plus, avec les vraies ventes des 30 derniers jours,
+  le prix et les avis. C'est la meilleure preuve de demande : la regarder en premier ;
+- `produits` : les 40 objets repris par le plus de **boutiques** sur CJ (combien de vendeurs y croient).
+
+Un objet présent dans les deux listes, ou qui monte vite, passe devant. La plupart partent de Chine : ne pas les
+importer tels quels (voir « Chine » dans `fournisseurs-europe.md`), mais chercher le même genre d'objet fabriqué
+en France ou en stock en Europe. L'accès de base d'AliExpress ne dit pas le pays de départ, et son réglage
+« livré en 3 jours » ne prouve rien (il renvoie les mêmes produits). Pour savoir si l'autorisation « Advanced API »
+est arrivée : lancer `controler-aliexpress.yml`, puis lire `aliexpress-controle.json` dans la branche `resultats`.
 
 **Où l'acheter sans douane**, dans cet ordre :
 1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Les deux vraies recherches du
@@ -123,7 +130,7 @@ Une fiche peut attendre en Brouillon sans eux, mais **ne jamais proposer d'activ
 
 ## Sans clé
 Ne pas remplir la boutique d'affiches. Un passage utile :
-- vérifier si la clé CJ ou AliExpress est arrivée (`gh api repos/{owner}/{repo}/actions/runs`, étape
+- vérifier si une clé est de nouveau branchée (`gh api repos/{owner}/{repo}/actions/runs`, étape
   « Chercher les meilleures ventes ») ;
 - améliorer une fiche déjà créée ou préparer un visuel ;
 - rappeler la clé manquante **une fois par semaine au plus**, en une phrase.
@@ -141,6 +148,7 @@ CJ est retenu, une petite commande d'essai suffit à garder l'accès. C'est l'ut
 - Ne pas contourner un site qui refuse les robots (pages AliExpress, pages CJ).
 - Ne pas écrire « meilleure vente » sur une fiche sans chiffre qui le prouve.
 - CJ ne donne pas les ventes : seulement le nombre de boutiques qui vendent le produit. Le dire ainsi.
+- Les ventes d'AliExpress sont mondiales, pas françaises. Le dire ainsi.
 
 ## Ce que montrent les boutiques de cadeaux (28/12/2026)
 Aucun classement indépendant n'a été trouvé : ces pages disent ce que chaque boutique met en avant.
