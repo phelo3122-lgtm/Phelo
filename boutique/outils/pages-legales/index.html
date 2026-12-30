@@ -120,7 +120,8 @@ footer a{color:inherit}
     <p class="aide">Textes relus le 30 décembre 2026. Ce n'est pas un avis d'avocat.</p>
     <ul>
       <li><a href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614">Mentions légales : nom, adresse, téléphone, RCS et hébergeur</a></li>
-      <li><a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045981314">Encadré obligatoire sur les garanties, repris mot pour mot</a></li>
+      <li><a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045981314">Encadré obligatoire sur les garanties d'un objet, repris mot pour mot</a></li>
+      <li><a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045981318">Encadré obligatoire sur les garanties d'un fichier, repris mot pour mot</a></li>
       <li><a href="https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006069565/LEGISCTA000032221365/">Droit de changer d'avis et articles personnalisés</a></li>
       <li><a href="https://www.weblex.fr/weblex-actualite/tva-et-cibs-rendez-vous-en-2027">Nouvelle phrase sur la TVA à partir du 1er janvier 2027</a></li>
       <li><a href="https://www.economie.gouv.fr/mediation-conso">Médiateur de la consommation</a></li>
@@ -136,9 +137,9 @@ const $ = i => document.getElementById(i);
 const CHAMPS = {nom:'NOM', siret:'SIRET', ville:'VILLE DU GREFFE', adresse:'ADRESSE', email:'E-MAIL', tel:'TÉLÉPHONE', mediateur:'MÉDIATEUR'};
 const NOMS = {nom:'ton nom', siret:'ton SIRET', ville:'la ville du RCS', adresse:'ton adresse', email:'ton e-mail', tel:'ton téléphone', mediateur:'le médiateur'};
 const TEXTES = [
-  {id:'retours', titre:'Politique de retour et de remboursement', quoi:"Ce qui se passe si l'affiche est abîmée, et pourquoi une carte personnalisée ne se retourne pas.", fichier:'textes/2-politique-remboursement.txt'},
+  {id:'retours', titre:'Politique de retour et de remboursement', quoi:"Ce qui se passe si l'affiche est abîmée ou si un fichier ne s'ouvre pas, et pourquoi un article personnalisé ne se retourne pas.", fichier:'textes/2-politique-remboursement.txt'},
   {id:'service', titre:'Conditions de service', quoi:'Tes conditions de vente complètes, avec les garanties et le médiateur.', fichier:'textes/3-conditions-generales-de-vente.txt'},
-  {id:'livraison', titre:"Politique d'expédition", quoi:'Les délais, le suivi et les colis perdus.', fichier:'textes/1-politique-expedition.txt'},
+  {id:'livraison', titre:"Politique d'expédition", quoi:'Les délais, le suivi, les colis perdus et les fichiers envoyés par e-mail.', fichier:'textes/1-politique-expedition.txt'},
   {id:'coordonnees', titre:'Coordonnées', quoi:'Seulement si tu vois cette case dans Politiques.', fichier:'textes/5-coordonnees.txt'},
   {id:'mentions', titre:'Mentions légales', quoi:'Qui tient la boutique et qui héberge le site.', fichier:'textes/4-mentions-legales.txt'},
 ];

@@ -99,6 +99,9 @@ Joindre `[numéro]-apercu.jpg`. Ne rien commander chez l'imprimeur avant le « o
 > Belle journée,
 > L'équipe Trouvaille
 
+**Commande « Fichier à imprimer »** : remplacer la ligne « Oui » par « Oui : répondez « oui » et je vous envoie vos
+fichiers sous 48 h, sans le mot « aperçu ». », et « imprimés » par « écrits ».
+
 ## 10. Portrait d'animal : la photo ne suffit pas
 Photo floue, trop sombre, trop petite ou oreilles coupées : mieux vaut en demander une
 autre que d'envoyer un portrait raté.
@@ -132,3 +135,49 @@ rembourser, c'est écrit dans les conditions de vente.
 
 Un animal qui n'est plus là : écrire « un beau souvenir de [nom] » plutôt que
 « est prêt 🐾 », et pas d'emoji.
+
+## 13. Carte du ciel en fichier : l'envoi (sous 48 h)
+Avant : la commande doit contenir « Accord » **et** « Vérification » (cases cochées par le client). Sans « Accord », ne rien
+envoyer : écrire au client, sinon il garde 14 jours pour se faire rembourser un fichier qu'il a déjà.
+Joindre les 3 fichiers `[numéro]-carte-du-ciel`. Ne jamais enlever le paragraphe « Comme vous l'avez demandé » : c'est la
+confirmation demandée par la loi. Ensuite, dans Shopify : ouvrir la commande → **Marquer comme traitée**.
+> Objet : Votre carte du ciel est prête ✨
+>
+> Bonjour [Prénom],
+> Voici le vrai ciel du [date] à [ville], en pièce jointe :
+> - le PDF A4, pour une affiche de 21 × 30 cm ;
+> - le PDF A3, pour une affiche de 30 × 42 cm ;
+> - l'image JPG, pour une boutique photo ou pour votre téléphone.
+>
+> Pour l'imprimer, le plus beau : un centre de copie ou une boutique photo, sur papier mat épais (200 à 250 g/m²), en
+> taille réelle. Sur une imprimante de maison, un petit bord blanc est normal, et le fond foncé utilise beaucoup d'encre.
+>
+> Une faute de frappe, ou un fichier qui ne s'ouvre pas ? Répondez à ce message, je vous en renvoie un bon.
+>
+> Comme vous l'avez demandé en commandant, votre fichier a été préparé et envoyé avant la fin du délai de rétractation de
+> 14 jours, et vous avez reconnu perdre ce droit pour ce contenu numérique (article L221-28, 13° du Code de la
+> consommation).
+>
+> Belle journée,
+> L'équipe Trouvaille
+
+## 14. Portrait d'animal en fichier : l'envoi (sous 48 h après le « oui »)
+Mêmes règles que le message 13. Joindre les 3 fichiers `[numéro]-portrait`, sans le mot « aperçu ».
+> Objet : Le portrait de [nom de l'animal] est à vous 🐾
+>
+> Bonjour [Prénom],
+> Merci pour votre « oui » ! Voici le portrait de [nom de l'animal], en pièce jointe :
+> - le PDF A4, pour une affiche de 21 × 30 cm ;
+> - le PDF A3, pour une affiche de 30 × 42 cm ;
+> - l'image JPG, pour une boutique photo ou pour votre téléphone.
+>
+> Pour l'imprimer, le plus beau : un centre de copie ou une boutique photo, sur papier mat épais (200 à 250 g/m²), en
+> taille réelle. Sur une imprimante de maison, un petit bord blanc est normal.
+>
+> Un fichier qui ne s'ouvre pas ? Répondez à ce message, je vous en renvoie un bon.
+>
+> Comme vous l'avez demandé en commandant, votre portrait a été préparé avant la fin du délai de rétractation de 14 jours,
+> et vous avez reconnu perdre ce droit pour ce contenu numérique (article L221-28, 13° du Code de la consommation).
+>
+> Belle journée,
+> L'équipe Trouvaille

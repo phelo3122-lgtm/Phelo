@@ -26,6 +26,10 @@ inventés, cadre et mur en images de synthèse.*
    **Rien n'est commandé chez l'imprimeur avant son « oui » écrit** : un refus ne coûte alors que les frais de carte.
 6. Après la livraison, supprimer nos copies de la photo et des deux fichiers.
 
+**Commande « Fichier à imprimer »** : même chose avec `--taille "Fichier à imprimer"`. L'aperçu porte alors le mot « aperçu »
+en travers de l'image (sinon le client aurait déjà tout), et trois fichiers sortent : `1001-portrait-A4.pdf`,
+`1001-portrait-A3.pdf` et `1001-portrait.jpg`. Les envoyer seulement après le « oui », avec le message 14.
+
 Première installation : `pip install numpy pillow opencv-python-headless numba onnxruntime`. Un seul portrait à la fois :
 la découpe demande environ 8 Go de mémoire. Rien n'est envoyé ailleurs : le modèle de découpe (224 Mo, licence MIT) se
 télécharge une seule fois, son empreinte est vérifiée, et tout est calculé sur place.
@@ -59,7 +63,9 @@ l'A3 et l'A2 elle est agrandie, et les textes sont redessinés nets. A2 essayé 
    de photo ni de date.
 2. **Commande d'essai sur la boutique** : vérifier que la photo arrive bien dans la commande. L'envoi du fichier dépend de
    Shopify et n'a pu être essayé que sur une copie de la page.
-3. **Affiche d'essai imprimée** : les violets sombres peuvent sortir plus ternes sur papier mat.
+3. **Pas d'affiche d'essai** : l'utilisateur ne peut pas avancer d'argent (30/12/2026). On ouvre donc avec le format « Fichier à
+   imprimer ». Les tailles imprimées viennent ensuite, et la première vraie commande dit ce que valent les couleurs : les
+   violets sombres peuvent sortir plus ternes sur papier mat.
 4. Mieux : remplacer les exemples par un vrai animal de l'entourage, avec accord. Les photos actuelles sont libres pour
    un usage commercial (CC BY 2.0) et leurs auteurs sont cités dans la description du produit : ne pas enlever cette ligne.
 5. Deux affiches personnalisées en vente au maximum : la carte du ciel et celle-ci. L'affiche de naissance attend.
@@ -78,6 +84,7 @@ Relevé le 30/12/2026, dans des résultats de recherche et l'étude AliExpress d
 | 21 × 30 cm | 29,90 € | 10,74 € | 14,26 € |
 | 30 × 42 cm | 39,90 € | 14,34 € | 19,12 € |
 | 42 × 59 cm | 49,90 € | 17,34 € | 24,58 € |
+| Fichier à imprimer | 17,90 € | 0 € | environ 13,27 € |
 
 Aucune de ces boutiques n'a été vue avec le vrai ciel derrière l'animal.
 

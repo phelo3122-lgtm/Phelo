@@ -35,6 +35,14 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
   - **Rétractation** : 14 jours et formulaire type ; exclue pour la carte du ciel
     (article L221-28), à condition de le dire avant l'achat.
   - **Médiateur** : nom, adresse et site, seulement une fois la convention signée.
+  - **Fichier à imprimer** (contenu numérique, ajouté le 30/12/2026) :
+    - Pas de rétractation seulement si les trois conditions de l'article L221-28, 13° sont réunies : le client demande avant
+      de payer que ça commence tout de suite, il reconnaît perdre son droit, et on le lui **confirme par e-mail**. Les deux
+      cases de la page (`boutique/fichier-a-imprimer/`) écrivent « Accord » dans la commande, les messages 13 et 14 de
+      `service-client.md` confirment. Une commande sans « Accord » : ne rien envoyer avant d'avoir écrit au client.
+    - Deuxième [encadré officiel](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045981318) dans les CGV (annexe à
+      l'article D. 211-3), mot pour mot, à côté de celui des objets.
+    - La notice européenne parle seulement des biens : la page la cache quand le format « Fichier » est choisi.
 - [ ] **Notice européenne sur la garantie légale** : obligatoire depuis le 27/09/2026 pour
       tous les vendeurs, en ligne aussi
       ([économie.gouv.fr](https://www.economie.gouv.fr/node/3243617)). Fichier officiel français
@@ -110,6 +118,10 @@ les plateformes publicitaires, et risquent une saisie en douane.
 - Cotisations vente de marchandises : environ 12,3 % du chiffre d'affaires, plus
   0,1 % de formation professionnelle. L'ACRE réduit ce taux la 1re année : elle se
   demande dans les 60 jours après le début d'activité (01/01/2027, donc avant fin février).
+- **Fichier vendu par e-mail** : sans doute une prestation de services, donc environ 21,2 % au lieu de 12,4 % (15,9 % avec
+  l'ACRE), d'après un [guide](https://copeps.fr/actualites/vente-produit-numerique-urssaf/). Pas de position officielle
+  trouvée : poser la question à l'Urssaf (messagerie du compte, gratuit) en même temps que l'ACRE. Les marges affichées
+  prennent déjà le taux le plus cher.
 - Le chiffre d'affaires, c'est ce que paient les clients, pas le bénéfice. Le
   prix d'achat AliExpress n'est pas déduit.
 - Tenir un **livre des recettes** (export mensuel des commandes Shopify) et un

@@ -214,3 +214,18 @@ depuis le 26/12) :
   `trouvaille-video/references/film-aquarelle.md`. Deux films verticaux pour TikTok (chien et chaton) envoyés à l'utilisateur, à
   publier à partir de l'ouverture : textes et jours dans `boutique/produits/portrait-animal/videos/legendes.md`.
 - Thème en ligne et copie : rien de changé.
+
+## 30/12/2026 (19 h) : format « Fichier à imprimer », pour ne rien avancer
+
+L'utilisateur a refusé le colis d'essai : pas d'argent à avancer. Les deux affiches se vendent donc aussi en fichier, sans coût ni
+imprimeur (mode d'emploi : `boutique/fichier-a-imprimer/README.md`).
+- **Les deux brouillons** : le choix « Taille » s'appelle maintenant « Format » ; 3 variantes de plus chacun, 12,90 € (carte du ciel)
+  et 17,90 € (portrait), coût 0, sans livraison ; un visuel et les textes de la description. Relus : toujours en brouillon, 9 anciennes
+  variantes au même prix, tous les médias prêts.
+- **Copie du thème seulement** : 3 fichiers de plus (`assets/selon-format.js`, `blocks/selon-format.liquid`,
+  `blocks/accord-client.liquid`), les deux modèles de page, l'accueil et le bandeau. Textes, cases à cocher et garantie changent avec
+  le format. Essayé sur la vraie page enregistrée, téléphone et ordinateur, dans les deux sens. Contrôle Shopify : 0 erreur.
+- La copie a maintenant 18 fichiers de plus que le thème en ligne et 4 différents. Le thème en ligne n'a pas bougé depuis le 26/12.
+- **Textes légaux** : partie « Fichier à imprimer » dans la livraison, les retours et les CGV, avec le deuxième encadré officiel. Page
+  privée « Tes pages légales » mise à jour. Messages clients 13 et 14.
+- **Pas encore vérifié** : une vraie commande d'un fichier (e-mail de confirmation, commande sans adresse de livraison).

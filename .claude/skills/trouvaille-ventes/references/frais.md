@@ -14,7 +14,7 @@ Prix lus dans des extraits de recherche : les relire sur le site au moment de pa
 | TVA sur Shopify | 20 % en plus (36 € → 43,20 €), à déclarer soi-même : Shopify facture depuis l'Irlande. Demander un numéro de TVA intracommunautaire au service des impôts ([règle](https://entreprendre.service-public.gouv.fr/vosdroits/F37527?lang=en)) | chaque mois |
 | Médiateur de la consommation | contrats de 3 ans, payés une fois. [SMP](https://www.mediateur-consommation-smp.fr/grille-tarifaire/) : 30 € TTC sous 60 000 € de ventes, puis 180 € TTC par dossier simple. [CM2C](https://www.cm2c.net/tarifs.php) : 48 €, puis 36 € par dossier à distance. SMP est sur la [liste officielle](https://www.economie.gouv.fr/mediation-conso) (vérifié le 30/12/2026). Sa grille affiche aussi « 25 € HT par an » : relire le montant avant de payer | avant d'ouvrir |
 | Emballages (Citeo ou Léko) | **0 €** pour un produit acheté déjà emballé en France, ou fabriqué en France pour une micro-entreprise : le fournisseur cotise ([analyse](https://projetcelsius.com/blog/citeo-adhesion-obligatoire/), à faire confirmer par écrit). Produit venu d'un autre pays : [Citeo](https://clients-cms.citeo.com/uploads/guide_du_tarif_des_emballages_menagers_2026_f9e4c5b4e6.pdf) 110 € HT ou [Léko](https://www.leko-organisme.fr/wp-content/uploads/Bareme-Leko-Emballage-et-Papiers-2026-14.11.2025.pdf) 95 € HT par an | avant de vendre ce produit |
-| Urssaf | environ 12,4 % des ventes, un quart de moins avec l'ACRE la 1re année | chaque trimestre |
+| Urssaf | environ 12,4 % des ventes, un quart de moins avec l'ACRE la 1re année ; sans doute 21,2 % pour un fichier vendu par e-mail (à confirmer, voir `legal.md`) | chaque trimestre |
 | Paiement par carte | 1,5 % + 0,25 € (les calculs de marge prennent 3 % + 0,30 €) | à chaque vente |
 | Factures électroniques | 0 € : choisir une plateforme agréée gratuite pour les recevoir ([obligation](https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises)) ; émission et déclaration des ventes à partir du 1er septembre 2027 | avant d'ouvrir |
 
@@ -26,7 +26,7 @@ Prix lus dans des extraits de recherche : les relire sur le site au moment de pa
 - CFE : 0 € l'année de création, puis 0 € jusqu'à 5 000 € de ventes par an.
 
 ## Facultatif
-Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 €), nom de domaine (10 à 15 € par an), publicité.
+Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 € ; refusé le 30/12/2026, ne pas le reproposer), nom de domaine (10 à 15 € par an), publicité.
 
 ## À dire avant, même sans frais
 - **Adresse visible** : TPOP écrit l'adresse du vendeur sur les colis ([conditions](https://www.tpop.com/terms), partie VI),
@@ -54,10 +54,26 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 €), nom de domaine (10 à 15 �
   pas, et Shopify garde les versements tant qu'un compte est
   [suspendu](https://help.shopify.com/fr/manual/payments/shopify-payments/payouts/account-holds).
 
-## Le test : carte du ciel seule, jusqu'à la mi-mars 2027
-Accord donné par l'utilisateur le 29/12/2026.
-- Perte sans aucune vente : environ **45 €** (médiateur 30 €, carte d'essai 11 €, Shopify 4 €).
-  3 à 5 cartes vendues remboursent tout.
-- Après la mi-mars, il faut 3 à 5 cartes par mois pour couvrir Shopify à 43 €. Sinon, couper **avant** le
-  changement de prix. Un rappel est programmé le 1er mars.
-- Ne rien ajouter qui coûte de l'argent pendant le test sans l'annoncer d'abord avec son prix.
+## Le test : carte du ciel et portrait d'animal, jusqu'à la mi-mars 2027
+Accord donné par l'utilisateur le 29/12/2026. Le 30/12, il a refusé le colis d'essai : **pas d'argent à avancer**, tout doit
+d'abord en rapporter. Ne plus proposer une dépense qui n'est pas obligatoire, et pour chaque dépense dire qui paie, quand, et
+combien de temps avant d'être remboursé.
+
+| Étape, dans l'ordre | À payer | Quand |
+|---|---|---|
+| Vidéos TikTok, page de la boutique, brouillons | 0 € | maintenant |
+| Médiateur (SMP) | 30 € une fois, pour 3 ans | seulement si les vidéos intéressent des gens, juste avant la première vente |
+| Vendre le **fichier à imprimer** (12,90 € et 17,90 €) | 0 € | dès l'ouverture |
+| Vendre l'**affiche imprimée** | 10,74 à 17,34 € par affiche, payés à TPOP sous 24 h | quand 11 à 22 € sont de côté |
+| Shopify | 1 € par mois jusqu'à la mi-mars, puis 43,20 € | chaque mois |
+
+- Perte sans aucune vente : **4 €** de Shopify, ou **34 €** avec le médiateur. 4 fichiers vendus remboursent tout.
+- **Avance d'une affiche imprimée : environ une semaine.** Shopify verse l'argent d'une vente après 3 jours ouvrés, jusqu'à 5
+  pour une boutique neuve, puis la banque prend 1 à 3 jours ; versement à partir de 10 € (extraits de l'aide de Shopify,
+  30/12/2026). Le fichier à imprimer n'a rien à avancer : c'est pour ça qu'il passe en premier.
+- Pas de médiateur gratuit trouvé (cherché de nouveau le 30/12/2026). CM2C coûte 18 € de plus que SMP mais 36 € par dossier au lieu
+  de 180 € : à préférer seulement si les litiges deviennent probables.
+- Sans affiche d'essai, la qualité d'impression se découvre avec la première vraie commande : la relire avec soin, et
+  demander une photo au client.
+- Après la mi-mars, il faut environ 5 fichiers ou 3 à 5 affiches par mois pour couvrir Shopify à 43 €. Sinon, couper **avant**
+  le changement de prix. Un rappel est programmé le 1er mars.

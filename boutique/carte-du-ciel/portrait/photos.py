@@ -109,7 +109,8 @@ def main(affiches, photos, sortie):
               scene.detail(brun, s / "7-portrait-animal-details.jpg", .52, .405, ("Son regard,", "*façon aquarelle*"), .46),
               scene.tailles(violet, s / "8-portrait-animal-tailles.jpg", FORMATS),
               quelle_photo([(berger, True, "Toute la tête, bien nette"), (chaton, True, "De jour, à sa hauteur"),
-                            (coupe, False, "Oreilles coupées"), (ratee, False, "Floue ou trop sombre")], s / "10-portrait-animal-quelle-photo.jpg")]
+                            (coupe, False, "Oreilles coupées"), (ratee, False, "Floue ou trop sombre")], s / "10-portrait-animal-quelle-photo.jpg"),
+              scene.fichier(violet, s / "11-portrait-animal-fichier.jpg", ("Votre portrait", "est prêt"), "portrait", "après votre oui")]
     for image, chemin in faites:
         image.save(chemin, quality=90)
         print("✅", chemin.name, image.size)

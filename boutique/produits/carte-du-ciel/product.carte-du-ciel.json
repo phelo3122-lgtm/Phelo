@@ -548,7 +548,7 @@
                       "settings": {
                         "texte_affiche": "<p>Cette affiche est fabriquée avec vos informations : elle ne peut pas être retournée pour un simple changement d'avis (article L221-28 du Code de la consommation). Si elle arrive abîmée ou avec une erreur de notre part, envoyez-nous une photo : on la remplace.</p>",
                         "icone_affiche": "none",
-                        "texte_fichier": "<p>Votre fichier est préparé tout de suite, à votre demande : vous ne pouvez pas l'annuler pour un simple changement d'avis (article L221-28 du Code de la consommation).</p><p>Il ne s'ouvre pas, ou il y a une erreur de notre part ? Écrivez-nous : on vous en renvoie un bon, sans frais.</p>",
+                        "texte_fichier": "<p>Votre fichier est préparé tout de suite, à votre demande : vous ne pouvez pas l'annuler pour un simple changement d'avis (article L221-28 du Code de la consommation).</p><p>Une faute de frappe de votre part ? On la corrige une fois gratuitement, même si le fichier est déjà parti.</p><p>Il ne s'ouvre pas, ou il y a une erreur de notre part ? Écrivez-nous : on vous en renvoie un bon, sans frais.</p>",
                         "icone_fichier": "none",
                         "padding-block-start": 0,
                         "padding-block-end": 0

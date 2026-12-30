@@ -16,7 +16,7 @@ python3 carte_du_ciel.py --ville Paris --date 2025-02-14 --heure 21:30 \
 - Une ville introuvable ou trop petite : `--lat 49.076 --lon 1.533 --fuseau Europe/Paris --lieu "Giverny"`.
 - Heure inconnue : prendre 22:00 et le dire au client.
 - Le programme prévient si l'heure tombe pendant un changement d'heure.
-- `mise_en_scene.py` fait les photos de la fiche produit : `seule` (une affiche encadrée), `trio` (les 3 couleurs), `tailles` (les 3 formats et leurs prix) `detail` (gros plan sur les étoiles), `legende` (ce qu'il y a sur l'affiche) et `photo` (les mises en page avec une photo).
+- `mise_en_scene.py` fait les photos de la fiche produit : `seule` (une affiche encadrée), `trio` (les 3 couleurs), `tailles` (les 3 formats et leurs prix) `detail` (gros plan sur les étoiles), `legende` (ce qu'il y a sur l'affiche), `photo` (les mises en page avec une photo) et `fichier` (l'e-mail et ses trois fichiers).
 - La vidéo TikTok se fait avec `.claude/skills/trouvaille-video/scripts/cartes/film_ciel.py`.
 
 ## Préparer une commande de la boutique
@@ -28,6 +28,10 @@ Recopier les cases telles que le client les a écrites. `commande.py` les lit av
 l'aperçu** (il faut Node) : l'affiche imprimée est celle que le client a vue. Si une case ne va pas (date
 impossible, ville inconnue, emoji, heure sautée au changement d'heure), rien n'est fabriqué et le programme
 dit quoi demander. Ville absente de la liste : ajouter `--lat`, `--lon` et `--fuseau`.
+
+**Commande « Fichier à imprimer »** : `--taille "Fichier à imprimer" --sortie DOSSIER/1001`. Trois fichiers sortent en 3 secondes :
+`1001-carte-du-ciel-A4.pdf`, `1001-carte-du-ciel-A3.pdf` et `1001-carte-du-ciel.jpg` (`fichiers_client.py`), à envoyer avec le
+message 13 de `service-client.md`. Tout le reste sur ce format : `../fichier-a-imprimer/README.md`.
 
 Avant d'imprimer : relire les noms, la date, la ville **et le pays** affichés par le programme.
 Ne jamais mettre dans ce dépôt les noms ou les fichiers d'un client : il est public.

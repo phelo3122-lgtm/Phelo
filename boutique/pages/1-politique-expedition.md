@@ -4,11 +4,19 @@
 La livraison est offerte en France métropolitaine, sans minimum d'achat. Chaque colis part avec un numéro de suivi.
 
 ## Délais
-- Carte du ciel et autres articles personnalisés : créés et imprimés pour vous en France, livrés en 5 à 10 jours ouvrés après la commande.
+- Carte du ciel et autres affiches personnalisées : créées et imprimées pour vous en France, livrées en 5 à 10 jours ouvrés après la commande.
 - Portrait fait avec votre photo : envoyé par e-mail sous 2 jours ouvrés pour avoir votre accord, puis imprimé en France et livré en 5 à 10 jours ouvrés après cet accord.
 - Autres articles : le délai est écrit sur la page du produit, avant l'achat.
 
 Les jours ouvrés vont du lundi au vendredi, sans les jours fériés.
+
+## Fichier à imprimer
+Si vous avez choisi le format « Fichier à imprimer », tout arrive par e-mail, à l'adresse écrite dans votre commande : un PDF A4, un PDF A3 et une image JPG. Aucune affiche n'est envoyée par la poste.
+
+- Carte du ciel : sous 48 h après la commande.
+- Portrait fait avec votre photo : l'aperçu sous 2 jours ouvrés, puis les fichiers sous 48 h après votre accord.
+
+Vérifiez bien votre adresse e-mail avant de payer. Rien reçu ? Regardez dans les courriers indésirables, puis écrivez-nous à [E-MAIL] : nous renvoyons vos fichiers sans frais.
 
 ## Suivi du colis
 Dès que le colis part, vous recevez un e-mail avec le numéro de suivi. Les premières informations peuvent mettre un ou deux jours à s'afficher : c'est normal.
