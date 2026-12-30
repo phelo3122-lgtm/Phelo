@@ -69,13 +69,18 @@ combien de temps avant d'être remboursé.
 - Perte sans aucune vente : **4 €** de Shopify, ou **34 €** avec le médiateur. 4 affiches vendues remboursent tout.
 - **Une affiche s'avance, mais seulement une fois payée par le client.** Shopify verse l'argent d'une vente après 3 jours ouvrés,
   jusqu'à 5 pour une boutique neuve, puis la banque prend 1 à 3 jours ; versement à partir de 10 € (extraits de l'aide de Shopify,
-  30/12/2026). Compter 6 à 12 jours. Une vente à 24,90 € rapporte environ 24 € sur le compte : de quoi payer les deux affiches A4
-  suivantes. Il n'y a donc que la première à avancer, sauf si plusieurs commandes tombent en même temps.
-- **Plusieurs commandes d'un coup, sans l'argent pour toutes** : remettre les produits en brouillon le temps que l'argent arrive,
-  plutôt que livrer en retard. Ne jamais écrire un faux « stock limité ».
-- **Rien du tout à avancer possible ?** Annoncer 3 à 4 semaines partout (page produit, politique d'expédition, accueil), et commander
-  l'affiche quand l'argent est arrivé : 6 à 12 jours, plus 4 à 9 jours ouvrés chez TPOP. Le délai annoncé doit être tenu. Les ventes
-  seront sans doute moins faciles, et la dernière commande sûre pour la Saint-Valentin passe du 28 au 14 janvier.
+  30/12/2026). Compter 6 à 12 jours.
+- **Budget de l'utilisateur : « 20 € peut-être » (30/12/2026).** Une seule commande à la fois au départ, quelle que soit la taille.
+  Quand la première est versée (environ 24 € pour une A4), il reste environ 33 € : trois affiches A4 en même temps, et ainsi de suite.
+- **À avoir avant la première vente : environ 41 €** (médiateur 30 € + une affiche A4). Avec 20 €, il en manque une vingtaine : le lui
+  dire avant l'ouverture, jamais au dernier moment. Idée à 0 € : vendre sa guitare en tant que particulier sur Leboncoin.
+- **Le site garde « 5 à 10 jours ouvrés ».** L'utilisateur trouve 3 à 4 semaines « énorme » (30/12/2026) : ne pas le reproposer.
+- **Plusieurs commandes d'un coup, sans l'argent pour toutes** : pause dès que le nombre de commandes à payer dépasse l'argent
+  disponible, plutôt que livrer en retard. À régler avec l'utilisateur avant l'ouverture avec Shopify Flow (gratuit,
+  [ouvert au forfait Basic](https://changelog.shopify.com/posts/shopify-flow-now-available-to-basic-plan), en anglais) : commande
+  créée → [Update product status](https://help.shopify.com/en/manual/shopify-flow/reference/actions/update-product-status) → Draft
+  pour les deux produits. Une fiche en brouillon n'a plus de page : si la pause dure, remettre plutôt la page « Ouverture très
+  bientôt », qui garde l'adresse e-mail des visiteurs. Ne jamais écrire un faux « stock limité ».
 - Autre départ possible : des proches qui achètent au prix normal et paient par virement (Shopify, **Paramètres** → **Paiements** →
   moyens de paiement manuels). L'argent est là tout de suite et l'affiche sert à juger l'impression. Médiateur obligatoire aussi.
 - PayPal n'aide pas : il peut garder l'argent d'un nouveau vendeur jusqu'à
