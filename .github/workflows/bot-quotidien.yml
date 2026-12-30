@@ -1,3 +1,5 @@
+# Ce robot n'envoie plus de message (30/12/2026) : sa liste est brute, et l'utilisateur ne veut voir que des produits
+# qui ont des preuves de vente. Claude trie la branche « resultats » et met en brouillon ceux qui passent les 4 preuves.
 name: Produits gagnants du jour
 
 on:
@@ -13,15 +15,9 @@ on:
         description: "Contrôler seulement ces produits CJ, ex : 1983480170059292673:RO (laisser vide = recherche complète)"
         required: false
         default: ""
-      silencieux:
-        description: "Ne pas envoyer le message avec le top 10"
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: write   # publie les vrais résultats dans la branche « resultats »
-  issues: write
 
 jobs:
   recherche:
@@ -110,29 +106,3 @@ jobs:
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Vérification du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')"
           git push -q origin resultats
-
-      - name: M'envoyer le top 10 (notification GitHub, le lundi ou au lancement à la main)
-        if: env.MODE == 'reel' && !inputs.silencieux
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENEMENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENEMENT" = "schedule" ] && [ "$(TZ=Europe/Paris date +%u)" != "1" ]; then
-            echo "Le message part seulement le lundi."
-            exit 0
-          fi
-          if [ "$(jq '.produits | length' resultats/produits.json)" = 0 ]; then
-            echo "Aucun produit prêt aujourd'hui : pas de message. Le radar est dans la branche « resultats »."
-            exit 0
-          fi
-          {
-            echo "Bonjour @${{ github.repository_owner }} 👋 voici les meilleurs produits du moment."
-            echo
-            cat resultats/top.md
-            echo
-            echo "📥 Rapport complet + fichier Shopify : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} (section *Artifacts*)"
-          } > corps.md
-          gh issue create --repo "${{ github.repository }}" \
-            --title "🛒 Produits gagnants du $(TZ=Europe/Paris date +%d/%m/%Y)" \
-            --body-file corps.md \
-            --assignee "${{ github.repository_owner }}"

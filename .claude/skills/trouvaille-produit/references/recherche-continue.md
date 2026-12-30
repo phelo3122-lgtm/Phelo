@@ -27,6 +27,50 @@ L'utilisateur teste la boutique avec **la carte du ciel seule**, pour dépenser 
 Le robot a deux accès : CJ (branché le 28/12/2026) et AliExpress (branché le 30/12/2026). Si l'un tombe en
 panne, l'autre continue ; `bilan.pannes` dans `produits.json` le dit.
 
+## Les 4 preuves de vente, obligatoires avant toute fiche
+Demandé par l'utilisateur le 30/12/2026 : « je veux être sûr que ça se vend ; quand t'es sûr, mets directement le produit
+en brouillon ». Personne ne peut garantir une vente, mais une fiche n'est créée que si les quatre sont réunies :
+1. **De vraies ventes** : au moins 1 000 ventes en 30 jours pour ce genre d'objet sur AliExpress (`aliexpress-etude.json`,
+   voir plus bas), ou plusieurs centaines d'avis sur ce produit précis dans une boutique française.
+2. **Vendu en France** : au moins 3 boutiques françaises le vendent, à notre prix ou plus cher.
+3. **Au moins 8 € de bénéfice** par vente sans publicité, port et TVA compris, avec un prix fournisseur **lu**, pas estimé.
+4. **Fiable** : parti de France ou de l'Union européenne, livré en 10 jours au plus, vraies photos utilisables, ni marque
+   copiée ni papiers manquants.
+
+La note sur 100 du robot n'est **pas** une preuve : elle mélange le prix, la marge et le nombre de boutiques. Une preuve
+manque : pas de fiche, et dire laquelle en une phrase. Dans le message à l'utilisateur, donner les chiffres des preuves.
+
+**Mesurer la demande** (environ 2 minutes, sans toucher à CJ) :
+```
+gh api -X POST repos/{owner}/{repo}/actions/workflows/controler-aliexpress.yml/dispatches \
+  -f ref=main -f "inputs[recherches]=book nook kit; moon lamp; custom photo puzzle"
+git fetch origin resultats && git show origin/resultats:aliexpress-etude.json
+```
+
+### Mesures du 30/12/2026 (ventes en 30 jours des 50 premiers produits, dans le monde)
+| Genre d'objet | Ventes | À savoir |
+|---|---|---|
+| Bracelets de couple | 92 141 | 1 à 11 € : bénéfice trop petit seul |
+| Lampes lune et galaxie | 70 138 | électrique : papiers CE |
+| Boîtes à bijoux de voyage | 66 629 | 3 à 4 € : bénéfice trop petit seul |
+| **Maisons miniatures à monter** | 38 927 | dont une à 8 779 ; vendues 38 à 50 € en France |
+| Lampes champignon | 29 136 | électrique : papiers CE |
+| Fleurs en briques | 25 314 | attention aux copies de marques |
+| **Décors de bibliothèque (« book nook »)** | 20 959 | dont deux à plus de 1 400 ventes, à 24 et 27 € |
+| Plaids | 15 905 | |
+| Puzzles avec sa photo | 13 197 | dès 15,95 € en France |
+| Plaids avec sa photo | 12 328 | Printful (Lettonie) : environ 42 € livré |
+| Mugs avec sa photo | 2 246 | |
+| Cartes du ciel, affiches de naissance | presque 0 | vendues par des boutiques spécialisées, pas sur AliExpress |
+
+**Meilleure piste : le décor de bibliothèque à monter.** Preuves 1 et 2 réunies : [Cultura](https://www.cultura.com/jeux-jouets/jeux-de-construction/maquettes/book-nook.html)
+et [Nature & Découvertes](https://www.natureetdecouvertes.com/v/maquettes-de-livres-3d) ont un rayon entier, et plusieurs
+boutiques françaises ne vendent que cela (Nookette, Book-nook.fr, Entre Deux Livres, Maison Bookette), entre 38 et 50 €
+pour un modèle simple. Il manque le fournisseur (preuves 3 et 4). À demander : CuteBee
+([page revendeurs](https://www.cutebee.net/pages/wholesales-of-cutebee-book-nook-kit) : stock en Europe et dropshipping
+annoncés), le distributeur français de Rokr et Rolife ([Golemites](https://golemites.com/pages/cgv), stock au Mans,
+conditions pour les professionnels sur demande), ou AliExpress avec le filtre « Expédié depuis ».
+
 ## Deux questions séparées : quoi vendre, et où l'acheter
 **Quoi vendre : le radar.** `radar.json` donne deux listes d'idées, avec leur progression sur une semaine :
 - `aliexpress` : les 40 objets que les clients **achètent** le plus, avec les vraies ventes des 30 derniers jours,
@@ -38,11 +82,6 @@ importer tels quels (voir « Chine » dans `fournisseurs-europe.md`), mais cherc
 en France ou en stock en Europe. L'accès de base d'AliExpress ne dit pas le pays de départ, et son réglage
 « livré en 3 jours » ne prouve rien (il renvoie les mêmes produits). Pour savoir si l'autorisation « Advanced API »
 est arrivée : lancer `controler-aliexpress.yml`, puis lire `aliexpress-controle.json` dans la branche `resultats`.
-
-**Piste notée le 30/12/2026, à creuser au prochain passage** : les cadeaux de couple personnalisés. Ventes AliExpress
-sur 30 jours, dans le monde : puzzle « 20 raisons de t'aimer » 5 707, mini-coussin avec photo 5 355, tableau avec sa
-photo 2 635. TPOP fabrique en France des coussins et des affiches : vérifier le prix rendu et le bénéfice (8 € au moins)
-avant de proposer quoi que ce soit. Effacer ce paragraphe une fois la piste tranchée, et noter la décision.
 
 **Où l'acheter sans douane**, dans cet ordre :
 1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Les deux vraies recherches du

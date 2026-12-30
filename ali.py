@@ -36,6 +36,7 @@ MEILLEURES_VENTES = "aliexpress.affiliate.hotproduct.query"
 RECHERCHE = "aliexpress.affiliate.product.query"
 VARIANTES = "aliexpress.affiliate.product.sku.detail.get"      # « Advanced API » aussi
 PORT = "aliexpress.affiliate.product.shipping.get"             # « Advanced API » aussi
+PROMOTIONS = "aliexpress.affiliate.featuredpromo.get"          # les sélections d'AliExpress, par nom
 
 
 class ErreurAli(Exception):
@@ -239,6 +240,12 @@ def controler(client):
             return {}
 
     trouves = liste(essayer("recherche", RECHERCHE, **reglages(client, keywords="candle holder", page_no=1)), "products")
+    # Ce qu'AliExpress dit de chaque produit, et le délai annoncé vers la France : y a-t-il un signe d'un stock en Europe ?
+    rapport["champs"] = sorted({c for p in trouves for c in p})
+    delais = [str(p.get("ship_to_days") or "?") for p in trouves]
+    rapport["delais"] = {d: delais.count(d) for d in sorted(set(delais))}
+    rapport["promotions"] = {str(p.get("promo_name")): p.get("product_num") for p in liste(
+        essayer("sélections", PROMOTIONS, fields="promo_name,promo_desc,product_num"), "promos")}
     essayer("meilleures ventes", MEILLEURES_VENTES, **reglages(client, keywords="candle holder", page_no=1))
     if trouves:
         p = trouves[0]

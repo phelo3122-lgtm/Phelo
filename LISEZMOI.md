@@ -12,7 +12,7 @@ Chaque matin, le bot :
    - `rapport.html` : le classement avec les liens fournisseurs, à ouvrir dans ton navigateur ;
    - `resultats.csv` : tout le tableau, à ouvrir dans Excel ou Google Sheets ;
    - `shopify_import.csv` : les 20 meilleurs produits, prêts à importer dans Shopify **en brouillon** ;
-   - `top.md` : le top 10 en résumé (sert à la notification quotidienne) ;
+   - `top.md` : le top 10 en résumé ;
    - `produits.json` : le top 30 avec toutes les photos du vendeur, pour créer les fiches Shopify ;
    - `radar.json` : les 40 objets que le plus de boutiques vendent dans le monde, et les 40 que les clients d'AliExpress achètent le plus. Ce sont des **idées**, pas des produits à importer : la plupart partent de Chine.
 
@@ -112,9 +112,12 @@ Le dépôt contient `.github/workflows/bot-quotidien.yml`. Chaque matin entre 8 
 1. vérifie que le bot marche (tests), puis lance la recherche ;
 2. publie les résultats dans la branche **`resultats`** du dépôt : Claude les y lit plusieurs fois par semaine, contrôle les photos et crée les meilleures fiches dans ta boutique, **en brouillon** (mode d'emploi : `.claude/skills/trouvaille-produit/references/recherche-continue.md`) ;
 3. garde le rapport complet et le fichier `shopify_import.csv` à télécharger pendant 30 jours (onglet **Actions** → le lancement du jour → **Artifacts**) ;
-4. **le lundi**, crée une « issue » avec le top 10 : tu reçois une notification dans l'appli GitHub et par e-mail. Les jours où aucun produit n'est prêt, il n'envoie rien.
 
-Sans aucune clé, il vérifie seulement qu'il marche et n'envoie rien.
+Il n'envoie **aucun message** : sa liste est brute, et sa note sur 100 ne prouve pas qu'un objet se vendra. Seuls les produits qui passent les **4 preuves de vente** arrivent dans ta boutique, en brouillon.
+
+**Combien se vend un genre d'objet ?** Onglet **Actions** → **Contrôler les clés AliExpress** → **Run workflow** → écris les recherches en anglais, séparées par `;` (exemple : `book nook kit; moon lamp`). Les ventes des 30 derniers jours arrivent dans `aliexpress-etude.json` (branche `resultats`).
+
+Sans aucune clé, il vérifie seulement qu'il marche.
 
 **Ajouter tes clés (une seule fois)** : sur GitHub, dans ton dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Une seule source suffit pour démarrer (CJ, ou les 2 clés AliExpress) :
 

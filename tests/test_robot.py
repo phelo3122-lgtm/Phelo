@@ -615,6 +615,9 @@ class AvecFauxCJ(unittest.TestCase):
         rapport = ali.controler(client)
         self.assertEqual(rapport["autorisations"]["recherche"], "ok")
         self.assertIn("InsufficientPermission", rapport["autorisations"]["port et pays de départ"])
+        self.assertIn("lastest_volume", rapport["champs"])
+        self.assertEqual(sum(rapport["delais"].values()), len(VENDUS["candle holder"]))
+        self.assertNotIn("promotion_link", json.dumps(rapport["delais"]))
 
 
 class SansServeur(unittest.TestCase):
