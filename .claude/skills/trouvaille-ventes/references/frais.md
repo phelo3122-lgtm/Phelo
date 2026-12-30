@@ -41,6 +41,11 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 €), nom de domaine (10 à 15 �
   ([Shopify France](https://www.shopify.com/fr/blog/numero-nif)). Un numéro fiscal se demande
   [gratuitement](https://www.impots.gouv.fr/particulier/acceder-mon-espace) au centre des Finances publiques.
 
+- **Plan B si le numéro fiscal tarde : PayPal seul.** Frais PayPal (environ 2,9 % + 0,35 €) plus 2 % de
+  [frais de prestataire externe](https://getkanal.com/fr/blog/prix-shopify) sur Shopify Basic tant que Shopify Payments n'est
+  pas actif : environ 2 € sur une affiche à 34,90 €, contre 0,80 € avec Shopify Payments. À vérifier avant d'en parler comme
+  d'une solution sûre : prix sur la page de PayPal, et si PayPal demande aussi le numéro fiscal (rien trouvé le 30/12/2026).
+
 ## Le test : carte du ciel seule, jusqu'à la mi-mars 2027
 Accord donné par l'utilisateur le 29/12/2026.
 - Perte sans aucune vente : environ **45 €** (médiateur 30 €, carte d'essai 11 €, Shopify 4 €).
