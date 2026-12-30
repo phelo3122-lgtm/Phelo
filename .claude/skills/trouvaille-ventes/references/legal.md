@@ -37,9 +37,11 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
   - **Médiateur** : nom, adresse et site, seulement une fois la convention signée.
 - [ ] **Notice européenne sur la garantie légale** : obligatoire depuis le 27/09/2026 pour
       tous les vendeurs, en ligne aussi
-      ([économie.gouv.fr](https://www.economie.gouv.fr/node/3243617)). Prendre le
-      [fichier officiel français](https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en),
-      en couleur, sans rien modifier, visible avant l'achat.
+      ([économie.gouv.fr](https://www.economie.gouv.fr/node/3243617)). Fichier officiel français
+      et bloc du thème dans `boutique/garantie-legale/` : ligne « Vos droits de garantie
+      légale » sur les pages produit. Ne jamais modifier le fichier. Reste à la mettre
+      aussi dans l'**e-mail de confirmation** (**Paramètres** → **Notifications**), en PNG ou
+      JPG officiel : les e-mails n'affichent pas le SVG.
 - [ ] **Médiateur de la consommation** : l'adhésion est obligatoire et payante
       (30 à 48 € pour 3 ans chez les moins chers, voir `frais.md`). SMP est sur la
       [liste officielle](https://www.economie.gouv.fr/files/files/directions_services/mediation-conso/Liste_par_secteurs_d_activit%C3%A9__M%C3%A9diateurs_conso.pdf)

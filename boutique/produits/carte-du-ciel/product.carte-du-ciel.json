@@ -786,11 +786,32 @@
                   "block_order": [
                     "info_fabricant_texte"
                   ]
+                },
+                "info_garantie": {
+                  "type": "_accordion-row",
+                  "name": "t:names.accordion_row",
+                  "settings": {
+                    "heading": "Vos droits de garantie légale",
+                    "open_by_default": false,
+                    "icon": "check_box",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "info_garantie_notice": {
+                      "type": "garantie-legale",
+                      "settings": {},
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "info_garantie_notice"
+                  ]
                 }
               },
               "block_order": [
                 "info_produit_1",
                 "info_produit_2",
+                "info_garantie",
                 "info_produit_3",
                 "info_produit_4",
                 "info_fabricant"

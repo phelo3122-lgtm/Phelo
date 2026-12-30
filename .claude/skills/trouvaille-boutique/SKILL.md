@@ -107,6 +107,7 @@ Les sources du logo sont dans `boutique/marque/` (page HTML et rendu Playwright)
 3. Lisibilité : mesurer le contraste du texte sur toute la boucle, pas sur une seule image (`scripts/rendu/`).
 
 À savoir :
+- Avant `optimiser.py`, copier `boutique/garantie-legale/assets` et `blocks` dans le thème source : le script ajoute alors la notice européenne obligatoire sur les pages produit.
 - Le CSS d'une section (`custom_css`) est limité à 500 caractères, et Shopify y refuse la propriété `content`.
 - Shopify limite la hauteur d'une vidéo à 1080 points. En format 2:3, il reste 720 points de large ; en 9:16, seulement 607.
 - `full-screen` veut dire « hauteur de l'écran moins l'en-tête ». Sur une tablette tenue debout, c'est trop haut : la règle `min(…, 56vw)` du script corrige.

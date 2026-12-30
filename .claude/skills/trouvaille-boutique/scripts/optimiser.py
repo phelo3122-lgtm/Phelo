@@ -43,7 +43,7 @@ FAQ = [
      "<p>" + PAIEMENT_DETAIL + "</p>"),
     ("Mon colis est en retard ou abîmé, que faire ?",
      "<p>Écrivez-nous avec votre numéro de commande (et une photo si l'article est abîmé). "
-     "Si votre commande n'est pas arrivée 30 jours après l'achat, ou si elle arrive abîmée, "
+     "Si votre commande n'est pas arrivée dans le délai annoncé, ou si elle arrive abîmée, "
      "nous vous renvoyons l'article ou nous vous remboursons.</p>"),
 ]
 
@@ -219,6 +219,15 @@ det[B]["infos_produit"] = accordeon([
     ("Une question ?", "<p>Écrivez-nous depuis la page Contact, dans le menu en haut du site : "
      "nous vous répondons avec plaisir.</p>", "chat_bubble"),
 ], "info_produit", preset_titres="h6")
+# Notice européenne obligatoire : fichiers à copier d'abord depuis boutique/garantie-legale/ (assets et blocks).
+if os.path.exists("blocks/garantie-legale.liquid"):
+    infos = det[B]["infos_produit"]
+    ligne_garantie = copy.deepcopy(infos["blocks"]["info_produit_1"])
+    ligne_garantie["settings"].update({"heading": "Vos droits de garantie légale", "icon": "check_box"})
+    ligne_garantie["blocks"] = {"info_garantie_notice": {"type": "garantie-legale", "settings": {}, "blocks": {}}}
+    ligne_garantie["block_order"] = ["info_garantie_notice"]
+    infos["blocks"]["info_garantie"] = ligne_garantie
+    infos["block_order"].insert(2, "info_garantie")
 ordre = det["block_order"]
 # Relançable sur un thème déjà optimisé : on retire d'abord ce que ce script ajoute.
 ordre[:] = [x for x in ordre if x not in ("reassurance_produit", "icones_paiement", "infos_produit")]

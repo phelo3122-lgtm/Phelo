@@ -1,0 +1,74 @@
+{%- doc -%}
+  Trouvaille : notice officielle de l'Union européenne sur la garantie légale (obligatoire depuis le 27/09/2026).
+  Le fichier vient de commission.europa.eu : ne jamais le modifier, ni changer ses couleurs, ni le recadrer.
+{%- enddoc -%}
+
+{%- assign notice = 'notice-garantie-legale.svg' | asset_url -%}
+<div class="garantie-legale" {{ block.shopify_attributes }}>
+  <p class="garantie-legale__astuce">Faites glisser la notice pour la voir en entier.</p>
+  <div class="garantie-legale__cadre" role="region" aria-label="Notice sur la garantie légale" tabindex="0">
+    <img
+      src="{{ notice }}"
+      width="595"
+      height="842"
+      loading="lazy"
+      alt="Notice officielle de l'Union européenne. Garantie légale : protection offerte par la garantie légale minimale de deux ans sur des biens vendus dans l'Union européenne. Les consommateurs peuvent faire valoir leurs droits, par exemple si les biens ne correspondent pas à la description ou ne fonctionnent pas comme prévu. Les vendeurs sont responsables de tout défaut de conformité qui existait au moment de la livraison et qui apparaît pendant la période de garantie légale. Ils doivent proposer une réparation gratuite ou un remplacement gratuit et, dans certains cas, une réduction de prix ou un remboursement intégral. Que faire : contactez le vendeur dès que possible et fournissez une preuve d'achat."
+    >
+  </div>
+  <p>
+    <a
+      href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+      target="_blank"
+      rel="noopener"
+    >En savoir plus sur le site de l'Union européenne</a>
+  </p>
+  <p>
+    <a href="{{ notice }}" target="_blank" rel="noopener">Ouvrir la notice en grand</a>
+  </p>
+</div>
+
+{% stylesheet %}
+  .garantie-legale {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  .garantie-legale p {
+    margin-block: 0 var(--padding-xs, 8px);
+  }
+
+  .garantie-legale__astuce {
+    display: none;
+  }
+
+  .garantie-legale__cadre {
+    overflow-x: auto;
+    margin-block-end: var(--padding-sm, 12px);
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+    background: #fff;
+  }
+
+  /* 620 px au moins : le texte de la notice reste lisible sur un téléphone. */
+  .garantie-legale__cadre img {
+    display: block;
+    width: 100%;
+    min-width: 620px;
+    max-width: none;
+    height: auto;
+  }
+
+  @container (width < 620px) {
+    .garantie-legale__astuce {
+      display: block;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Garantie légale (UE)",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Garantie légale (UE)" }]
+}
+{% endschema %}
