@@ -117,6 +117,8 @@ Il n'envoie **aucun message** : sa liste est brute, et sa note sur 100 ne prouve
 
 **Combien se vend un genre d'objet ?** Onglet **Actions** → **Contrôler les clés AliExpress** → **Run workflow** → écris les recherches en anglais, séparées par `;` (exemple : `book nook kit; moon lamp`). Les ventes des 30 derniers jours arrivent dans `aliexpress-etude.json` (branche `resultats`).
 
+**Qu'est-ce qui est déjà en stock en Europe sur AliExpress ?** Même bouton : coche **stock_europe** et laisse le reste vide. Le robot lit les listes « stock local » de France, d'Espagne, d'Allemagne et de Pologne (6 à 7 minutes), et écrit `aliexpress-stock-europe.json` (branche `resultats`). Ces listes datent de 2024 : vérifie **Expédié depuis** sur la page du produit avant de le vendre.
+
 Sans aucune clé, il vérifie seulement qu'il marche.
 
 **Ajouter tes clés (une seule fois)** : sur GitHub, dans ton dépôt → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Une seule source suffit pour démarrer (CJ, ou les 2 clés AliExpress) :

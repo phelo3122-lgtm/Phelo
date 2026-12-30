@@ -110,22 +110,22 @@ def trio(grande, haut, bas, sortie):
     return vers_pil(surf).crop((0, 0, 2000, 2030)), sortie
 
 
-def tailles(affiche, sortie):
+def tailles(affiche, sortie, formats=TAILLES):
     from PIL import ImageDraw
     W = H = 2000
     surf, c = mur(W, H)
     ech, base = 1.80, 1500
-    largeurs = [h / 1.4142 * ech for _, h, _ in TAILLES]
+    largeurs = [h / 1.4142 * ech for _, h, _ in formats]
     ecart = (W - 2 * 95 - sum(largeurs)) / 2
     x, centres = 95, []
-    for (_, h, _), l in zip(TAILLES, largeurs):
+    for (_, h, _), l in zip(formats, largeurs):
         cadre(c, affiche, x, base - h * ech, l)
         centres.append(x + l / 2)
         x += l + ecart
     im = vers_pil(surf).convert("RGBA")
     charte.dessiner_titre(im, W / 2, 130, ["Choisissez *votre taille*"], 118, W - 200, centre=True)
     d = ImageDraw.Draw(im)
-    for (nom, _, prix), cx in zip(TAILLES, centres):
+    for (nom, _, prix), cx in zip(formats, centres):
         d.text((cx, 1590), nom, font=charte.police("gras", 54), fill=charte.BRUN, anchor="ma")
         f = charte.police("titre", 74)
         l = d.textlength(prix, font=f)
@@ -135,19 +135,27 @@ def tailles(affiche, sortie):
     return im.convert("RGB"), sortie
 
 
-def detail(affiche, sortie, fx, fy):
+def detail(affiche, sortie, fx, fy, titre=("Les vraies étoiles,", "*à leur vraie place*"), part=.40):
     im = Image.open(affiche).convert("RGB")
-    cote = round(im.width * .40)
+    cote = round(im.width * part)
     x, y = round(im.width * float(fx) - cote / 2), round(im.height * float(fy) - cote / 2)
     im = im.crop((x, y, x + cote, y + cote)).resize((2000, 2000), Image.LANCZOS).convert("RGBA")
     voile = Image.new("L", (1, 2000), 0)
     voile.putdata([round(225 * max(0, min(1, (v - 1250) / 420))) for v in range(2000)])
     im.paste(Image.new("RGBA", im.size, (*charte.BRUN, 255)), (0, 0), voile.resize(im.size))
-    charte.dessiner_titre(im, 120, 1610, ["Les vraies étoiles,", "*à leur vraie place*"], 124, 1760, couleur=charte.CREME)
+    charte.dessiner_titre(im, 120, 1610, list(titre), 124, 1760, couleur=charte.CREME)
     return im.convert("RGB"), sortie
 
 
-def legende(affiche, sortie):
+# (x, y) du point sur l'affiche en mm sur un A3, hauteur du texte, titre, détail
+POINTS_CIEL = [(262, 112, 700, "Le vrai ciel", ["les étoiles et les", "constellations au-dessus", "de la ville, à cette heure-là"]),
+               (214, 321, 1238, "Les prénoms", []),
+               (210, 345.5, 1392, "Votre phrase", []),
+               (199.5, 371, 1546, "Ville, date et heure", []),
+               (184.5, 382.6, 1700, "Position de la ville", [])]
+
+
+def legende(affiche, sortie, points=POINTS_CIEL):
     """L'affiche telle qu'elle est livrée (sans cadre), avec un trait vers chaque élément."""
     from PIL import ImageDraw
     W = H = 2000
@@ -160,12 +168,6 @@ def legende(affiche, sortie):
     for dy, f, a in ((8, 8, .22), (34, 44, .20)):
         c.drawRect(zone.makeOffset(0, dy), sk.Paint(AntiAlias=True, Color=col("#2A180F", a), MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, f)))
     c.drawImageRect(sk.Image.fromarray(np.asarray(Image.open(affiche).convert("RGBA")), colorType=sk.ColorType.kRGBA_8888_ColorType), zone, lisse())
-    # (x, y) du point sur l'affiche en mm sur un A3, hauteur du texte, titre, détail
-    points = [(262, 112, 700, "Le vrai ciel", ["les étoiles et les", "constellations au-dessus", "de la ville, à cette heure-là"]),
-              (214, 321, 1238, "Les prénoms", []),
-              (210, 345.5, 1392, "Votre phrase", []),
-              (199.5, 371, 1546, "Ville, date et heure", []),
-              (184.5, 382.6, 1700, "Position de la ville", [])]
     XT = 1260
     for dans in (True, False):                    # trait bleu sur l'affiche brune, brun sur le fond crème
         c.save()

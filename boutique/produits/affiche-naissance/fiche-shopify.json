@@ -1,0 +1,144 @@
+{
+  "handle": "affiche-naissance-personnalisee-lune",
+  "titre": "Affiche de naissance personnalisée avec la vraie Lune",
+  "description_html": "<p><strong>La vraie Lune du jour de sa naissance 🌙</strong></p><p>Fin croissant, demi-Lune ou pleine Lune : elle change chaque jour. On dessine celle qu'il y avait à la date et à l'heure de la naissance, avec le prénom, la ville, le poids et la taille.</p><p>✔️ La forme de la Lune, calculée pour ce jour et cette heure<br>✔️ Ses vrais cratères, dessinés à partir de mesures de la NASA<br>✔️ Imprimée en France sur papier mat épais (250 g/m²)<br>✔️ 3 couleurs : brun, crème ou bleu bébé<br>✔️ 3 tailles : 21 × 30, 30 × 42 ou 42 × 59 cm (A4, A3, A2)</p><p>🎁 Pour une naissance, un baptême, un premier anniversaire ou la fête des mères.</p><p>🖼️ Affiche vendue <strong>sans cadre</strong> : les photos encadrées sont des mises en scène.</p><p>📝 À nous indiquer : le prénom, la date, la ville et le pays. L'heure, le poids, la taille et la phrase sont facultatifs. Relisez bien : l'affiche est imprimée exactement comme vous l'écrivez.</p><p>🌑 Bon à savoir : les jours de nouvelle Lune, l'affiche montre une Lune presque toute sombre. C'est normal, c'est la sienne.</p><p>🚚 Livraison suivie offerte : créée et imprimée pour vous, livrée en 5 à 10 jours ouvrés en France métropolitaine.</p><p>ℹ️ Article personnalisé : pas de rétractation sous 14 jours (art. L221-28 du Code de la consommation). Si l'affiche arrive abîmée ou avec une erreur de notre part, on la remplace.</p><p><em>Lune dessinée à partir des données publiques NASA, LOLA et USGS. Ce n'est pas une photo : la partie sombre est un peu éclaircie pour l'impression.</em></p>",
+  "seo": {
+    "titre": "Affiche de naissance avec la vraie Lune | Trouvaille",
+    "description": "La Lune du jour de sa naissance, avec son prénom, l'heure, le poids et la taille. Affiche imprimée en France, livraison offerte."
+  },
+  "type": "Décoration",
+  "tags": [
+    "cadeau",
+    "naissance",
+    "bébé",
+    "baptême",
+    "fête des mères",
+    "lune",
+    "personnalisé",
+    "décoration",
+    "imprimé en France"
+  ],
+  "vendeur": "Trouvaille",
+  "modele": "affiche-naissance",
+  "options": [
+    "Couleur",
+    "Taille"
+  ],
+  "images": [
+    {
+      "source": "1-lune-de-naissance-brun.jpg",
+      "alt": "Affiche de naissance brune avec la vraie Lune, encadrée, au prénom de Jade"
+    },
+    {
+      "source": "2-lune-de-naissance-legende.jpg",
+      "alt": "Ce qu'il y a sur l'affiche : la Lune de ce jour-là, les 30 étapes de son cycle, le prénom, votre phrase, la date, l'heure, le poids, la taille et la ville"
+    },
+    {
+      "source": "3-lune-de-naissance-creme.jpg",
+      "alt": "Affiche de naissance crème avec la vraie Lune, encadrée, au prénom de Louis"
+    },
+    {
+      "source": "4-lune-de-naissance-bleu.jpg",
+      "alt": "Affiche de naissance bleu bébé avec la vraie Lune, encadrée, au prénom d'Alma"
+    },
+    {
+      "source": "8-lune-de-naissance-relief.jpg",
+      "alt": "Gros plan sur les cratères de la Lune, éclairés comme ce jour-là"
+    },
+    {
+      "source": "5-lune-de-naissance-3-couleurs.jpg",
+      "alt": "Les 3 couleurs de l'affiche de naissance : brun, crème et bleu bébé"
+    },
+    {
+      "source": "6-lune-de-naissance-tailles.jpg",
+      "alt": "Les 3 tailles : 21 × 30 cm à 22,90 €, 30 × 42 cm à 32,90 €, 42 × 59 cm à 42,90 €"
+    },
+    {
+      "source": "7-lune-de-naissance-etapes.jpg",
+      "alt": "Comment ça marche : vous donnez les informations, on dessine sa Lune, l'affiche est imprimée en France"
+    }
+  ],
+  "variantes": [
+    {
+      "valeurs": [
+        "Brun",
+        "21×30 cm"
+      ],
+      "prix": 22.9,
+      "cout": 10.74,
+      "image": "1-lune-de-naissance-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "30×42 cm"
+      ],
+      "prix": 32.9,
+      "cout": 14.34,
+      "image": "1-lune-de-naissance-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "42×59 cm"
+      ],
+      "prix": 42.9,
+      "cout": 17.34,
+      "image": "1-lune-de-naissance-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Crème",
+        "21×30 cm"
+      ],
+      "prix": 22.9,
+      "cout": 10.74,
+      "image": "3-lune-de-naissance-creme.jpg"
+    },
+    {
+      "valeurs": [
+        "Crème",
+        "30×42 cm"
+      ],
+      "prix": 32.9,
+      "cout": 14.34,
+      "image": "3-lune-de-naissance-creme.jpg"
+    },
+    {
+      "valeurs": [
+        "Crème",
+        "42×59 cm"
+      ],
+      "prix": 42.9,
+      "cout": 17.34,
+      "image": "3-lune-de-naissance-creme.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "21×30 cm"
+      ],
+      "prix": 22.9,
+      "cout": 10.74,
+      "image": "4-lune-de-naissance-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "30×42 cm"
+      ],
+      "prix": 32.9,
+      "cout": 14.34,
+      "image": "4-lune-de-naissance-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "42×59 cm"
+      ],
+      "prix": 42.9,
+      "cout": 17.34,
+      "image": "4-lune-de-naissance-bleu.jpg"
+    }
+  ]
+}

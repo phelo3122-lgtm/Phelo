@@ -176,3 +176,9 @@ Avant l'ouverture, la fiche a été relue comme si on cherchait une raison de ne
 - **Notice européenne sur la garantie, dans la copie seulement** : fichier officiel téléchargé sur commission.europa.eu (accès autorisé par l'utilisateur le 30/12), rangé avec son bloc dans `boutique/garantie-legale/`. Ligne « Vos droits de garantie légale » ajoutée sur la carte du ciel et sur les autres produits. À 350 px de large, le texte ferait 8 px : la notice s'affiche donc à 620 px et se fait glisser. Contrôle Shopify : 0 erreur, aucun avis sur nos fichiers ; relu après l'envoi, notice identique à l'original.
 - **Accueil** : « 30 jours après l'achat » remplacé par « dans le délai annoncé », comme dans les nouveaux textes.
 - **Copie et thème en ligne comparés** (empreintes) : 10 fichiers ajoutés, 3 modifiés (`index.json` avec le film, `product.carte-du-ciel.json`, `product.json`), réglages généraux identiques. Publier la copie suffit donc pour tout mettre en ligne en une fois, en gardant l'ancien thème pour revenir en arrière. Attendre le « oui ».
+
+## 30/12/2026 : affiche de naissance en brouillon
+
+- **Nouveau brouillon** : « Affiche de naissance personnalisée avec la vraie Lune », 9 variantes, 8 photos (`boutique/produits/affiche-naissance/`).
+- **Page avec les cases à remplir** (prénom, date, heure, ville, poids, taille du bébé, phrase) : `product.affiche-naissance.json`, dans la **copie** seulement. La copie a donc 11 fichiers de plus que le thème en ligne. La case du bébé s'appelle « Taille du bébé », car « Taille » est déjà la taille de l'affiche.
+- `max_length` d'une case : 25 au minimum, sinon Shopify refuse la page.

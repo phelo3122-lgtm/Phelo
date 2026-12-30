@@ -14,6 +14,7 @@ Dépendances : numpy, pillow, skia-python, ephem, geonamescache (seulement pour 
 import argparse
 import datetime as dt
 import math
+import re
 import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -22,7 +23,7 @@ import numpy as np
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent / "carte-du-ciel"))
-from carte_du_ciel import FORMATS, MOIS, POLICES, heure_douteuse, trouver_ville  # noqa: E402
+from carte_du_ciel import FORMATS, MOIS, POLICES, SYMBOLES, heure_douteuse, trouver_ville  # noqa: E402
 import lune  # noqa: E402
 
 # Charte Trouvaille. `tons` : couleur de la Lune, de l'ombre à la pleine lumière.
@@ -118,16 +119,26 @@ def rendre(quand, prenom, lieu="", poids="", taille="", phrase="La Lune de ta na
     inter = sk.Typeface.MakeFromFile(str(POLICES / "Inter-Medium.otf"))
     serif = sk.Typeface.MakeFromFile(str(POLICES / "InstrumentSerif-Italic.ttf"))
 
-    def police(t, corps, face, largeur_max=None):
+    def police(corps, face):
         f = sk.Font(face, corps * mm)
         f.setSubpixel(True)
-        while largeur_max and f.measureText(t) > largeur_max * mm:
-            f.setSize(f.getSize() * .98)
         return f
 
     def ecrire(t, y, corps, face, couleur, x=None, largeur_max=None):
-        f = police(t, corps, face, largeur_max)
-        c.drawString(t, (cx if x is None else x) - f.measureText(t) / 2, y * mm, f, sk.Paint(AntiAlias=True, Color=coul(couleur)))
+        # un cœur dans le prénom est pris dans Inter ; une lettre qu'aucune police n'a arrête tout (sinon : carré vide imprimé)
+        parts = [(q, inter if q in SYMBOLES else face) for q in re.split(f"([{SYMBOLES}])", t) if q]
+        absents = [x for q, f in parts for x in q if f.unicharToGlyph(ord(x)) == 0]
+        if absents:
+            raise SystemExit(f"Impossible d'imprimer {' '.join(absents)} dans « {t} » : demander un autre texte au client.")
+
+        def fontes():
+            return [(q, police(corps * (.62 if f is inter and face is serif else 1), f)) for q, f in parts]
+        while largeur_max and sum(f.measureText(q) for q, f in fontes()) > largeur_max * mm:
+            corps *= .98
+        px = (cx if x is None else x) - sum(f.measureText(q) for q, f in fontes()) / 2
+        for q, f in fontes():
+            c.drawString(q, px, y * mm, f, sk.Paint(AntiAlias=True, Color=coul(couleur)))
+            px += f.measureText(q)
 
     ecrire(prenom, 301, 46, serif, s["texte"], largeur_max=235)
     if phrase:
@@ -139,7 +150,7 @@ def rendre(quand, prenom, lieu="", poids="", taille="", phrase="La Lune de ta na
     cases += [(n, v) for n, v in (("poids", poids), ("taille", taille)) if v]
     corps, marge = 7.6, 9.0
     while True:
-        f = police("", corps, inter)
+        f = police(corps, inter)
         larg = [max(f.measureText(v) / mm, 15) for _, v in cases]
         total = sum(larg) + 2 * marge * (len(cases) - 1)
         if total <= 240 or corps < 4:

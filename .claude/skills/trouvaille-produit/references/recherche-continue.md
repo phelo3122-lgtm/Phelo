@@ -63,13 +63,32 @@ git fetch origin resultats && git show origin/resultats:aliexpress-etude.json
 | Mugs avec sa photo | 2 246 | |
 | Cartes du ciel, affiches de naissance | presque 0 | vendues par des boutiques spécialisées, pas sur AliExpress |
 
+### Où en est chaque brouillon (30/12/2026)
+| Brouillon | Ventes | Vendu en France | Bénéfice | Fiable |
+|---|---|---|---|---|
+| **Carte du ciel** | oui : 1 118 par mois sur AliExpress, environ 600 avis Trustpilot chez la marque la plus connue | oui | 10 à 20 € | oui, France. Affiche d'essai à voir |
+| **Affiche de naissance (Lune)** | oui : 170 et 151 avis chez deux boutiques françaises, plus de 17 000 ventes chez une créatrice Etsy | oui : au moins 4 boutiques avec la Lune, de 10,90 à 49,99 € | 8 à 19 € | oui, France. Même papier que la carte du ciel |
+| Duo de mugs visage fleuri | oui pour le genre (2 859 par mois) | à vérifier à 49,90 € | 11 € | **non** : papier « contact alimentaire » et échantillon |
+| Service à café cactus | oui pour le genre (9 757 par mois) | à vérifier à 59,90 € | 14 € | **non** : papier « contact alimentaire » et échantillon |
+| Fleur éternelle | oui pour le genre (25 314 par mois) | oui | 8 € (estimé) | **non** : plus de vendeur en Europe |
+
+Les avis et les prix des autres boutiques ont été lus dans des résultats de recherche, pas sur leurs pages.
+Sources de l'affiche de naissance : [C'est Français](https://cestfrancais.fr/products/affiche-naissance-personnalisee-initiale-prenom-animaux),
+[Papier Curieux](https://papiercurieux.com/boutique/affiches/affiche-a-personnaliser-abecedaire-animaux/),
+[LaPoupettePaillettes](https://www.etsy.com/fr/shop/LaPoupettePaillettes) ; avec la Lune :
+[Mes Petits Souvenirs](https://mespetitssouvenirs.fr/produit/affiche-naissance-personnalisee-lune/) (A4 10,90 €, A3 23,90 €),
+[Maman Comète](https://www.mamancomete.com/shop/affiche-naissance-phase-lune-personnalise/) (16,90 €),
+[Plume Rêve d'Or](https://plumerevedor.fr/products/affiche-famille-personnalisee-phase-de-la-lune-doree) (A4 21,99 €, A3 33,99 €),
+[JetaimeParis](https://jetaimeparis.fr/products/phase-de-lune-affiche-personnalisee) (A4 49,99 €).
+Le rayon Souvenirs a maintenant ses 2 affiches : **le prochain brouillon doit être un objet, pas une affiche.**
+
 **Meilleure piste : le décor de bibliothèque à monter.** Preuves 1 et 2 réunies : [Cultura](https://www.cultura.com/jeux-jouets/jeux-de-construction/maquettes/book-nook.html)
 et [Nature & Découvertes](https://www.natureetdecouvertes.com/v/maquettes-de-livres-3d) ont un rayon entier, et plusieurs
 boutiques françaises ne vendent que cela (Nookette, Book-nook.fr, Entre Deux Livres, Maison Bookette), entre 38 et 50 €
 pour un modèle simple. Il manque le fournisseur (preuves 3 et 4). À demander : CuteBee
 ([page revendeurs](https://www.cutebee.net/pages/wholesales-of-cutebee-book-nook-kit) : stock en Europe et dropshipping
 annoncés), le distributeur français de Rokr et Rolife ([Golemites](https://golemites.com/pages/cgv), stock au Mans,
-conditions pour les professionnels sur demande), ou AliExpress avec le filtre « Expédié depuis ».
+conditions pour les professionnels sur demande). AliExpress en Europe ne suffit pas : voir ci-dessous.
 
 ## Deux questions séparées : quoi vendre, et où l'acheter
 **Quoi vendre : le radar.** `radar.json` donne deux listes d'idées, avec leur progression sur une semaine :
@@ -88,11 +107,24 @@ est arrivée : lancer `controler-aliexpress.yml`, puis lire `aliexpress-controle
    28/12/2026 ont donné 48 produits livrables, dont **1 gardé** (duo de mugs « visage fleuri »). Le second gardé, le
    service à café cactus, a été trouvé en lisant toute la liste du vendeur roumain. Les autres : photos par IA, bijoux trop chers à cause du port, objets ordinaires ou hors sujet.
    Ce catalogue européen de cadeaux est petit et presque épuisé : n'y attendre qu'une nouveauté de temps en temps.
-2. **AliExpress, stock en Europe** : le coût le plus bas. Le site refuse les robots, donc deux chemins :
-   l'ordinateur de l'utilisateur s'il est relié (`list_computer_folders`), ou un export Portals fait par lui avec
-   le filtre **Expédié depuis** réglé sur un pays d'Europe, puis `bot.py --stock-europe --fichier FICHIER.xls`.
+2. **AliExpress, stock en Europe** : depuis le 30/12/2026, le robot lit seul leurs listes « stock local » de France,
+   d'Espagne, d'Allemagne et de Pologne (6 à 7 minutes) :
+   ```
+   gh api -X POST repos/{owner}/{repo}/actions/workflows/controler-aliexpress.yml/dispatches \
+     -f ref=main -F "inputs[stock_europe]=true"
+   git fetch origin resultats && git show origin/resultats:aliexpress-stock-europe.json
+   ```
+   **Lu le 30/12 : rien à garder.** France, Espagne et Allemagne : environ 1 000 produits chacune, surtout des outils,
+   des aspirateurs et des pièces de voiture. Les seuls cadeaux sont des **marques, au prix des magasins français** :
+   tramway Rolife 23,59 € (vendu 23,90 € chez [BCD Jeux](https://www.bcd-jeux.fr/maquette/30711-sakura-journey-puzzle-3d-en-bois-rolife-6946785119541.html)),
+   balancier Rokr 17,79 € ([19,95 €](https://www.cestlejeu.com/maquettes/7186-rokr-ocean-fisher-6946785124101.html)),
+   calendrier Rokr 17,49 € ([17,01 €](https://kubekings.fr/maquettes-en-bois/robotime-calendrier-perpetuel-diy.html)).
+   Règle : **un objet de marque acheté au détail ne laisse aucun bénéfice** ; chercher sans marque, ou chez un grossiste.
+   Ces listes datent de 2024 : confirmer **Expédié depuis** sur la page avant une fiche. À relire une fois par mois.
+   L'export Portals fait par l'utilisateur (ci-dessous) reste une solution de secours.
 3. **Hertwill**, pour quelques beaux cadeaux à plus de 60 € (le port y coûte 7 à 15 € HT).
-4. Après le SIRET : AW Dropship EU, Globiz, Ikonka.
+4. **SIRET reçu le 30/12/2026** : AW Dropship EU, Globiz, Ikonka, et les grossistes de maquettes. L'utilisateur crée
+   lui-même les comptes, gratuits, un seul à la fois et après l'ouverture de la boutique.
 
 ### Demander un export à l'utilisateur (sur l'ordinateur, 5 minutes)
 Boutons relus sur ses captures du 26/12/2026, à donner un par un :

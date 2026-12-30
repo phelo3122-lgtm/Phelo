@@ -108,8 +108,27 @@ RetailerBlocks (marques).
 ## Impression à la demande : seules les affiches rapportent (28/12/2026)
 Bénéfice sans publicité, port et TVA compris, chez TPOP : body bébé à 24,90 € = 3 €, bavoir à 16,90 € = moins
 de 1 €, tote bag à 19,90 € = 1 €, mug cœur à 24,90 € = 5 €, housse de coussin à 29,90 € = 8,50 €. Printful :
-plaid sherpa à 59,90 € = environ 7 €. La variété doit donc venir d'AliExpress (stock en Europe), puis d'AW Dropship
-et de Globiz après le SIRET.
+plaid sherpa à 59,90 € = environ 7 €. La variété doit donc venir des grossistes (AW Dropship, Globiz, maquettes) : le stock
+européen d'AliExpress est au prix des magasins (voir plus bas).
+
+## Vérifiés le 30/12/2026
+| Fournisseur | Ce qui a été lu | Conclusion |
+|---|---|---|
+| **AliExpress, listes « stock local »** | France 1 030 produits, Espagne 1 017, Allemagne 784, Pologne 199 996 (les plus vendus lus) | outils et marques au prix de détail : aucun bénéfice (voir `recherche-continue.md`) |
+| **CuteBee**, maquettes « book nook » | [page revendeurs](https://www.cutebee.net/pages/wholesales-of-cutebee-book-nook-kit) : stock en Europe et envoi direct au client annoncés | meilleure piste variée : demander prix, port France, délai, papiers CE et droit d'utiliser les photos |
+| **Golemites** (Le Mans), Rokr et Rolife | distributeur officiel, formulaire revendeur, prix HT et minimum seulement dans une offre | demander après l'ouverture |
+| **book-nook-kit.fr** | vente en gros, 10 pièces au minimum | non : il faudrait acheter un stock |
+| **merchOne** (Allemagne), puzzles photo | 6,91 à 17,56 € HT et 3,99 € de port HT ; Smartphoto vend 500 pièces à 27,99 € | non : aucun bénéfice |
+| **eComZone EU** (Slovénie), application Shopify | gratuite à installer, prix non publiés, France non confirmée | à revoir après l'ouverture |
+| **Printful** | puzzles, horloges, bougies : États-Unis seulement ; plaids d'Europe à 24,62-35,76 $ sans le port | trop cher |
+| **Gelato** | site fermé aux robots | non lu |
+
+Lu dans des résultats de recherche, sauf AliExpress et Printful (accès officiels).
+
+### Message à envoyer à un grossiste de maquettes (l'utilisateur l'envoie, après l'ouverture)
+> Hello, I run a small French online gift shop. Do you ship single orders directly to customers in France from your EU
+> warehouse? Please send me your reseller price list, the shipping price and delivery time to France, the minimum order,
+> the CE and safety documents of your kits, and confirm that I may use your product photos. Thank you!
 
 ### Le même ciel sur un mug, ajouté à l'affiche (idée du 30/12/2026, à proposer après l'ouverture)
 Le mug est fabriqué en France comme l'affiche, donc sans les 114 à 132 € par an d'emballages d'un produit venu

@@ -1,0 +1,10 @@
+{
+  "marque": "Trouvaille",
+  "taille": 1600,
+  "visuels": [
+    {"type": "etapes", "fichier": "7-lune-de-naissance-etapes.jpg", "titre": ["Comment *ça marche ?*"],
+     "etapes": [["Dites-nous tout", "Le prénom, la date, l'heure et la ville. Le poids et la taille si vous voulez."],
+                ["On dessine sa Lune", "La forme et la lumière qu'elle avait à ce moment-là, avec ses vrais cratères."],
+                ["Imprimée en France", "Sur papier mat épais, puis envoyée chez vous avec un suivi."]]}
+  ]
+}

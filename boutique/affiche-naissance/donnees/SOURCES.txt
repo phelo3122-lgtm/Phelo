@@ -8,7 +8,8 @@ lune-sol.webp : clarté du sol, sonde Clementine (UVVIS, 750 nm)
 lune-pentes.webp : pentes calculées à partir du relief mesuré par le laser LOLA de la sonde LRO
   Moon LRO LOLA DEM 118m, NASA et USGS Astrogeology
   https://astrogeology.usgs.gov/search/map/moon_lro_lola_dem_118m
-  Données publiques de la NASA. La licence n'a pas été vue sur la page le 28/12/2026 : la relire avant la vente.
+  Licence indiquée sur la page de l'USGS (extrait lu le 30/12/2026) : domaine public, en citant les auteurs
+  (équipe LOLA, NASA Goddard). La fiche du produit les cite.
 
 Fichiers lus le 28/12/2026 sur https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/
 Retouches : trous de la mosaïque remplis avec le voisinage, rayures verticales atténuées, pôles adoucis.
