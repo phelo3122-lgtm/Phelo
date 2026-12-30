@@ -29,7 +29,7 @@ MARQUES = [
     # Jouets, licences et personnages
     "lego", "lepin", "duplo", "ninjago", "playmobil", "barbie", "hot wheels", "disney", "marvel",
     "star wars", "harry potter", "pokemon", "pikachu", "minecraft", "hello kitty", "labubu",
-    "pop mart", "sanrio", "super mario", "zelda", "spider-man", "spiderman", "batman", "naruto",
+    "pop mart", "chiikawa", "sonny angel", "zuru", "sanrio", "super mario", "zelda", "spider-man", "spiderman", "batman", "naruto",
     "dragon ball", "squishmallow", "jellycat", "funko", "nerf", "tamagotchi", "sylvanian",
     # Autres licences vues dans les exports AliExpress (« marval », « naruta » : fautes voulues)
     "joy con", "tiffany", "van cleef", "bulgari", "bvlgari", "versace", "burberry",

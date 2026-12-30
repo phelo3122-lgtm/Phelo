@@ -542,6 +542,10 @@ class AvecFauxCJ(unittest.TestCase):
             radar, _ = self.radar_ali(mots=["mug gift"])
         self.assertEqual([(f["id"], f["vendeurs"]) for f in radar], [("300", 2), ("304", 1)])
 
+    def test_personnages_vus_le_30_decembre(self):
+        for non in ("6pcs/set Chiikawa Cartoon Cute Hachiware Desk Decoration", "Zuru Mini Brands Mystery Ball Gift"):
+            self.assertFalse(bot.titre_autorise(non), non)
+
     def test_ali_noel_revient_a_l_automne(self):
         self.assertIn("101", [f["id"] for f in self.radar_ali(jour="2027-11-20")[0]])
         self.assertFalse(bot.de_saison("Halloween Pumpkin Lamp", "2027-12-01"))

@@ -423,7 +423,7 @@ MARQUES = [
     "star wars", "minecraft", "hello kitty", "labubu", "pop mart", "sanrio", "kuromi",
     "cinnamoroll", "super mario", "zelda", "takara tomy", "beyblade", "bandai", "gundam",
     "kayou", "my little pony", "gabby dollhouse", "paw patrol", "peppa pig", "bluey",
-    "squishmallow", "jellycat", "sylvanian", "funko", "nerf", "tamagotchi", "bubu dudu",
+    "chiikawa", "sonny angel", "zuru", "squishmallow", "jellycat", "sylvanian", "funko", "nerf", "tamagotchi", "bubu dudu",
     "snoopy", "minions", "roblox", "fortnite", "skibidi", "edgerunners", "genshin",
     "lightning mcqueen", "chick hicks", "miss fritter",
     # Films et séries (« marval », « harried potter » : fautes faites exprès par des vendeurs)
