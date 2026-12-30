@@ -79,8 +79,14 @@ _HORS_NICHE = re.compile(
     r"|shears?|secateurs?|pruners?|pruning|hedges?|lawn|mowers?|flashlights?|torch(es)?|ceiling|facial|steamers?|puppy|kitten|pets[\s-]accessories|for[\s-](dogs?|cats?|pets?)"
     r"|wicks?|mou?lds?|(candle|soap|resin|jewel(le)?ry)[\s-]making"          # fournitures, pas des cadeaux
     r"|soccer|football|hoses?|(?<!baby )(?<!baby-)shower|nesting[\s-](gift[\s-])?box(es)?|waterproof[\s-]storage"
-    r"|moisturi[sz]ing|whitening|skin[\s-]?care|body[\s-]?(wash|lotions?|scrubs?|creams?|cleaning|care)"
+    r"|moisturi[sz]ing|whitening|skin[\s-]?(care|sets?)|body[\s-]?(wash|lotions?|scrubs?|creams?|cleaning|care)"
+    r"|acne|yoni|(female|feminine|intimate)[\s-](care|hygiene)|toilets?|cleaners?|cleaning[\s-](agents?|sprays?|kits?)"
+    r"|(repair|wall)[\s-]pastes?|putty|sealants?|powders?(?![\s-](blue|pink|coated|room))"
     r"|smart[\s-]?bracelets?|(wrist)?watch(es)?(?![\s-]?(box(es)?|holders?|stands?|cases?|organizers?)))\b")
+
+# Le rayon donné par CJ rattrape un titre trompeur (« Gift Ready » sur un kit anti-acné, « Rose » sur un nettoyant)
+_RAYON_EXCLU = re.compile(r"\b(body|skin|hair|nails?|make-?up|beauty|health|razors?|essential oils?|bathroom|cleaning"
+                          r"|medical|pets?|dogs?|automobiles?|motorcycles?|phones?)\b")
 
 
 class ErreurCJ(Exception):
@@ -138,9 +144,9 @@ def texte_simple(source, limite=1200):
     return "\n".join(l for l in lignes if l)[:limite]
 
 
-def dans_la_niche(titre):
+def dans_la_niche(titre, categorie=""):
     t = titre.lower()
-    return bool(_NICHE.search(t)) and not _HORS_NICHE.search(t)
+    return bool(_NICHE.search(t)) and not _HORS_NICHE.search(t) and not _RAYON_EXCLU.search(categorie.lower())
 
 
 def lien_produit(numero, titre):
@@ -589,7 +595,8 @@ def recolter(cle, cfg, garder, chemin_historique, jour, client=None, melanger=No
 
     listes = []
     for source in (trouves, monde):
-        fiches = [f for f in source.values() if dans_la_niche(f["titre"]) and garder(f["id"], f["titre"])]
+        fiches = [f for f in source.values()
+                  if dans_la_niche(f["titre"], str(f["categorie"])) and garder(f["id"], f["titre"])]
         for f in fiches:
             f["progression"] = progression(histo, f["id"], jour)
         listes.append(sorted(fiches, key=interet, reverse=True))

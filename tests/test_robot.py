@@ -651,6 +651,17 @@ class SansServeur(unittest.TestCase):
                     "Extra Long Bathroom Flexible Stainless Steel Pipe Household Flower Wine Shower Hose",
                     "Body Cleaning Care Orange Moisturizing Whitening Fragrance Gift Set Gentle"):
             self.assertFalse(cj.dans_la_niche(non), non)
+        # Intrus du 30/12/2026, l'après-midi : le titre parle de cadeau ou de rose, le produit non
+        for non in ("Set Acne All-in-One Kit Home Care Kit Gift Ready", "Skin Set Home Care Kit Gift Ready for Travel",
+                    "Female Care Rose Yoni Oil", "Rose fragrance Toilet Cleaner Mousse 120ml",
+                    "DIY Toy Couple Hand Model Clone Powder", "Decoration and Repair Wall Paste"):
+            self.assertFalse(cj.dans_la_niche(non), non)
+        for rayon in ("Body Care", "Essential Oil", "Bathroom Storage"):
+            self.assertFalse(cj.dans_la_niche("Rose Gift Set", rayon), rayon)
+        for rayon in ("Drinkware", "Decorative Flowers & Wreaths", "Storage Bags & Cases & Boxes", ""):
+            self.assertTrue(cj.dans_la_niche("Rose Gift Set", rayon), rayon)
+        for oui in ("Powder Blue Ceramic Vase", "Essential Oil Diffuser Flame Lamp", "Skeleton Clock"):
+            self.assertTrue(cj.dans_la_niche(oui), oui)
         for oui in ("Personalized Baby Shower Gift Wooden Photo Frame", "Wooden Nesting Dolls Christmas Ornaments"):
             self.assertTrue(cj.dans_la_niche(oui), oui)
         for non in ("Women Dress Floral", "Phone Case Flower", "Dog Leash", "Garden Hose"):
