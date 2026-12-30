@@ -23,6 +23,7 @@ API = "https://api-sg.aliexpress.com/sync"
 # nombre de ventes, est ouverte à toutes les applications.
 MEILLEURES_VENTES = "aliexpress.affiliate.hotproduct.query"
 RECHERCHE = "aliexpress.affiliate.product.query"
+PORT = "aliexpress.affiliate.product.shipping.get"
 
 
 class ErreurAli(Exception):
@@ -119,7 +120,7 @@ FRANCE = {"target_currency": "EUR", "target_language": "FR", "ship_to_country": 
 def controler(client):
     """Essaie chaque appel utile. Ne garde ni clé, ni lien d'affiliation, ni nom de vendeur."""
     rapport = {"date": time.strftime("%Y-%m-%d %H:%M"), "autorisations": {}, "livraison": [], "champs": [],
-               "exemples": [], "detail": {}}
+               "exemples": []}
     commun = {**FRANCE, "tracking_id": client.suivi, "page_size": 50, "page_no": 1, "sort": "LAST_VOLUME_DESC"}
 
     def essayer(nom, methode, **metier):
@@ -137,40 +138,24 @@ def controler(client):
         return rapport
     rapport["champs"] = sorted({c for p in base for c in p})
     for mots in ("home decor gift", "3d wooden puzzle", "mug gift", "candle holder"):
-        for reglage in ({}, {"delivery_days": 10}, {"delivery_days": 7}, {"delivery_days": 5}, {"delivery_days": 3},
-                        {"platform_product_type": "PLAZA"}):
+        try:
+            r = client.appel(RECHERCHE, keywords=mots, **commun)
+        except ErreurAli as e:
+            rapport["livraison"].append({"mots": mots, "erreur": str(e)})
+            continue
+        produits = liste(r, "products")
+        rapport["livraison"].append({"mots": mots, "total": r.get("total_record_count"), "recus": len(produits)})
+        for p in produits[:6]:
+            exemple = {"mots": mots, **{c: p.get(c) for c in ("product_id", "sku_id", "product_title", "target_sale_price",
+                                                              "lastest_volume", "evaluate_rate")}}
             try:
-                r = client.appel(RECHERCHE, keywords=mots, **commun, **reglage)
+                exemple["port"] = client.appel(PORT, product_id=p["product_id"], sku_id=p.get("sku_id"),
+                                               target_sale_price=p.get("target_sale_price"), tax_rate=p.get("tax_rate"), **FRANCE)
             except ErreurAli as e:
-                rapport["livraison"].append({"mots": mots, **reglage, "erreur": str(e)})
-                continue
-            produits = liste(r, "products")
-            rapport["livraison"].append({"mots": mots, **reglage, "total": r.get("total_record_count"), "recus": len(produits)})
-            garder = ("product_id", "product_title", "target_sale_price", "lastest_volume", "evaluate_rate", "ship_to_days",
-                      "platform_product_type", "tax_rate", "second_level_category_name")
-            rapport["exemples"] += [{"mots": mots, **reglage, **{c: p.get(c) for c in garder}} for p in produits[:4]]
-    if base:
-        numero = base[0]["product_id"]
-        for nom, methode, autres in (
-                ("fiche", "aliexpress.affiliate.productdetail.get", {"product_ids": numero, "country": "FR"}),
-                ("variantes", "aliexpress.affiliate.product.sku.detail.get",
-                 {"product_id": numero, "ship_to_country": "FR", "need_deliver_info": "Yes"}),
-                ("port", "aliexpress.affiliate.product.shipping.get",
-                 {"product_id": numero, "ship_to_country": "FR", "tax_rate": "0.2"})):
-            r = essayer(nom, methode, target_currency="EUR", target_language="FR", tracking_id=client.suivi, **autres)
-            rapport["detail"][nom] = structure(r)
+                exemple["port"] = str(e)
+            rapport["exemples"].append(exemple)
     rapport["appels"] = client.appels
     return rapport
-
-
-def structure(valeur, niveau=0):
-    """Les noms des champs et le type de chaque valeur, sans les valeurs (sauf pays et délais)."""
-    if isinstance(valeur, dict):
-        return {c: (v if any(m in c for m in ("country", "days", "delivery", "ship")) and not isinstance(v, (dict, list))
-                    else structure(v, niveau + 1)) for c, v in valeur.items()} if niveau < 6 else "…"
-    if isinstance(valeur, list):
-        return [structure(v, niveau + 1) for v in valeur[:2]]
-    return type(valeur).__name__
 
 
 def main():
@@ -184,8 +169,8 @@ def main():
     rapport = controler(client)
     for nom, etat in rapport["autorisations"].items():
         print(f"{nom} : {etat}")
-    for l in rapport["livraison"]:
-        print(l)
+    for l in rapport["livraison"] + rapport["exemples"][:12]:
+        print(json.dumps(l, ensure_ascii=False)[:700])
     dossier = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(dossier, exist_ok=True)
     with open(os.path.join(dossier, "aliexpress-controle.json"), "w", encoding="utf-8") as f:
