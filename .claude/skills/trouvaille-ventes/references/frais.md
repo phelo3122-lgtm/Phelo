@@ -43,8 +43,16 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 €), nom de domaine (10 à 15 �
 
 - **Plan B si le numéro fiscal tarde : PayPal seul.** Frais PayPal (environ 2,9 % + 0,35 €) plus 2 % de
   [frais de prestataire externe](https://getkanal.com/fr/blog/prix-shopify) sur Shopify Basic tant que Shopify Payments n'est
-  pas actif : environ 2 € sur une affiche à 34,90 €, contre 0,80 € avec Shopify Payments. À vérifier avant d'en parler comme
-  d'une solution sûre : prix sur la page de PayPal, et si PayPal demande aussi le numéro fiscal (rien trouvé le 30/12/2026).
+  pas actif : environ 2 € sur une affiche à 34,90 €, contre 0,80 € avec Shopify Payments. Ce n'est pas une solution sûre :
+  d'après [ses conditions](https://www.paypal.com/fr/legalhub/paypal/useragreement-full), PayPal peut demander lui aussi le
+  numéro fiscal, et limiter le compte sans lui (extrait lu le 30/12/2026).
+- **Obtenir un numéro fiscal quand on n'en a pas** (extraits d'[impots.gouv.fr](https://www.impots.gouv.fr/particulier/acceder-mon-espace),
+  30/12/2026) : état civil, adresse et pièce d'identité, au guichet de son centre des Finances publiques ou par courrier.
+  Un e-mail confirme ensuite que l'espace peut être créé avec ce numéro. Une personne de 20 ans ou plus, déclarée l'année
+  d'avant avec ses parents, en a souvent déjà un : il est sur un courrier envoyé cette année-là. Demander d'abord s'il existe.
+- **Jamais le numéro de quelqu'un d'autre**, même « pour l'instant », même celui d'un parent : l'identité ne correspondrait
+  pas, et Shopify garde les versements tant qu'un compte est
+  [suspendu](https://help.shopify.com/fr/manual/payments/shopify-payments/payouts/account-holds).
 
 ## Le test : carte du ciel seule, jusqu'à la mi-mars 2027
 Accord donné par l'utilisateur le 29/12/2026.
