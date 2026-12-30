@@ -14,6 +14,7 @@ non plus : le robot garde seulement l'adresse simple du produit.
 
     python3 ali.py [DOSSIER]     # contrôle les clés : ce qu'AliExpress autorise
     ALI_RECHERCHES="custom star map; photo puzzle" python3 ali.py [DOSSIER]     # combien se vend ce genre d'objet ?
+    ALI_STOCK_EUROPE=true python3 ali.py [DOSSIER]                              # déjà en France, Espagne, Allemagne, Pologne
 """
 
 import hashlib
@@ -37,6 +38,15 @@ RECHERCHE = "aliexpress.affiliate.product.query"
 VARIANTES = "aliexpress.affiliate.product.sku.detail.get"      # « Advanced API » aussi
 PORT = "aliexpress.affiliate.product.shipping.get"             # « Advanced API » aussi
 PROMOTIONS = "aliexpress.affiliate.featuredpromo.get"          # les sélections d'AliExpress, par nom
+PRODUITS_PROMO = "aliexpress.affiliate.featuredpromo.products.get"
+CATEGORIES = "aliexpress.affiliate.category.get"
+
+# AliExpress publie des sélections « stock local » par pays : AEB_FR_LocalStock_…, AEB_Poland_LocalStock_…
+STOCK_LOCAL = re.compile(r"(?:^|_)(FR|ES|DE|IT|PL|BE|NL|CZ|France|Spain|Germany|Italy|Poland|Belgium|Netherlands|Czech)_LocalStock", re.I)
+PAYS = {"FR": "France", "ES": "Espagne", "DE": "Allemagne", "IT": "Italie", "PL": "Pologne", "BE": "Belgique", "NL": "Pays-Bas",
+        "CZ": "Tchéquie", "FRANCE": "France", "SPAIN": "Espagne", "GERMANY": "Allemagne", "ITALY": "Italie", "POLAND": "Pologne",
+        "BELGIUM": "Belgique", "NETHERLANDS": "Pays-Bas", "CZECH": "Tchéquie"}
+RAYONS_UTILES = re.compile(r"home & garden|toys|hobb|light|jewel|school|wedding|event|furniture|gift|novelt", re.I)
 
 
 class ErreurAli(Exception):
@@ -226,6 +236,43 @@ def etudier(client, recherches):
     return etude
 
 
+def stock_europe(client, garder=lambda titre: True, pages=30, grande_selection=3000, pages_par_rayon=6):
+    """Les produits des sélections « stock local » d'un pays de l'Union européenne, du plus vendu au moins vendu.
+    Une petite sélection est lue en entier ; une grande, rayon par rayon. Renvoie {pays: {selection, lus, produits}}."""
+    selections = {}
+    for p in liste(client.appel(PROMOTIONS, fields="promo_name,promo_desc,product_num"), "promos"):
+        m = STOCK_LOCAL.search(str(p.get("promo_name")))
+        if m:
+            selections[PAYS[m.group(1).upper()]] = (p["promo_name"], int(cj.nombre(p.get("product_num"))))
+    rayons = [None]
+    if any(n > grande_selection for _, n in selections.values()):
+        rayons = [str(c["category_id"]) for c in liste(client.appel(CATEGORIES), "categories")
+                  if not c.get("parent_category_id") and RAYONS_UTILES.search(str(c.get("category_name")))] or [None]
+    resultat = {}
+    for pays, (nom, nombre) in sorted(selections.items()):
+        trouves, erreur, lus = {}, "", 0
+        grande = nombre > grande_selection
+        for rayon in rayons if grande else [None]:
+            for page in range(1, (pages_par_rayon if grande else pages) + 1):
+                try:
+                    recus = liste(client.appel(PRODUITS_PROMO, promotion_name=nom, category_id=rayon, page_no=page, page_size=50,
+                                               sort="volumeDesc", country="FR", target_currency="EUR", target_language="EN",
+                                               tracking_id=client.suivi), "products")
+                except ErreurAli as e:
+                    erreur = str(e)
+                    break
+                lus += len(recus)
+                for b in recus:
+                    f = dict(fiche(b, nom), categorie=str(b.get("second_level_category_name") or b.get("first_level_category_name") or ""))
+                    if f["id"] and f["titre"] and garder(f["titre"]):
+                        trouves.setdefault(f["id"], dict(f, niche=cj.dans_la_niche(f["titre"], f["categorie"])))
+                if len(recus) < 20:
+                    break
+        resultat[pays] = {"selection": nom, "annonces": nombre, "lus": lus, "erreur": erreur,
+                          "produits": sorted(trouves.values(), key=lambda f: -f["ventes_30j"])}
+    return resultat
+
+
 def controler(client):
     """Essaie chaque appel utile, une fois. Ne garde ni clé, ni lien d'affiliation, ni nom de vendeur."""
     rapport = {"date": time.strftime("%Y-%m-%d %H:%M"), "autorisations": {}, "port": None}
@@ -267,6 +314,17 @@ def main():
           f"{'forme habituelle' if client.secret.isalnum() and len(client.secret) >= 20 else 'forme inattendue, à recopier'}")
     dossier = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(dossier, exist_ok=True)
+    if os.environ.get("ALI_STOCK_EUROPE", "").lower() == "true":
+        import bot
+        stock = stock_europe(client, bot.titre_autorise)
+        for pays, s in stock.items():
+            print(f"{pays} : {s['lus']} produits lus sur {s['annonces']} annoncés, {len(s['produits'])} gardés, "
+                  f"{sum(f['niche'] for f in s['produits'])} dans la niche" + (f", {s['erreur']}" if s["erreur"] else ""))
+            s["produits"] = [{k: f[k] for k in ("titre", "ventes_30j", "prix", "avis_pct", "categorie", "niche", "lien", "image")}
+                             for f in s["produits"] if f["ventes_30j"] >= 3][:500]
+        with open(os.path.join(dossier, "aliexpress-stock-europe.json"), "w", encoding="utf-8") as f:
+            json.dump({"date": time.strftime("%Y-%m-%d"), "pays": stock}, f, ensure_ascii=False, indent=1)
+        return
     recherches = [r.strip() for r in os.environ.get("ALI_RECHERCHES", "").split(";") if r.strip()]
     if recherches:
         etude = etudier(client, recherches[:40])

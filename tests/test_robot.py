@@ -207,6 +207,15 @@ VENDUS = {
 }
 
 
+SELECTIONS = {
+    "AEB_FR_LocalStock_PlatformOperation_20240926": (62, [vendu(1000 + i, f"Glass Vase {i}", i) for i in range(60)]
+                                                     + [vendu(1100, "Disney Castle Lamp", 900), vendu(1101, "Women Summer Dress", 800)]),
+    "AEB_Poland_LocalStock_PlatformOperation_20241028": (199996, [vendu(1200, "Wooden Miniature House Kit", 70)]),
+    "AEB_US_LocalStock_Choice_20240830": (200017, [vendu(1300, "Mug From Texas", 5000)]),
+    "AEB_UK_LocalStock_PlatformOperation_20240926": (140043, [vendu(1301, "Mug From London", 5000)]),
+}
+
+
 class FauxAli(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -226,9 +235,19 @@ class FauxAli(BaseHTTPRequestHandler):
             rep = {"error_response": {"type": "ISP", "code": "InsufficientPermission", "request_id": "1",
                                       "msg": "App does not have permission to access this api"}}
         else:
-            produits = VENDUS.get(q.get("keywords"), []) if q.get("page_no") == "1" else []
-            corps = {"resp_code": 200, "resp_msg": "Call succeeds", "result": {
-                "total_record_count": len(produits), "products": {"product": produits}}} if produits else {
+            if q["method"] == ali.PROMOTIONS:
+                resultat = {"promos": {"promo": [{"promo_name": n, "product_num": k} for n, (k, _) in SELECTIONS.items()]}}
+            elif q["method"] == ali.CATEGORIES:
+                resultat = {"categories": {"category": [
+                    {"category_id": 15, "category_name": "Home & Garden"}, {"category_id": 7, "category_name": "Computer & Office"},
+                    {"category_id": 34, "category_name": "Automobiles"}, {"category_id": 1, "category_name": "Toys", "parent_category_id": 9}]}}
+            else:
+                produits = VENDUS.get(q.get("keywords"), []) if q.get("page_no") == "1" else []
+                if q["method"] == ali.PRODUITS_PROMO:
+                    page = int(q["page_no"])
+                    produits = SELECTIONS[q["promotion_name"]][1][(page - 1) * 50:page * 50]
+                resultat = {"total_record_count": len(produits), "products": {"product": produits}} if produits else None
+            corps = {"resp_code": 200, "resp_msg": "Call succeeds", "result": resultat} if resultat else {
                 "resp_code": 405, "resp_msg": "The result is empty"}
             rep = {q["method"].replace(".", "_") + "_response": {"resp_result": corps, "request_id": "1"}}
         self.send_response(200)
@@ -618,6 +637,19 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertIn("lastest_volume", rapport["champs"])
         self.assertEqual(sum(rapport["delais"].values()), len(VENDUS["candle holder"]))
         self.assertNotIn("promotion_link", json.dumps(rapport["delais"]))
+
+
+    def test_ali_stock_europe(self):
+        """Seulement l'Union européenne ; petite sélection lue en entier, grande sélection lue par rayon."""
+        client = ali.ClientAli(ALI_CLE, ALI_SECRET, base=f"http://127.0.0.1:{self.ali.server_port}", pause=0)
+        stock = ali.stock_europe(client, bot.titre_autorise)
+        self.assertEqual(set(stock), {"France", "Pologne"})
+        france = stock["France"]
+        self.assertEqual((france["lus"], len(france["produits"])), (62, 61))                    # la marque est écartée
+        self.assertEqual([(f["titre"], f["niche"]) for f in france["produits"][:2]], [("Women Summer Dress", False), ("Glass Vase 59", True)])
+        demandes = [q for q in self.ali.appels if q["method"] == ali.PRODUITS_PROMO]
+        self.assertEqual([q.get("category_id") for q in demandes if "Poland" in q["promotion_name"]], ["15"])
+        self.assertNotIn("s.click", json.dumps(stock))
 
 
 class SansServeur(unittest.TestCase):

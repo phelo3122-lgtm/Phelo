@@ -7,6 +7,11 @@ on:
         description: "Combien se vend ce genre d'objet ? En anglais, séparés par ; (laisser vide = contrôle des clés)"
         required: false
         default: ""
+      stock_europe:
+        description: "Lire les listes « stock local » d'AliExpress (France, Espagne, Allemagne, Pologne) : environ 3 minutes"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write      # range le compte rendu dans la branche « resultats »
@@ -28,6 +33,7 @@ jobs:
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID || 'default' }}
           ALI_RECHERCHES: ${{ github.event.inputs.recherches }}
+          ALI_STOCK_EUROPE: ${{ github.event.inputs.stock_europe }}
         run: python ali.py controle
 
       - name: Ranger le compte rendu (sans clé ni lien d'affiliation)
