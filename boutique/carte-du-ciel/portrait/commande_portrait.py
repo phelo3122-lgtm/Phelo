@@ -31,6 +31,7 @@ _spec.loader.exec_module(ciel)
 
 COULEURS = (("violet", "nuit"), ("bleu", "bleu"), ("brun", "brun"))
 FORMATS = (("21", "A4", 2480), ("30", "A3", 3508), ("42", "A2", 4961), ("A4", "A4", 2480), ("A3", "A3", 3508), ("A2", "A2", 4961))
+HAUTEUR = dict(A4=3508, A3=4961, A2=7016)                    # points exacts à 300 par pouce, comme la carte du ciel
 PEINTE = 2480                                              # largeur de la peinture ; au-delà, elle est agrandie
 
 
@@ -79,6 +80,9 @@ def main():
     apercu(im, base.with_name(base.name + "-apercu.jpg"))
     print(f"✅ {base.name}-apercu.jpg : à regarder (oreilles, yeux, bas de l'image), puis à envoyer au client")
     if not a.essai:
+        fini = Image.new("RGB", (im.width, HAUTEUR[fmt[0]]), im.getpixel((0, im.height - 1)))   # A4 : 1 point de papier en plus
+        fini.paste(im, (0, 0))
+        im = fini
         im.save(base.with_name(base.name + "-impression.png"), dpi=(300, 300))
         print(f"✅ {base.name}-impression.png : {fmt[0]}, {im.width} × {im.height} points, pour l'imprimeur après le « oui »")
     print(f"   {cc.propre(a.nom)} | {cc.propre(a.phrase) or '(sans phrase)'} | {lieu['lieu']} | {cc.date_longue(quand)}"

@@ -80,6 +80,20 @@ pratiques commerciales trompeuses en France.
   du prix d'un article. Vérifie la marge avec `scripts/rentabilite.py`.
 - **Produits complémentaires** dans le même univers (cadeau + petite carte, déco
   qui va ensemble), proposés sur la page produit ou dans le panier.
+- **Trouvaille : la 2e affiche dans la même commande est le meilleur levier.** Chez TPOP le port passe de 3,95 à
+  1,20 € HT, donc elle rapporte presque autant qu'une vente entière (calcul du 30/12/2026, sans publicité) :
+
+  | Commande | Prix payé | Bénéfice |
+  |---|---|---|
+  | Carte du ciel 21×30 | 24,90 € | 10,03 € |
+  | Portrait d'animal 21×30 | 29,90 € | 14,26 € |
+  | Les deux en 21×30 | 54,80 € | 27,88 € |
+  | Les deux en 30×42 | 74,80 € | 37,60 € |
+  | Les deux en 21×30, avec 10 % de remise | 49,32 € | 23,24 € |
+
+  Déjà en place dans la copie du thème : chaque page montre l'autre produit, et conseille le 30×42 cm pour un mur (environ
+  5 € de plus par vente que le 21×30). La remise « 10 % dès 2 affiches » (réduction automatique, gratuite dans Shopify) est à
+  proposer après les premières ventes, pas avant : sans chiffres, on ne sait pas si elle est utile.
 - Code de bienvenue (-10 %) contre l'e-mail, avec Shopify Forms : seulement si
   la marge le permet, et avec l'accord explicite pour recevoir des e-mails.
 

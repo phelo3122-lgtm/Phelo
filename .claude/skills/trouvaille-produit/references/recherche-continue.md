@@ -5,8 +5,10 @@ But : trouver sans arrêt des objets qui se vendent, **variés**, et préparer l
 de nouveaux produits.
 
 ## Pendant le test (29/12/2026 → mi-mars 2027), à lire en premier
-L'utilisateur teste la boutique avec **la carte du ciel seule**, pour dépenser le moins possible
-(voir `trouvaille-ventes/references/frais.md`). À chaque passage, dans cet ordre :
+L'utilisateur teste la boutique avec **la carte du ciel et le portrait d'animal**, pour dépenser le moins possible
+(voir `trouvaille-ventes/references/frais.md`). Le portrait s'est ajouté le 30/12/2026 : même imprimeur, aucun frais fixe en
+plus, et l'utilisateur a laissé choisir « le plus favorable avec le meilleur gain ». L'activation des deux produits demande
+toujours son « oui ». À chaque passage, dans cet ordre :
 1. Ce qui bloque l'ouverture (visée avant le 15 janvier) : avancer ce que Claude peut faire seul, et
    rappeler à l'utilisateur **une seule** chose à faire.
 2. Les vidéos TikTok de la carte du ciel (skill `trouvaille-video`) : le test n'a pas de budget pub. L'outil

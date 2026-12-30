@@ -104,7 +104,8 @@ Les sources du logo sont dans `boutique/marque/` (page HTML et rendu Playwright)
 `scripts/accueil_film.py` remplace la bannière de l'accueil par le film de la carte du ciel : vidéo verticale plein écran sur téléphone, texte sur fond brun et film carré sur ordinateur.
 1. Boucles vidéo sans son : `trouvaille-video/scripts/film3d/accueil.py`. Les envoyer avec `python3 scripts/fichier.py <video.mp4> --alt "…"` (images et vidéos, le script affiche la valeur `shopify://…` à utiliser).
 2. `python3 scripts/accueil_film.py <copie>/templates/index.json <sortie.json>`, puis envoyer ce seul fichier avec `--only templates/index.json`. `optimiser.py` remet l'ancienne bannière : le lancer avant, jamais après.
-3. Lisibilité : mesurer le contraste du texte sur toute la boucle, pas sur une seule image (`scripts/rendu/`).
+3. Tant que tout ce qui est en vente est personnalisé, lancer ensuite `python3 scripts/textes_ouverture.py <copie>` : il retire « 14 jours pour changer d'avis » de l'accueil et du bandeau, et met les vrais délais des affiches. **À défaire avant d'activer un article non personnalisé** (voir l'en-tête du script).
+4. Lisibilité : mesurer le contraste du texte sur toute la boucle, pas sur une seule image (`scripts/rendu/`).
 
 À savoir :
 - Avant `optimiser.py`, copier `boutique/garantie-legale/assets` et `blocks` dans le thème source : le script ajoute alors la notice européenne obligatoire sur les pages produit.

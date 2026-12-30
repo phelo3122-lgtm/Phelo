@@ -190,3 +190,16 @@ Avant l'ouverture, la fiche a été relue comme si on cherchait une raison de ne
 - **Case photo** (`blocks/photo-client.liquid`, `assets/photo-client.js`) : le bloc du thème ne sait faire que du texte. La photo est remise droite, réduite à 3000 points, sans position GPS, puis envoyée dans `properties[Photo]`. Shopify peut ajouter l'article au panier même si le fichier n'est pas passé : le script le vérifie et prévient. Essayé sur la vraie page enregistrée (iPhone et ordinateur) avec une fausse réponse du panier ; **le vrai envoi reste à vérifier avec la commande d'essai**.
 - **Validation par e-mail avant l'impression** : portrait sous 2 jours ouvrés, une retouche offerte, sinon annulé et remboursé. Rien n'étant payé à l'imprimeur avant le « oui », un refus ne coûte que les frais de carte. Textes légaux et page « Tes pages légales » complétés, messages 9 à 12 dans `service-client.md`.
 - **Dans la copie seulement** : `assets/photo-client.js`, `blocks/photo-client.liquid`, `blocks/lien-produit.liquid`, `templates/product.portrait-animal.json` et `templates/product.carte-du-ciel.json`. La copie a donc 15 fichiers de plus que le thème en ligne. Contrôle Shopify : 0 erreur, aucune remarque sur nos fichiers.
+
+## 30/12/2026 (16 h) : la copie est prête pour ouvrir avec deux affiches personnalisées
+
+L'utilisateur a laissé choisir « le plus favorable avec le meilleur gain ». Dans la copie seulement (le thème en ligne n'a pas bougé
+depuis le 26/12) :
+- **Accueil et bandeau** (`scripts/textes_ouverture.py`) : plus de « 14 jours pour changer d'avis », car aucun des deux articles en
+  vente n'y a droit. À la place, ce qui est vrai : le client voit le résultat avant l'impression. Délais écrits pour ces deux
+  affiches. Deux grandes cartes produit au lieu de deux petites et du vide.
+- **Les deux pages** : conseil de taille sous les boutons (bloc `conseil_taille`), et une petite carte vers l'autre produit.
+- **À défaire avant d'activer un article non personnalisé** (mug, fleur, lampe) : remettre la rétractation et les délais de
+  `optimiser.py` et `accueil_film.py`, et ajouter le bouton « renoncer au contrat ici ».
+- La copie a 15 fichiers de plus que le thème en ligne et 4 différents : `sections/header-group.json`, `templates/index.json`,
+  `templates/product.carte-du-ciel.json`, `templates/product.json`. Relus après l'envoi, identiques.
