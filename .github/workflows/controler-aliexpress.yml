@@ -1,0 +1,41 @@
+name: Contrôler les clés AliExpress
+
+on:
+  workflow_dispatch:   # à la main seulement
+
+permissions:
+  contents: write      # range le compte rendu dans la branche « resultats »
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Essayer les clés
+        env:
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID || 'default' }}
+        run: python ali.py controle
+
+      - name: Ranger le compte rendu (sans clé ni lien d'affiliation)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f controle/aliexpress-controle.json ] || exit 0
+          git clone -q --depth 1 --branch resultats \
+              "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" publie
+          cp controle/aliexpress-controle.json publie/
+          cd publie
+          git add aliexpress-controle.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Contrôle AliExpress du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')"
+          git push -q origin resultats
