@@ -157,6 +157,8 @@ prochaines vidéos partent de là.
 - `references/accroches-legendes.md` : accroches par angle, texte à l'écran,
   légende et hashtags, son, rythme de publication, lecture des statistiques,
   interdits.
+- `references/compte-tiktok.md` : créer le compte, publier, et mettre le lien vers la
+  boutique (règles vérifiées le 30/12/2026).
 - `references/ce-qui-marche.md` : journal des leçons tirées des TikToks analysés.
   Lis-le avant de choisir les accroches d'une nouvelle vidéo.
 - `references/style-cartes.md` : recette du style « cartes » (installation, étapes,
