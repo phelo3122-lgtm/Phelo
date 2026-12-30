@@ -203,3 +203,14 @@ depuis le 26/12) :
   `optimiser.py` et `accueil_film.py`, et ajouter le bouton « renoncer au contrat ici ».
 - La copie a 15 fichiers de plus que le thème en ligne et 4 différents : `sections/header-group.json`, `templates/index.json`,
   `templates/product.carte-du-ciel.json`, `templates/product.json`. Relus après l'envoi, identiques.
+
+## 30/12/2026 (soir) : film « la photo devient une aquarelle » sur la fiche du portrait d'animal (toujours en brouillon)
+
+- **Vidéo carrée ajoutée en 2ᵉ position** avec `fiche.py` (`portrait-animal-film.mp4`, 13,6 s, 5,4 Mo, sans voix ni titres) : la
+  photo du chien se dilue dans l'eau, l'aquarelle reste, le ciel et le nom apparaissent, puis l'affiche au mur. Image avant la
+  lecture : moitié photo, moitié aquarelle. Relu après l'envoi : 11 médias prêts, bon ordre, prix et variantes inchangés, brouillon.
+- La description dit que la vidéo est en images de synthèse ; « Affiche vendue sans cadre » s'affiche à la fin du film.
+- Le fichier vidéo n'est pas dans ce dépôt public. Réglages : `boutique/produits/portrait-animal/videos/ruby-fiche.json`, recette :
+  `trouvaille-video/references/film-aquarelle.md`. Deux films verticaux pour TikTok (chien et chaton) envoyés à l'utilisateur, à
+  publier à partir de l'ouverture : textes et jours dans `boutique/produits/portrait-animal/videos/legendes.md`.
+- Thème en ligne et copie : rien de changé.

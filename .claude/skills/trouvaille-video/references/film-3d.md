@@ -10,6 +10,8 @@ de l'affiche.
   reste exact, car on pose dessus le vrai visuel.
 - **Non** : personnes, animaux, tissus qui bougent, produits compliqués sans modèle 3D
   (une fleur en briques, par exemple). Pour cela, il faut un générateur vidéo IA payant.
+- **Animaux** : pas en 3D, mais le portrait d'animal a son propre film, fait à partir d'une vraie
+  photo et de cette pièce en 3D : `film-aquarelle.md`.
 - Compte plusieurs heures entre l'idée et le film, dont environ une heure de calcul. Une
   vidéo « cartes » (`style-cartes.md`) se fait beaucoup plus vite : la 3D est à garder pour
   les produits phares.

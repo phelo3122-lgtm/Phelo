@@ -29,6 +29,7 @@ de ne filmer ni son adresse, ni ses papiers, ni des personnes sans leur accord.
 | Carte du ciel personnalisée (ciel animé, puis affiche au mur) | `scripts/cartes/film_ciel.py` (`references/style-cartes.md`, partie « Vidéo de la carte du ciel ») |
 | Carte du ciel, une date tapée à l'écran : accroche, date du calendrier, réponse à un commentaire | `scripts/cartes/film_dates.mjs` et `film_dates.py` (`references/style-cartes.md`, partie « Une date, un ciel ») : 30 s de calcul, sans rien installer |
 | Plan « cinéma » en 3D réaliste d'un produit simple (affiche, cadre, bougie, vase) | `scripts/film3d/` (`references/film-3d.md`) : gratuit, mais environ une heure de calcul |
+| Portrait d'animal : la vraie photo devient une aquarelle, puis l'affiche au mur | `scripts/aquarelle/` (`references/film-aquarelle.md`) : gratuit, environ 10 minutes de calcul par animal |
 | Clips filmés et envoyés | `monter_clips.py` |
 | Impossible d'envoyer les clips | plan de montage à faire dans TikTok (`references/tournage.md`, partie 7) |
 | Vidéo finie, il manque le son | `audio.py` |
@@ -160,6 +161,8 @@ prochaines vidéos partent de là.
   Lis-le avant de choisir les accroches d'une nouvelle vidéo.
 - `references/style-cartes.md` : recette du style « cartes » (installation, étapes,
   règles de mise en scène, voix IA).
+- `references/film-3d.md` : film en 3D réaliste d'un produit simple (Blender).
+- `references/film-aquarelle.md` : film « la photo devient une aquarelle », un animal par vidéo.
 - Fiche produit et photos : skill `trouvaille-produit`. Vendre plus : skill
   `trouvaille-ventes`.
 

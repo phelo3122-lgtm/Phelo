@@ -130,6 +130,26 @@ Lu dans des résultats de recherche, sauf AliExpress et Printful (accès officie
 > warehouse? Please send me your reseller price list, the shipping price and delivery time to France, the minimum order,
 > the CE and safety documents of your kits, and confirm that I may use your product photos. Thank you!
 
+### Message à envoyer à TPOP (l'utilisateur l'envoie, une fois son compte créé, avant l'ouverture)
+À l'adresse support de TPOP, depuis l'e-mail du compte. Garder la réponse : c'est la preuve pour les emballages.
+
+> Objet : Questions avant de vendre vos affiches en France
+>
+> Bonjour,
+>
+> J'ouvre une petite boutique en ligne en France. Mes affiches mates (A4, A3 et A2) seront imprimées chez vous et envoyées
+> directement à mes clients. J'ai cinq questions :
+>
+> 1. Emballages : est-ce vous qui déclarez et payez la contribution (Citeo ou Léko) pour l'emballage d'envoi ? Si oui,
+>    quel est votre identifiant unique (IDU) ?
+> 2. Comment les affiches A4, A3 et A2 sont-elles protégées : enveloppe cartonnée ou tube ?
+> 3. Le client voit-il vos prix, votre nom ou une facture dans le colis ?
+> 4. Peut-on ajouter un petit mot cadeau ?
+> 5. Si une commande contient une affiche et un mug, partent-ils ensemble avec un seul port ? Avez-vous la déclaration
+>    d'aptitude au contact alimentaire du mug en céramique ?
+>
+> Merci d'avance pour votre réponse,
+
 ### Le même ciel sur un mug, ajouté à l'affiche (idée du 30/12/2026, à proposer après l'ouverture)
 Le mug est fabriqué en France comme l'affiche, donc sans les 114 à 132 € par an d'emballages d'un produit venu
 d'ailleurs. Prix lus le 30/12 sur [le catalogue](https://www.tpop.com/products), [la page des ports](https://www.tpop.com/shipping)

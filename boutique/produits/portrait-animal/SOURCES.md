@@ -16,3 +16,6 @@ utilisées. Noms, dates et phrases inventés ; cadres et murs en images de synth
 
 Une autre photo de chiots a donné un très beau résultat, mais elle ressemble à une photo professionnelle remise en ligne
 par quelqu'un d'autre : pas utilisée. Une licence écrite sur une page ne suffit pas si la photo semble venir d'ailleurs.
+
+Les deux films « la photo devient une aquarelle » (`videos/ruby.json` et `videos/caramel.json`) utilisent les photos de Ruby et
+de Caramel : l'auteur est à citer dans la légende TikTok à chaque publication.

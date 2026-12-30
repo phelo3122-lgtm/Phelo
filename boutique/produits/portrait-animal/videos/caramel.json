@@ -1,0 +1,47 @@
+{
+  "affiche": {"photo": "caramel.jpg", "nom": "Caramel", "phrase": "Le soir où tu as choisi le canapé", "ville": "Nantes, France", "date": "18/06/2022", "heure": "23h30", "couleur": "Bleu"},
+  "nette": [440, 0, 1000, 768],
+  "tirage": [140, 0, 748],
+  "place_tirage": [-0.1645, -0.105],
+  "taille_tirage": 0.84,
+  "jouet": "pelote",
+  "duree": 14.0,
+  "goutte": [1931, 1400],
+  "eau": 1.13,
+  "sol": [3.05, 4.0],
+  "ciel": [4.05, 5.75],
+  "etoiles": [4.75, 6.35],
+  "traits": [5.35, 6.85],
+  "prenom": [7.35, 8.1],
+  "phrase": [8.15, 8.8],
+  "date": [8.85, 9.2],
+  "recul": [9.6, 11.45],
+  "logo": 12.05,
+  "camera": [
+    [0.00, 1010, 1870, -575, -6.0, 2.6, 1.6],
+    [1.10, 955, 1875, -632, -4.6, 2.0, 1.2],
+    [2.45, 1430, 1690, -262, -3.0, 1.4, 0.7],
+    [3.75, 2150, 1360, 60, -1.2, 0.9, 0.3],
+    [5.40, 3000, 1240, 392, 1.4, 0.2, 0.0],
+    [6.70, 2900, 1240, 380, 1.8, 0.2, 0.0],
+    [8.05, 2200, 1250, -165, 2.0, 0.6, 0.0],
+    [9.60, 2140, 1250, -182, 2.4, 0.6, 0.0],
+    [11.45, 4080, 1262, 566, 3.2, 1.6, 0.0],
+    [12.95, 4000, 1262, 566, 3.2, 1.6, 0.0],
+    [14.10, 4000, 1262, 566, 3.2, 1.6, 0.0]
+  ],
+  "titres": [
+    ["Lui, c'est Caramel", -1, 1.72, 283, 72, false, 1],
+    ["Son portrait façon aquarelle", 2.12, 3.92, 283, 62, false, 1],
+    ["Le vrai ciel de votre rencontre", 5.02, 6.95, 283, 59, false, 1],
+    ["Et ton chat,", 11.0, 99, 280, 72, false, 1],
+    ["il s'appelle comment ?", 11.33, 99, 362, 72, false, 1],
+    ["Affiche vendue sans cadre", 12.35, 99, 498, 29, false, 0.82]
+  ],
+  "voix": [
+    [0.10, "Lui, c'est Caramel... et voilà son portrait façon aquarelle."],
+    [4.15, "Et derrière... le vrai ciel du soir de votre rencontre."],
+    [7.25, "Tu ajoutes son nom... et une petite phrase."],
+    [10.95, "Et ton chat... il s'appelle comment ?"]
+  ]
+}
