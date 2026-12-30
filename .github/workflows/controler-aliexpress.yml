@@ -2,6 +2,11 @@ name: Contrôler les clés AliExpress
 
 on:
   workflow_dispatch:   # à la main seulement
+    inputs:
+      recherches:
+        description: "Combien se vend ce genre d'objet ? En anglais, séparés par ; (laisser vide = contrôle des clés)"
+        required: false
+        default: ""
 
 permissions:
   contents: write      # range le compte rendu dans la branche « resultats »
@@ -22,6 +27,7 @@ jobs:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID || 'default' }}
+          ALI_RECHERCHES: ${{ github.event.inputs.recherches }}
         run: python ali.py controle
 
       - name: Ranger le compte rendu (sans clé ni lien d'affiliation)
@@ -29,12 +35,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f controle/aliexpress-controle.json ] || exit 0
+          ls controle/*.json > /dev/null 2>&1 || exit 0
           git clone -q --depth 1 --branch resultats \
               "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" publie
-          cp controle/aliexpress-controle.json publie/
+          cp controle/*.json publie/
           cd publie
-          git add aliexpress-controle.json
+          git add aliexpress-*.json
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Contrôle AliExpress du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')"

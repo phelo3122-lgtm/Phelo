@@ -602,6 +602,14 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)                                    # CJ en pause, AliExpress répond
         self.assertIn("accès en pause", r.stdout)
 
+    def test_ali_etude_de_la_demande(self):
+        client = ali.ClientAli(ALI_CLE, ALI_SECRET, base=f"http://127.0.0.1:{self.ali.server_port}", pause=0)
+        etude = ali.etudier(client, ["mug gift", "rien du tout"])
+        self.assertEqual((etude["mug gift"]["ventes_30j"], etude["mug gift"]["plus_de_100"]), (3300 + 1420 + 227, 3))
+        self.assertEqual(etude["mug gift"]["premiers"][0]["ventes_30j"], 3300)
+        self.assertNotIn("s.click", json.dumps(etude))
+        self.assertEqual(etude["rien du tout"]["produits"], 0)
+
     def test_ali_controle_des_cles(self):
         client = ali.ClientAli(ALI_CLE, ALI_SECRET, base=f"http://127.0.0.1:{self.ali.server_port}", pause=0)
         rapport = ali.controler(client)

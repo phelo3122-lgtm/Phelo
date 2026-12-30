@@ -13,6 +13,7 @@ Elles ne s'écrivent ni dans ce fichier, ni dans les journaux, qui sont publics.
 non plus : le robot garde seulement l'adresse simple du produit.
 
     python3 ali.py [DOSSIER]     # contrôle les clés : ce qu'AliExpress autorise
+    ALI_RECHERCHES="custom star map; photo puzzle" python3 ali.py [DOSSIER]     # combien se vend ce genre d'objet ?
 """
 
 import hashlib
@@ -205,6 +206,25 @@ def recolter(client, cfg, garder, chemin_historique, jour, pages=1, melanger=Non
 # Contrôle des clés (lancement à la main, onglet Actions)
 # --------------------------------------------------------------------------
 
+def etudier(client, recherches):
+    """Avant de créer une fiche : combien se vend ce genre d'objet ? Les plus vendus de chaque recherche, sans
+    filtre, et la part des 50 premiers vraiment achetés (plus de 100 ventes en 30 jours)."""
+    etude = {}
+    for mots in recherches:
+        try:
+            recus = [fiche(b, mots) for b in liste(client.appel(RECHERCHE, **reglages(client, keywords=mots, page_no=1)), "products")]
+        except AccesRefuse:
+            raise
+        except ErreurAli as e:
+            etude[mots] = {"erreur": str(e)}
+            continue
+        recus.sort(key=lambda f: -f["ventes_30j"])
+        etude[mots] = {"produits": len(recus), "ventes_30j": sum(f["ventes_30j"] for f in recus),
+                       "plus_de_100": sum(f["ventes_30j"] > 100 for f in recus),
+                       "premiers": [{k: f[k] for k in ("titre", "ventes_30j", "prix", "avis_pct", "lien", "image")} for f in recus[:12]]}
+    return etude
+
+
 def controler(client):
     """Essaie chaque appel utile, une fois. Ne garde ni clé, ni lien d'affiliation, ni nom de vendeur."""
     rapport = {"date": time.strftime("%Y-%m-%d %H:%M"), "autorisations": {}, "port": None}
@@ -238,11 +258,19 @@ def main():
     # Un copier-coller raté se voit à la forme, sans rien montrer de la clé
     print(f"App Key : {'forme habituelle' if client.cle.isdigit() else 'pas seulement des chiffres, à recopier'} ; App Secret : "
           f"{'forme habituelle' if client.secret.isalnum() and len(client.secret) >= 20 else 'forme inattendue, à recopier'}")
+    dossier = sys.argv[1] if len(sys.argv) > 1 else "."
+    os.makedirs(dossier, exist_ok=True)
+    recherches = [r.strip() for r in os.environ.get("ALI_RECHERCHES", "").split(";") if r.strip()]
+    if recherches:
+        etude = etudier(client, recherches[:40])
+        for mots, e in etude.items():
+            print(f"{mots} : " + (e.get("erreur") or f"{e['ventes_30j']} ventes en 30 jours pour {e['produits']} produits"))
+        with open(os.path.join(dossier, "aliexpress-etude.json"), "w", encoding="utf-8") as f:
+            json.dump({"date": time.strftime("%Y-%m-%d"), "recherches": etude}, f, ensure_ascii=False, indent=1)
+        return
     rapport = controler(client)
     for nom, etat in rapport["autorisations"].items():
         print(f"{nom} : {etat}")
-    dossier = sys.argv[1] if len(sys.argv) > 1 else "."
-    os.makedirs(dossier, exist_ok=True)
     with open(os.path.join(dossier, "aliexpress-controle.json"), "w", encoding="utf-8") as f:
         json.dump(rapport, f, ensure_ascii=False, indent=1)
     if rapport["autorisations"].get("recherche") != "ok":
