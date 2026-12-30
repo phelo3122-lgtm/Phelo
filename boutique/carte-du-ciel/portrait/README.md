@@ -63,7 +63,7 @@ l'A3 et l'A2 elle est agrandie, et les textes sont redessinés nets. A2 essayé 
    de photo ni de date.
 2. **Commande d'essai sur la boutique** : vérifier que la photo arrive bien dans la commande. L'envoi du fichier dépend de
    Shopify et n'a pu être essayé que sur une copie de la page.
-3. **Pas d'affiche d'essai** : l'utilisateur ne peut pas avancer d'argent (30/12/2026). La première vraie commande dit ce que
+3. **Pas d'affiche d'essai** (décision du 30/12/2026). La première vraie commande dit ce que
    valent les couleurs : les violets sombres peuvent sortir plus ternes sur papier mat. Le mieux est que ce premier client soit un
    proche, au prix normal.
 4. Mieux : remplacer les exemples par un vrai animal de l'entourage, avec accord. Les photos actuelles sont libres pour

@@ -55,8 +55,8 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 € ; refusé le 30/12/2026, ne p
   [suspendu](https://help.shopify.com/fr/manual/payments/shopify-payments/payouts/account-holds).
 
 ## Le test : carte du ciel et portrait d'animal, jusqu'à la mi-mars 2027
-Accord donné par l'utilisateur le 29/12/2026. Le 30/12, il a refusé le colis d'essai : **pas d'argent à avancer**, tout doit
-d'abord en rapporter. Ne plus proposer une dépense qui n'est pas obligatoire, et pour chaque dépense dire qui paie, quand, et
+Accord donné par l'utilisateur le 29/12/2026. Depuis le 30/12 : pas de colis d'essai, et **aucune dépense avant une vente**, sauf ce
+qui est obligatoire. Ne plus proposer une dépense qui n'est pas obligatoire, et pour chaque dépense dire qui paie, quand, et
 combien de temps avant d'être remboursé.
 
 | Étape, dans l'ordre | À payer | Quand |
@@ -70,11 +70,12 @@ combien de temps avant d'être remboursé.
 - **Une affiche s'avance, mais seulement une fois payée par le client.** Shopify verse l'argent d'une vente après 3 jours ouvrés,
   jusqu'à 5 pour une boutique neuve, puis la banque prend 1 à 3 jours ; versement à partir de 10 € (extraits de l'aide de Shopify,
   30/12/2026). Compter 6 à 12 jours.
-- **Budget de l'utilisateur : « 20 € peut-être » (30/12/2026).** Une seule commande à la fois au départ, quelle que soit la taille.
-  Quand la première est versée (environ 24 € pour une A4), il reste environ 33 € : trois affiches A4 en même temps, et ainsi de suite.
-- **À avoir avant la première vente : environ 41 €** (médiateur 30 € + une affiche A4). Avec 20 €, il en manque une vingtaine : le lui
-  dire avant l'ouverture, jamais au dernier moment. Idée à 0 € : vendre sa guitare en tant que particulier sur Leboncoin.
-- **Le site garde « 5 à 10 jours ouvrés ».** L'utilisateur trouve 3 à 4 semaines « énorme » (30/12/2026) : ne pas le reproposer.
+- **Au départ, une commande à la fois**, quelle que soit la taille. Chaque vente versée (environ 24 € pour une A4) paie ensuite deux
+  autres affiches A4.
+- **À prévoir avant la première vente : environ 41 €** (médiateur 30 € + une affiche A4). Le rappeler avant l'ouverture, jamais au
+  dernier moment.
+- **Le site garde « 5 à 10 jours ouvrés ».** Attendre l'argent du client avant d'imprimer donnerait 3 à 4 semaines : c'est trop long,
+  ne pas le reproposer.
 - **Plusieurs commandes d'un coup, sans l'argent pour toutes** : pause dès que le nombre de commandes à payer dépasse l'argent
   disponible, plutôt que livrer en retard. À régler avec l'utilisateur avant l'ouverture avec Shopify Flow (gratuit,
   [ouvert au forfait Basic](https://changelog.shopify.com/posts/shopify-flow-now-available-to-basic-plan), en anglais) : commande

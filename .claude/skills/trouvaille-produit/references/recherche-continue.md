@@ -5,9 +5,8 @@ But : trouver sans arrêt des objets qui se vendent, **variés**, et préparer l
 de nouveaux produits.
 
 ## Pendant le test (29/12/2026 → mi-mars 2027), à lire en premier
-L'utilisateur teste la boutique avec **la carte du ciel et le portrait d'animal**, en **vraies affiches imprimées**. Presque pas
-d'argent (« 20 € peut-être », 30/12/2026) : aucune dépense avant qu'un client ait payé, sauf le médiateur (voir
-`trouvaille-ventes/references/frais.md`). Le fichier à imprimer est de côté, ne pas le reproposer. Le portrait s'est ajouté le 30/12/2026 : même imprimeur, aucun frais fixe en
+L'utilisateur teste la boutique avec **la carte du ciel et le portrait d'animal**, en **vraies affiches imprimées**. Aucune
+dépense avant qu'un client ait payé, sauf le médiateur (voir `trouvaille-ventes/references/frais.md`). Le fichier à imprimer est de côté, ne pas le reproposer. Le portrait s'est ajouté le 30/12/2026 : même imprimeur, aucun frais fixe en
 plus, et l'utilisateur a laissé choisir « le plus favorable avec le meilleur gain ». L'activation des deux produits demande
 toujours son « oui ». À chaque passage, dans cet ordre :
 1. Ce qui bloque l'ouverture : avancer ce que Claude peut faire seul, et rappeler à l'utilisateur **une seule** chose à

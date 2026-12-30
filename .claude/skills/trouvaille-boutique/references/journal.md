@@ -217,7 +217,7 @@ depuis le 26/12) :
 
 ## 30/12/2026 (19 h) : format « Fichier à imprimer », pour ne rien avancer
 
-L'utilisateur a refusé le colis d'essai : pas d'argent à avancer. Les deux affiches se vendent donc aussi en fichier, sans coût ni
+Pas de colis d'essai (décision du 30/12). Les deux affiches se vendent donc aussi en fichier, sans coût ni
 imprimeur (mode d'emploi : `boutique/fichier-a-imprimer/README.md`).
 - **Les deux brouillons** : le choix « Taille » s'appelle maintenant « Format » ; 3 variantes de plus chacun, 12,90 € (carte du ciel)
   et 17,90 € (portrait), coût 0, sans livraison ; un visuel et les textes de la description. Relus : toujours en brouillon, 9 anciennes
