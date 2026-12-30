@@ -216,7 +216,7 @@ det[B]["infos_produit"] = accordeon([
     ("Retours et remboursement", "<p>" + RETOUR_DETAIL + " Remboursement au plus tard 14 jours après "
      "votre demande, avec le même moyen de paiement.</p>", "return"),
     ("Paiement sécurisé", "<p>" + PAIEMENT_DETAIL + "</p>", "lock"),
-    ("Une question ?", "<p>Écrivez-nous depuis la page Contact (lien en bas de page) : "
+    ("Une question ?", "<p>Écrivez-nous depuis la page Contact, dans le menu en haut du site : "
      "nous vous répondons avec plaisir.</p>", "chat_bubble"),
 ], "info_produit", preset_titres="h6")
 ordre = det["block_order"]

@@ -752,28 +752,10 @@
                   },
                   "blocks": {
                     "info_produit_4_texte": {
-                      "type": "text",
-                      "name": "t:names.text",
+                      "type": "custom-liquid",
+                      "name": "t:names.custom_liquid",
                       "settings": {
-                        "text": "<p>Écrivez-nous depuis la page Contact (lien en bas de page) : nous vous répondons avec plaisir.</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte",
-                        "font": "var(--font-body--family)",
-                        "font_size": "",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "text_color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "custom_liquid": "<div class=\"rte\"><p>Écrivez-nous à <a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a> ou depuis la page <a href=\"/pages/contact\">Contact</a>&nbsp;: nous vous répondons avec plaisir.</p></div>"
                       },
                       "blocks": {}
                     }
@@ -781,13 +763,37 @@
                   "block_order": [
                     "info_produit_4_texte"
                   ]
+                },
+                "info_fabricant": {
+                  "type": "_accordion-row",
+                  "name": "t:names.accordion_row",
+                  "settings": {
+                    "heading": "Fabricant et sécurité",
+                    "open_by_default": false,
+                    "icon": "clipboard",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "info_fabricant_texte": {
+                      "type": "custom-liquid",
+                      "name": "t:names.custom_liquid",
+                      "settings": {
+                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France.</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À tenir loin des flammes.</p></div>"
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "info_fabricant_texte"
+                  ]
                 }
               },
               "block_order": [
                 "info_produit_1",
                 "info_produit_2",
                 "info_produit_3",
-                "info_produit_4"
+                "info_produit_4",
+                "info_fabricant"
               ]
             },
             "champ_prenoms": {

@@ -200,7 +200,7 @@ function enHtml(source, pour) {
   return blocs(source).map(b => {
     if (b.type === 'h') return '<h2>' + mots(b.lignes[0]) + '</h2>';
     if (b.type === 'ul' || b.type === 'ol') return `<${b.type}>` + b.lignes.map(l => '<li>' + mots(l) + '</li>').join('') + `</${b.type}>`;
-    if (b.type === 'cadre') return '<table border="1" style="width:100%;border-collapse:collapse"><tbody><tr><td style="padding:12px">' + paras(b.lignes) + '</td></tr></tbody></table>';
+    if (b.type === 'cadre') return '<table border="1" style="width:100%;border-collapse:collapse"><tbody><tr><td style="border:1px solid #3b2418;padding:16px">' + paras(b.lignes) + '</td></tr></tbody></table>';
     return paras(b.lignes);
   }).join('\n');
 }
