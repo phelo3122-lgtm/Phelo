@@ -163,11 +163,37 @@
                     "padding-inline-end": 0
                   },
                   "blocks": {}
+                },
+                "accroche": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Le vrai ciel de votre date et de votre ville, avec vos prénoms. <strong>Remplissez les cases : votre affiche se dessine en direct.</strong></p><p>Affiche sans cadre, aux formats standard A4, A3 et A2 : un cadre du commerce suffit.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "paragraph",
+                    "font": "var(--font-body--family)",
+                    "font_size": "",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "text_color": "",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
                 "text_xrnftG",
-                "price_tVjtKg"
+                "price_tVjtKg",
+                "accroche"
               ]
             },
             "divider_VJhene": {
@@ -544,9 +570,19 @@
                     "ligne_retours_icone",
                     "ligne_retours_texte"
                   ]
+                },
+                "saint_valentin": {
+                  "type": "date-limite",
+                  "settings": {
+                    "texte": "<p><strong>Pour la Saint-Valentin</strong>, commandez au plus tard le 28 janvier.</p>",
+                    "debut": "2027-01-01",
+                    "fin": "2027-01-28"
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
+                "saint_valentin",
                 "ligne_livraison",
                 "ligne_paiement",
                 "ligne_retours"
@@ -856,6 +892,14 @@
                 "padding-inline-end": 0,
                 "checkbox_label": "J'ai relu mes informations. Cette affiche est personnalisée : je ne pourrai pas la retourner pour un simple changement d'avis."
               }
+            },
+            "apercu_ciel": {
+              "type": "apercu-ciel",
+              "settings": {
+                "padding-block-start": 4,
+                "padding-block-end": 0
+              },
+              "blocks": {}
             }
           },
           "block_order": [
@@ -867,6 +911,7 @@
             "champ_heure",
             "champ_ville",
             "champ_phrase",
+            "apercu_ciel",
             "champ_relu",
             "buy_buttons_eYQEYi",
             "reassurance_produit",
@@ -879,6 +924,13 @@
       "block_order": [
         "disclosures_g9mWze"
       ],
+      "custom_css": [
+        ".__character-label { clip-path: inset(50%); }",
+        ".__input-wrapper input { padding-bottom: var(--input-padding-y); }",
+        ".checkbox__label-text { white-space: normal; }",
+        "@media (hover: none) { .video-interaction-hint { opacity: 0; } }",
+        "h1 {text-wrap: wrap;}"
+      ],
       "settings": {
         "content_width": "content-center-aligned",
         "desktop_media_position": "left",
@@ -889,13 +941,7 @@
         "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 0,
         "padding-block-end": 0
-      },
-      "custom_css": [
-        ".__character-label { clip-path: inset(50%); }",
-        ".__input-wrapper input { padding-bottom: var(--input-padding-y); }",
-        ".checkbox__label-text { white-space: normal; }",
-        "@media (hover: none) { .video-interaction-hint { opacity: 0; } }"
-      ]
+      }
     },
     "product_recommendations_qggXJq": {
       "type": "product-recommendations",

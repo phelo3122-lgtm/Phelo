@@ -1,0 +1,99 @@
+{%- doc -%}
+  Trouvaille : aperçu en direct de la carte du ciel.
+  Dessine l'affiche avec ce que le client écrit dans les cases « Prénoms », « Date », « Heure », « Ville et pays » et « Phrase ».
+  Si le script ne se charge pas, rien ne s'affiche et la commande marche comme avant.
+{%- enddoc -%}
+
+<apercu-ciel
+  class="apercu-ciel spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  data-serif="{{ 'ciel-serif.woff2' | asset_url }}"
+  data-inter="{{ 'ciel-inter.woff2' | asset_url }}"
+  data-etoiles="{{ 'ciel-etoiles.js' | asset_url }}"
+  data-villes="{{ 'ciel-villes.js' | asset_url }}"
+  data-communes="{{ 'ciel-communes.js' | asset_url }}"
+  {{ block.shopify_attributes }}
+>
+  <p class="apercu-ciel__titre" data-titre>Votre affiche se dessine ici</p>
+  <canvas class="apercu-ciel__toile" width="297" height="420" role="img" aria-label="Aperçu de votre affiche"></canvas>
+  <p class="apercu-ciel__etat" data-etat role="status"></p>
+</apercu-ciel>
+
+<script src="{{ 'apercu-ciel.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  apercu-ciel {
+    display: block;
+    width: 100%;
+  }
+
+  apercu-ciel:not(:defined),
+  apercu-ciel[hidden] {
+    display: none;
+  }
+
+  .apercu-ciel__titre {
+    margin-block: 0 12px;
+  }
+
+  .apercu-ciel__toile {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    aspect-ratio: 297 / 420;
+    margin-inline: auto;
+    background: #3b2418;
+    box-shadow: 0 1px 3px rgb(59 36 24 / 25%), 0 14px 30px rgb(59 36 24 / 20%);
+  }
+
+  .apercu-ciel__etat {
+    min-height: 3em;
+    margin-block: 20px 0;
+    font-size: 0.9em;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  .apercu-ciel__etat[data-alerte] {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #eaddcb;
+    text-align: start;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Aperçu carte du ciel",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Se place après les cases à remplir. Rien à régler."
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Espace au-dessus",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Espace en dessous",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [{ "name": "Aperçu carte du ciel" }]
+}
+{% endschema %}

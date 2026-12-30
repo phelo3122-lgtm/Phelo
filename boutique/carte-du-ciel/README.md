@@ -19,8 +19,36 @@ python3 carte_du_ciel.py --ville Paris --date 2025-02-14 --heure 21:30 \
 - `mise_en_scene.py` fait les photos de la fiche produit : `seule` (une affiche encadrée), `trio` (les 3 couleurs), `tailles` (les 3 formats et leurs prix) `detail` (gros plan sur les étoiles), `legende` (ce qu'il y a sur l'affiche) et `photo` (les mises en page avec une photo).
 - La vidéo TikTok se fait avec `.claude/skills/trouvaille-video/scripts/cartes/film_ciel.py`.
 
+## Préparer une commande de la boutique
+```
+python3 commande.py --prenoms "Léa ❤️ Tom" --date "14/02/2025" --heure "21h30" --ville "Paris, France" \
+    --phrase "Le soir où tout a commencé" --couleur "Bleu bébé" --taille "30×42 cm" --sortie DOSSIER/1001.png
+```
+Recopier les cases telles que le client les a écrites. `commande.py` les lit avec **le même code que
+l'aperçu** (il faut Node) : l'affiche imprimée est celle que le client a vue. Si une case ne va pas (date
+impossible, ville inconnue, emoji, heure sautée au changement d'heure), rien n'est fabriqué et le programme
+dit quoi demander. Ville absente de la liste : ajouter `--lat`, `--lon` et `--fuseau`.
+
 Avant d'imprimer : relire les noms, la date, la ville **et le pays** affichés par le programme.
 Ne jamais mettre dans ce dépôt les noms ou les fichiers d'un client : il est public.
+
+## L'aperçu en direct sur la fiche (`apercu/`)
+Le client voit son affiche se dessiner pendant qu'il remplit les cases, avant de payer.
+- `blocks/apercu-ciel.liquid` et `assets/` vont dans le thème, au même endroit. Le bloc se place après les
+  cases de la fiche (`../produits/carte-du-ciel/product.carte-du-ciel.json`). Si le script ne se charge pas,
+  rien ne s'affiche et la commande marche comme avant.
+- Mêmes calculs que `carte_du_ciel.py`. Comparé au fichier d'impression sur 3 affiches (Paris, Sydney,
+  Montréal) : écart moyen de moins de 1 sur 255 par point. **Toute retouche du dessin se fait dans les deux
+  fichiers**, puis se compare à nouveau.
+- Poids une fois compressé : 115 Ko à l'approche de l'aperçu, 214 Ko de villes quand le client commence à
+  écrire, 122 Ko de petites communes seulement si la ville n'est pas trouvée.
+- Ville sans pays : la France d'abord, sauf si une homonyme est beaucoup plus grande (Vienne = Autriche).
+  Le pays et le jour de la semaine sont toujours réécrits sous l'affiche pour que le client vérifie.
+- `faire_donnees.py` fabrique les étoiles, les villes et les polices ; `node essai_lecture.mjs` vérifie la
+  lecture des dates, des heures et des villes.
+- Sur ordinateur, ce thème défile dans `.page-wrapper` et non dans la page : à savoir pour tester.
+- `blocks/date-limite.liquid` : une ligne visible seulement entre deux dates, pour une vraie date limite
+  (Saint-Valentin : dernier jour le 28 janvier 2027). Elle disparaît toute seule.
 
 ## Avec une photo du client
 ![Sans photo, puis les 3 mises en page](avec-photo.jpg)
@@ -68,5 +96,6 @@ gauche, comme sur toutes les cartes du ciel, parce qu'on regarde vers le haut.
 - Étoiles, constellations, Voie lactée : [d3-celestial](https://github.com/ofrohn/d3-celestial),
   © Olaf Frohn, BSD 3 clauses (`donnees/LICENCE-d3-celestial.txt`). `etoiles.npz` est tiré de
   `stars.8.json` (étoiles jusqu'à la magnitude 7,4).
-- Coordonnées des villes : GeoNames, CC BY 4.0, par le paquet `geonamescache`.
+- Coordonnées des villes : GeoNames, CC BY 4.0, par le paquet `geonamescache`
+  (générateur) et dans `apercu/assets/ciel-villes.js` et `ciel-communes.js` (aperçu et commandes).
 - Polices : Instrument Serif et Inter, SIL Open Font License (`polices/`).

@@ -114,7 +114,7 @@ L'utilisateur a demandé le meilleur bénéfice possible, sans douane ni frais e
 - **Corrigé après ces captures** : titre raccourci (« Carte du ciel personnalisée »), tailles sans espaces (« 21×30 cm ») pour tenir sur une ligne, `custom_css` de la section pour cacher les compteurs de caractères et laisser la phrase de la case à cocher aller à la ligne.
 - **À faire par l'utilisateur** : le prix s'affiche « €24,90 ». Pour « 24,90 € », changer le format dans Paramètres → Général → devise de la boutique (l'API ne le permet pas).
 - **Piège** : ne jamais couper la sortie de `fiche.py --appliquer` avec `| head` : le script s'arrête en plein envoi. Le relancer en entier, puis relire la fiche.
-- **À chaque commande** : lire les cases dans la commande, créer le fichier avec `boutique/carte-du-ciel/carte_du_ciel.py`, le relire, puis passer la commande chez TPOP. Les noms des clients ne vont jamais dans ce dépôt.
+- **À chaque commande** : lire les cases dans la commande, créer le fichier avec `boutique/carte-du-ciel/commande.py` (depuis le 30/12, même lecture que l'aperçu), le relire, puis passer la commande chez TPOP. Les noms des clients ne vont jamais dans ce dépôt.
 - **Reste à faire par l'utilisateur** : un seul tarif de livraison à 0 € pour la France. Relu ce jour : Standard 7,99 € (gratuite dès 65 €) et Express 10,99 €, alors que la fiche annonce la livraison offerte.
 
 ## 27/12/2026 : film 3D sur la fiche carte du ciel (toujours en brouillon)
@@ -153,3 +153,15 @@ L'utilisateur a envoyé l'enregistrement d'un Reel (site de boissons où tout ch
 - **Notre version, avec notre produit** : `boutique/outils/carrousel-etoiles/`, 3 ambiances (brun, crème, bleu bébé), vraies étoiles des 3 affiches, 16 objets 3D faits avec Blender, 3 tailles avec leur prix. Page privée créée pour l'utilisateur, plus une vidéo de 12 secondes.
 - **Vérifié en simulation** : téléphones de 360 à 430 points, tablette, ordinateurs de 980 à 1920 ; doigt, souris, clavier, boutons ; chargement lent, image manquante, 3D coupée, animations réduites. Aucune erreur, rien ne déborde. Pas essayé sur un vrai téléphone.
 - **Boutique inchangée.** Si l'utilisateur dit oui, la poser sur la copie non publiée à la place du film.
+
+## 30/12/2026 : la fiche carte du ciel relue comme un client difficile (copie non publiée)
+
+Avant l'ouverture, la fiche a été relue comme si on cherchait une raison de ne pas acheter. Trois défauts, un bug.
+- **Le client payait sans voir son affiche.** Des concurrents montrent un aperçu gratuit. Le nôtre se dessine en direct sur la fiche, avec les mêmes calculs que le fichier d'impression (`boutique/carte-du-ciel/apercu/`). Aucun abonnement, aucune application.
+- **« Sans cadre » n'était écrit qu'en bas**, alors que la première photo montre un cadre. C'est maintenant sous le prix, avec une phrase qui dit ce qu'est le produit.
+- **Aucune date pour la Saint-Valentin.** Ligne ajoutée : commande au plus tard le 28 janvier (10 jours ouvrés, arrivée le 11 février). Elle disparaît toute seule le 29.
+- **Bug** : un cœur dans les prénoms (« Léa ❤ Tom ») se serait imprimé en carré vide. Il s'imprime maintenant ; un emoji impossible à imprimer est signalé au client, et le générateur refuse de faire le fichier.
+- **Titre mal coupé sur téléphone** (« Carte du / ciel personnalisée ») : le thème force `text-wrap: balance` sur ses titres, et le réglage du bloc n'y change rien quand le style n'est pas « personnalisé ». Corrigé par le CSS de la section.
+- **Vérifié** : fichiers relus après l'envoi ; page simulée avec les fichiers servis par Shopify, iPhone et ordinateur ; affiches sans cœur identiques à avant (fichiers comparés). Pas encore vu sur un vrai iPhone : une page d'essai privée est prête pour l'utilisateur.
+- **À publier après un « oui »** : `assets/apercu-ciel.js`, `assets/ciel-*`, `blocks/apercu-ciel.liquid`, `blocks/date-limite.liquid` et `templates/product.carte-du-ciel.json` (qui contient aussi la correction de l'icône « pause » du 27/12).
+- **Reste pour l'utilisateur** : livraison à 0 € et format du prix. **Pas d'avis inventés** : de vraies photos de l'affiche d'essai dès qu'elle arrive.

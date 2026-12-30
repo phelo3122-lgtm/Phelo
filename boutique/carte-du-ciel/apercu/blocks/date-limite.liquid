@@ -1,0 +1,74 @@
+{%- doc -%}
+  Trouvaille : une vraie date limite de commande (fête, vacances). La ligne disparaît toute seule le lendemain.
+{%- enddoc -%}
+
+{%- liquid
+  assign aujourdhui = 'now' | date: '%Y%m%d' | plus: 0
+  assign debut = block.settings.debut | remove: '-' | plus: 0
+  assign fin = block.settings.fin | remove: '-' | plus: 0
+-%}
+{%- if block.settings.texte != blank and aujourdhui >= debut and aujourdhui <= fin -%}
+  <div class="date-limite" {{ block.shopify_attributes }}>
+    <svg
+      class="date-limite__icone icon-default"
+      aria-hidden="true"
+      focusable="false"
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+    >
+      {%- render 'icon', icon: 'heart' -%}
+    </svg>
+    <div>{{ block.settings.texte }}</div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .date-limite {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #eaddcb;
+  }
+
+  .date-limite__icone {
+    flex-shrink: 0;
+    height: auto;
+  }
+
+  .date-limite p {
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Date limite de commande",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "texte",
+      "label": "Texte",
+      "default": "<p><strong>Pour la Saint-Valentin</strong>, commandez au plus tard le 28 janvier.</p>"
+    },
+    {
+      "type": "text",
+      "id": "debut",
+      "label": "Premier jour affiché (AAAA-MM-JJ)",
+      "default": "2027-01-01"
+    },
+    {
+      "type": "text",
+      "id": "fin",
+      "label": "Dernier jour affiché (AAAA-MM-JJ)",
+      "default": "2027-01-28"
+    }
+  ],
+  "presets": [{ "name": "Date limite de commande" }]
+}
+{% endschema %}

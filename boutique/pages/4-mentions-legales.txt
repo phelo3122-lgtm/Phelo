@@ -18,5 +18,10 @@ www.shopify.com
 Propriété intellectuelle
 Le nom Trouvaille, le logo et les textes du site sont la propriété de l'éditeur. Toute reproduction sans autorisation est interdite.
 
+Crédits de la carte du ciel
+Étoiles, constellations et Voie lactée : d3-celestial, © 2015 Olaf Frohn, licence BSD 3 clauses.
+Coordonnées des villes : GeoNames (geonames.org), licence CC BY 4.0.
+Polices : Instrument Serif et Inter, licence SIL Open Font License.
+
 Données personnelles
 Voir notre Politique de confidentialité. Vous pouvez exercer vos droits (accès, rectification, suppression) en écrivant à [TON E-MAIL DE CONTACT].

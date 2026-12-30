@@ -20,6 +20,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 import unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -123,6 +124,17 @@ def date_longue(d):
     return f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}, {d.hour} h {d.minute:02d}"
 
 
+# ---------- caractères ----------
+COEURS = re.compile("[\u2665\u2764\U0001F493-\U0001F49F\U0001F90D\U0001F90E\U0001F5A4\U0001F9E1\U0001FA75-\U0001FA77\U0001F48C]\uFE0F?")
+SYMBOLES = "❤♥♡★∞"                          # absents de la police des prénoms : pris dans Inter, un peu plus petits
+
+
+def propre(s):
+    """Apostrophes d'imprimerie, tous les cœurs (même en emoji) → un cœur imprimable, espaces propres."""
+    s = COEURS.sub("❤", s.replace("'", "’")).replace("\uFE0F", "").replace("\u200D", "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
 # ---------- dessin ----------
 def fond_lacte():
     """Intensité de la Voie lactée (0 à 1) pour tout le ciel : déclinaison de haut en bas, ascension droite de gauche à droite."""
@@ -218,7 +230,7 @@ def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300,
     import skia as sk
     from PIL import Image
     s = STYLES[style]
-    noms, phrase, lieu = (x.replace("'", "’") for x in (noms, phrase, lieu))
+    noms, phrase, lieu = map(propre, (noms, phrase, lieu))
     larg_mm, haut_mm = FORMATS[fmt]
     ech = larg_mm / 297.0                      # le dessin est pensé pour un A3 (297 mm de large)
     mm = dpi / 25.4 * ech
@@ -356,20 +368,25 @@ def rendre(lat, lon, quand, noms, phrase, lieu, style="brun", fmt="A3", dpi=300,
     inter = sk.Typeface.MakeFromFile(str(POLICES / "Inter-Medium.otf"))
     serif = sk.Typeface.MakeFromFile(str(POLICES / "InstrumentSerif-Italic.ttf"))
 
-    def texte(t, y, taille, police, couleur, espace=0.0, x=None, largeur_max=None):
-        f = sk.Font(police, taille * mm)
-        f.setSubpixel(True)
+    def texte(t, y, taille, police, couleur, x=None, largeur_max=None):
+        # un cœur au milieu des prénoms est pris dans Inter ; une lettre qu'aucune police n'a arrête tout (sinon : carré vide imprimé)
+        parts = [(q, inter if q in SYMBOLES else police) for q in re.split(f"([{SYMBOLES}])", t) if q]
+        for q, pol in parts:
+            absents = [ch for ch in q if pol.unicharToGlyph(ord(ch)) == 0]
+            if absents:
+                raise SystemExit(f"Impossible d'imprimer {' '.join(absents)} dans « {t} » : demander un autre texte au client.")
+        def fonte(pol):
+            f = sk.Font(pol, taille * mm * (.62 if pol is inter and police is serif else 1))
+            f.setSubpixel(True)
+            return f
         def larg():
-            return sum(f.measureText(ch) for ch in t) + espace * mm * (len(t) - 1) if espace else f.measureText(t)
+            return sum(fonte(pol).measureText(q) for q, pol in parts)
         while largeur_max and larg() > largeur_max * mm:
-            f.setSize(f.getSize() * .97)
+            taille *= .97
         px = (cx if x is None else x) - larg() / 2
-        pt = sk.Paint(AntiAlias=True, Color=coul(couleur))
-        if not espace:
-            c.drawString(t, px, y, f, pt)
-        for ch in t if espace else "":
-            c.drawString(ch, px, y, f, pt)
-            px += f.measureText(ch) + espace * mm
+        for q, pol in parts:
+            c.drawString(q, px, y, fonte(pol), sk.Paint(AntiAlias=True, Color=coul(couleur)))
+            px += fonte(pol).measureText(q)
 
     m = 2.6
     for nom, dx, dy in (("N", 0, -1), ("S", 0, 1), ("E", -1, 0), ("O", 1, 0)):
