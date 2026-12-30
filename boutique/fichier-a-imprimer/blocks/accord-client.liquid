@@ -2,6 +2,7 @@
   Trouvaille : les cases à cocher avant « Ajouter au panier », différentes pour l'affiche imprimée et pour le fichier.
   Pour un fichier, la loi (Code de la consommation, L221-28 13°) demande deux choses avant l'achat : le client veut que l'on
   commence tout de suite, et il reconnaît qu'il perd son droit de rétractation. Ce qu'il coche est écrit dans sa commande.
+  Les cases d'un format qui n'est pas en vente ne sont pas dans la page.
 {%- enddoc -%}
 
 {%- liquid
@@ -15,6 +16,15 @@
   if fichier
     assign affiche = false
   endif
+  assign vend_affiche = false
+  assign vend_fichier = false
+  for v in closest.product.variants
+    if v.requires_shipping
+      assign vend_affiche = true
+    else
+      assign vend_fichier = true
+    endif
+  endfor
   assign formulaire = 'BuyButtons-ProductForm-' | append: section.id
   assign champ = 'AccordClient-' | append: block.id
   assign champ_affiche = champ | append: '-affiche'
@@ -27,6 +37,7 @@
   style="{% render 'spacing-style', settings: reglages %}"
   {{ block.shopify_attributes }}
 >
+  {% if vend_affiche or affiche %}
   <div
     data-pour="affiche"
     {% if fichier %}
@@ -45,6 +56,8 @@
       formId: formulaire
     %}
   </div>
+  {% endif %}
+  {% if vend_fichier %}
   <div
     class="accord-client__fichier"
     data-pour="fichier"
@@ -75,6 +88,7 @@
       formId: formulaire
     %}
   </div>
+  {% endif %}
 </selon-format>
 
 <script src="{{ 'selon-format.js' | asset_url }}" type="module"></script>

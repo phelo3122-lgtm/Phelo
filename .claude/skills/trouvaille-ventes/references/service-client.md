@@ -99,7 +99,7 @@ Joindre `[numéro]-apercu.jpg`. Ne rien commander chez l'imprimeur avant le « o
 > Belle journée,
 > L'équipe Trouvaille
 
-**Commande « Fichier à imprimer »** : remplacer la ligne « Oui » par « Oui : répondez « oui » et je vous envoie vos
+**Commande « Fichier à imprimer »** (format de côté depuis le 30/12/2026) : remplacer la ligne « Oui » par « Oui : répondez « oui » et je vous envoie vos
 fichiers sous 48 h, sans le mot « aperçu ». », et « imprimés » par « écrits ».
 
 ## 10. Portrait d'animal : la photo ne suffit pas
@@ -137,6 +137,8 @@ Un animal qui n'est plus là : écrire « un beau souvenir de [nom] » plutôt q
 « est prêt 🐾 », et pas d'emoji.
 
 ## 13. Carte du ciel en fichier : l'envoi (sous 48 h)
+Format de côté depuis le 30/12/2026 : messages 13 et 14 à garder pour plus tard.
+
 Avant : la commande doit contenir « Accord » **et** « Vérification » (cases cochées par le client). Sans « Accord », ne rien
 envoyer : écrire au client, sinon il garde 14 jours pour se faire rembourser un fichier qu'il a déjà.
 Joindre les 3 fichiers `[numéro]-carte-du-ciel`. Ne jamais enlever le paragraphe « Comme vous l'avez demandé » : c'est la

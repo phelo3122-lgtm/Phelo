@@ -13,6 +13,7 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
   "seo": {"titre": "... (≤ 60)", "description": "... (≤ 155)"},
   "type": "Décoration", "tags": ["cadeau"], "vendeur": "Trouvaille",
   "modele": "carte-du-ciel",              # facultatif : page templates/product.carte-du-ciel.json du thème
+  "en_attente": ["Fichier à imprimer"],   # facultatif : valeurs prêtes mais pas en vente (voir mettre_en_attente)
   "option": "Modèle",                     # absent = produit sans variante
                                           # deux options : "options": ["Couleur", "Format"], et dans
                                           # chaque variante "valeurs": ["Brun", "30 × 42 cm"]
@@ -37,10 +38,11 @@ Règles :
 - Création : toujours en BROUILLON, taxes non facturées (franchise de TVA), stock non suivi.
   Le produit n'est pas encore visible dans la boutique en ligne : l'utilisateur l'active
   et coche « Boutique en ligne » dans l'app au lancement.
-- Mise à jour : ne change jamais le statut ni le prix barré. Ajoute les variantes qui manquent, n'en retire aucune.
+- Mise à jour : ne change jamais le statut ni le prix barré. Ajoute les variantes qui manquent, et ne retire que celles
+  des valeurs « en_attente ».
 - Le jeton vient de la session du Shopify CLI (voir admin.py) ; il n'est jamais affiché.
 """
-import json, mimetypes, os, subprocess, sys, time
+import json, mimetypes, os, re, subprocess, sys, time
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -147,6 +149,53 @@ def noms_options(fiche):
 def valeurs_de(spec):
     """Valeurs d'une variante, dans l'ordre des options."""
     return spec.get("valeurs") or [spec.get("valeur", "Default Title")]
+
+
+def mettre_en_attente(fiche):
+    """Met de côté les valeurs « en_attente » (un format, une couleur…) : leurs variantes, les images qui ne servent qu'à elles,
+    la balise du même nom et les passages <!--valeur-->…<!--/--> des textes. Vider la liste remet tout en vente."""
+    attente, variantes = fiche.pop("en_attente", []), fiche.get("variantes", [])
+    def garde(v):
+        return not set(valeurs_de(v)) & set(attente)
+    seules = {v.get("image") for v in variantes if not garde(v)} - {v.get("image") for v in variantes if garde(v)} - {None}
+    def texte(t):
+        for nom in attente:
+            t = re.sub(rf"<!--{re.escape(nom)}-->.*?<!--/-->", "", t, flags=re.S)
+        return re.sub(r"<!--.*?-->", "", t, flags=re.S)
+    if variantes:
+        fiche["variantes"] = [v for v in variantes if garde(v)]
+    fiche["images"] = [i for i in fiche.get("images", []) if i["source"] not in seules]
+    if fiche.get("tags"):
+        fiche["tags"] = [t for t in fiche["tags"] if t.lower() not in {a.lower() for a in attente}]
+    if fiche.get("description_html"):
+        fiche["description_html"] = texte(fiche["description_html"])
+    if (fiche.get("seo") or {}).get("description"):
+        fiche["seo"]["description"] = texte(fiche["seo"]["description"])
+    return attente, seules
+
+
+def retirer(p, attente, images):
+    """Retire du produit ce qui est « en_attente ». Les images restent dans Contenu → Fichiers."""
+    variantes = [v for v in p["variants"]["nodes"] if set(v["title"].split(" / ")) & set(attente)]
+    medias = [m for m in (trouver_media(p["media"]["nodes"], i) for i in images) if m]
+    if not variantes and not medias:
+        return False
+    print("En attente, à retirer :", ", ".join(f"« {v['title']} »" for v in variantes) or "aucune variante", "|", len(medias), "image(s)")
+    if len(variantes) == len(p["variants"]["nodes"]):
+        raise SystemExit("Refusé : il ne resterait aucune variante en vente.")
+    if APPLIQUER and variantes:
+        d = gql("""mutation($p: ID!, $v: [ID!]!) { productVariantsBulkDelete(productId: $p, variantsIds: $v) {
+                   userErrors { field message } } }""", {"p": p["id"], "v": [v["id"] for v in variantes]})
+        verifier(d["productVariantsBulkDelete"], "productVariantsBulkDelete")
+    if APPLIQUER and medias:
+        d = gql("""mutation($f: [FileUpdateInput!]!) { fileUpdate(files: $f) { files { id } userErrors { field message } } }""",
+                {"f": [{"id": m["id"], "referencesToRemove": [p["id"]]} for m in medias]})
+        verifier(d["fileUpdate"], "fileUpdate (retrait)")
+        for _ in range(20):                  # le retrait peut prendre quelques secondes
+            if not any(m["id"] in {x["id"] for x in medias} for m in lire_produit(p["handle"])["media"]["nodes"]):
+                break
+            time.sleep(2)
+    return APPLIQUER
 
 
 def lire_produit(handle):
@@ -412,6 +461,7 @@ def main():
         raise SystemExit(__doc__)
     fiche = json.load(open(chemins[0], encoding="utf-8"))
     dossier = os.path.dirname(os.path.abspath(chemins[0]))
+    attente, images_en_attente = mettre_en_attente(fiche)
     seo = fiche.get("seo") or {}
     if len(seo.get("titre") or "") > 60 or len(seo.get("description") or "") > 155:
         raise SystemExit("SEO trop long : titre ≤ 60 caractères, description ≤ 155.")
@@ -420,6 +470,8 @@ def main():
     p = lire_produit(fiche["handle"]) if fiche.get("handle") else None
     print(("MISE À JOUR" if p else "CRÉATION") + (" (appliquée)" if APPLIQUER else " (simulation, rien n'est modifié)"))
     if p:
+        if retirer(p, attente, images_en_attente):
+            p = lire_produit(fiche["handle"])
         mettre_a_jour(p, fiche, dossier)
     else:
         creer(fiche, dossier)

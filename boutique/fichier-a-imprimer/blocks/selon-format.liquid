@@ -1,7 +1,7 @@
 {%- doc -%}
   Trouvaille : un texte pour l'affiche imprimée, un autre pour le fichier à imprimer.
   Un fichier est une variante sans livraison : le serveur affiche le bon texte, puis selon-format.js suit le choix du client.
-  Un texte laissé vide : rien ne s'affiche pour ce format.
+  Un texte laissé vide, ou un format qui n'est pas en vente : rien n'est écrit dans la page pour ce format.
   « Invitation » : phrase ajoutée sous le texte de l'affiche, seulement si un fichier est en vente. [prix] devient son prix.
 {%- enddoc -%}
 
@@ -12,7 +12,15 @@
   if variante and variante.requires_shipping == false
     assign choisi = 'fichier'
   endif
-  assign formats = 'affiche,fichier' | split: ','
+  assign formats = ''
+  for v in closest.product.variants
+    if v.requires_shipping
+      assign formats = formats | append: 'affiche,'
+    else
+      assign formats = formats | append: 'fichier,'
+    endif
+  endfor
+  assign formats = formats | default: 'affiche' | split: ',' | uniq
 
   assign invitation = ''
   if reglages.invitation != blank

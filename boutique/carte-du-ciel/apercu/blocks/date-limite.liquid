@@ -1,6 +1,7 @@
 {%- doc -%}
   Trouvaille : une vraie date limite de commande (fête, vacances). La ligne disparaît toute seule le lendemain.
-  Elle peut ne valoir que pour l'affiche imprimée, ou que pour le fichier à imprimer (voir selon-format.js).
+  Elle peut ne valoir que pour l'affiche imprimée, ou que pour le fichier à imprimer (voir selon-format.js) ; si ce format
+  n'est pas en vente, la ligne n'est pas dans la page.
 {%- enddoc -%}
 
 {%- liquid
@@ -13,8 +14,23 @@
   if variante and variante.requires_shipping == false
     assign choisi = 'fichier'
   endif
+  assign vend_affiche = false
+  assign vend_fichier = false
+  for v in closest.product.variants
+    if v.requires_shipping
+      assign vend_affiche = true
+    else
+      assign vend_fichier = true
+    endif
+  endfor
+  assign en_vente = true
+  if format == 'affiche' and vend_affiche == false
+    assign en_vente = false
+  elsif format == 'fichier' and vend_fichier == false
+    assign en_vente = false
+  endif
 -%}
-{%- if block.settings.texte != blank and aujourdhui >= debut and aujourdhui <= fin -%}
+{%- if block.settings.texte != blank and en_vente and aujourdhui >= debut and aujourdhui <= fin -%}
   <selon-format {{ block.shopify_attributes }}>
     <div
       class="date-limite"

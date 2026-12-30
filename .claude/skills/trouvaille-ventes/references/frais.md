@@ -14,7 +14,7 @@ Prix lus dans des extraits de recherche : les relire sur le site au moment de pa
 | TVA sur Shopify | 20 % en plus (36 € → 43,20 €), à déclarer soi-même : Shopify facture depuis l'Irlande. Demander un numéro de TVA intracommunautaire au service des impôts ([règle](https://entreprendre.service-public.gouv.fr/vosdroits/F37527?lang=en)) | chaque mois |
 | Médiateur de la consommation | contrats de 3 ans, payés une fois. [SMP](https://www.mediateur-consommation-smp.fr/grille-tarifaire/) : 30 € TTC sous 60 000 € de ventes, puis 180 € TTC par dossier simple. [CM2C](https://www.cm2c.net/tarifs.php) : 48 €, puis 36 € par dossier à distance. SMP est sur la [liste officielle](https://www.economie.gouv.fr/mediation-conso) (vérifié le 30/12/2026). Sa grille affiche aussi « 25 € HT par an » : relire le montant avant de payer | avant d'ouvrir |
 | Emballages (Citeo ou Léko) | **0 €** pour un produit acheté déjà emballé en France, ou fabriqué en France pour une micro-entreprise : le fournisseur cotise ([analyse](https://projetcelsius.com/blog/citeo-adhesion-obligatoire/), à faire confirmer par écrit). Produit venu d'un autre pays : [Citeo](https://clients-cms.citeo.com/uploads/guide_du_tarif_des_emballages_menagers_2026_f9e4c5b4e6.pdf) 110 € HT ou [Léko](https://www.leko-organisme.fr/wp-content/uploads/Bareme-Leko-Emballage-et-Papiers-2026-14.11.2025.pdf) 95 € HT par an | avant de vendre ce produit |
-| Urssaf | environ 12,4 % des ventes, un quart de moins avec l'ACRE la 1re année ; sans doute 21,2 % pour un fichier vendu par e-mail (à confirmer, voir `legal.md`) | chaque trimestre |
+| Urssaf | environ 12,4 % des ventes, un quart de moins avec l'ACRE la 1re année | chaque trimestre |
 | Paiement par carte | 1,5 % + 0,25 € (les calculs de marge prennent 3 % + 0,30 €) | à chaque vente |
 | Factures électroniques | 0 € : choisir une plateforme agréée gratuite pour les recevoir ([obligation](https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises)) ; émission et déclaration des ventes à partir du 1er septembre 2027 | avant d'ouvrir |
 
@@ -63,17 +63,28 @@ combien de temps avant d'être remboursé.
 |---|---|---|
 | Vidéos TikTok, page de la boutique, brouillons | 0 € | maintenant |
 | Médiateur (SMP) | 30 € une fois, pour 3 ans | seulement si les vidéos intéressent des gens, juste avant la première vente |
-| Vendre le **fichier à imprimer** (12,90 € et 17,90 €) | 0 € | dès l'ouverture |
-| Vendre l'**affiche imprimée** | 10,74 à 17,34 € par affiche, payés à TPOP sous 24 h | quand 11 à 22 € sont de côté |
+| Affiche d'un client | 10,74 à 17,34 €, payés à TPOP sous 24 h | **après** que le client a payé 24,90 à 49,90 € |
 | Shopify | 1 € par mois jusqu'à la mi-mars, puis 43,20 € | chaque mois |
 
-- Perte sans aucune vente : **4 €** de Shopify, ou **34 €** avec le médiateur. 4 fichiers vendus remboursent tout.
-- **Avance d'une affiche imprimée : environ une semaine.** Shopify verse l'argent d'une vente après 3 jours ouvrés, jusqu'à 5
-  pour une boutique neuve, puis la banque prend 1 à 3 jours ; versement à partir de 10 € (extraits de l'aide de Shopify,
-  30/12/2026). Le fichier à imprimer n'a rien à avancer : c'est pour ça qu'il passe en premier.
+- Perte sans aucune vente : **4 €** de Shopify, ou **34 €** avec le médiateur. 4 affiches vendues remboursent tout.
+- **Une affiche s'avance, mais seulement une fois payée par le client.** Shopify verse l'argent d'une vente après 3 jours ouvrés,
+  jusqu'à 5 pour une boutique neuve, puis la banque prend 1 à 3 jours ; versement à partir de 10 € (extraits de l'aide de Shopify,
+  30/12/2026). Compter 6 à 12 jours. Une vente à 24,90 € rapporte environ 24 € sur le compte : de quoi payer les deux affiches A4
+  suivantes. Il n'y a donc que la première à avancer, sauf si plusieurs commandes tombent en même temps.
+- **Plusieurs commandes d'un coup, sans l'argent pour toutes** : remettre les produits en brouillon le temps que l'argent arrive,
+  plutôt que livrer en retard. Ne jamais écrire un faux « stock limité ».
+- **Rien du tout à avancer possible ?** Annoncer 3 à 4 semaines partout (page produit, politique d'expédition, accueil), et commander
+  l'affiche quand l'argent est arrivé : 6 à 12 jours, plus 4 à 9 jours ouvrés chez TPOP. Le délai annoncé doit être tenu. Les ventes
+  seront sans doute moins faciles, et la dernière commande sûre pour la Saint-Valentin passe du 28 au 14 janvier.
+- Autre départ possible : des proches qui achètent au prix normal et paient par virement (Shopify, **Paramètres** → **Paiements** →
+  moyens de paiement manuels). L'argent est là tout de suite et l'affiche sert à juger l'impression. Médiateur obligatoire aussi.
+- PayPal n'aide pas : il peut garder l'argent d'un nouveau vendeur jusqu'à
+  [21 jours](https://www.paypal.com/fr/cshelp/article/pourquoi-mon-paiement-est-il-suspendu-ou-indisponible--help126).
+- **Fichier à imprimer** (PDF par e-mail, 0 € à avancer) : prêt mais **de côté**. L'utilisateur n'y croit pas (30/12/2026), et aucun
+  chiffre trouvé ne montre que les fichiers se vendent mieux que les affiches. Ne pas le remettre en vente sans son accord.
 - Pas de médiateur gratuit trouvé (cherché de nouveau le 30/12/2026). CM2C coûte 18 € de plus que SMP mais 36 € par dossier au lieu
   de 180 € : à préférer seulement si les litiges deviennent probables.
 - Sans affiche d'essai, la qualité d'impression se découvre avec la première vraie commande : la relire avec soin, et
   demander une photo au client.
-- Après la mi-mars, il faut environ 5 fichiers ou 3 à 5 affiches par mois pour couvrir Shopify à 43 €. Sinon, couper **avant**
+- Après la mi-mars, il faut environ 3 à 5 affiches par mois pour couvrir Shopify à 43 €. Sinon, couper **avant**
   le changement de prix. Un rappel est programmé le 1er mars.

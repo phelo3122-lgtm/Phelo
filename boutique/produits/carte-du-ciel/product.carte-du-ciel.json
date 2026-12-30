@@ -167,7 +167,7 @@
                 "accroche": {
                   "type": "text",
                   "settings": {
-                    "text": "<p>Le vrai ciel de votre date et de votre ville, avec vos prénoms. <strong>Remplissez les cases : votre affiche se dessine en direct.</strong></p><p>Imprimée et livrée chez vous, ou en fichier à imprimer. Sans cadre, aux formats standard : un cadre du commerce suffit.</p>",
+                    "text": "<p>Le vrai ciel de votre date et de votre ville, avec vos prénoms. <strong>Remplissez les cases : votre affiche se dessine en direct.</strong></p><p>Affiche sans cadre, aux formats standard A4, A3 et A2 : un cadre du commerce suffit.</p>",
                     "width": "100%",
                     "max_width": "normal",
                     "alignment": "left",
@@ -638,7 +638,7 @@
                       "type": "custom-liquid",
                       "name": "t:names.custom_liquid",
                       "settings": {
-                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France. En version fichier&nbsp;: contenu numérique, sans papier.</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À tenir loin des flammes.</p></div>"
+                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France.{% for v in product.variants %}{% unless v.requires_shipping %} En version fichier&nbsp;: contenu numérique, sans papier.{% break %}{% endunless %}{% endfor %}</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À tenir loin des flammes.</p></div>"
                       },
                       "blocks": {}
                     }

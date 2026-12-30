@@ -6,14 +6,7 @@ Votre affiche est fabriquée rien que pour vous, avec vos prénoms, votre date e
 Une faute de frappe ? Écrivez-nous vite à [E-MAIL] : tant que l'affiche n'est pas partie à l'impression, nous la corrigeons gratuitement.
 
 ## Portrait fait avec votre photo
-Vous voyez le portrait par e-mail avant l'impression, ou avant de recevoir le fichier, et une retouche est offerte. S'il ne vous plaît toujours pas, nous annulons la commande et nous vous remboursons en entier. Une fois votre accord donné, l'affiche est imprimée pour vous, ou le fichier vous est envoyé : la commande ne peut plus être annulée pour un simple changement d'avis.
-
-## Fichier à imprimer
-Votre fichier est préparé tout de suite, avec vos informations. Avant de payer, vous cochez une case : vous demandez que nous commencions avant la fin du délai de rétractation de 14 jours, et vous reconnaissez que vous perdrez ce droit. Le fichier n'est donc pas remboursé pour un simple changement d'avis (article L221-28 du Code de la consommation).
-
-Une faute de frappe de votre part ? Écrivez-nous à [E-MAIL] : nous la corrigeons une fois gratuitement, même si le fichier est déjà parti.
-
-Un fichier qui ne s'ouvre pas, ou une erreur de notre part ? Nous vous envoyons un bon fichier, sans frais. Si ce n'est pas possible, nous vous remboursons.
+Vous voyez le portrait par e-mail avant l'impression, et une retouche est offerte. S'il ne vous plaît toujours pas, nous annulons la commande et nous vous remboursons en entier. Une fois votre accord donné, l'affiche est imprimée pour vous : elle ne peut plus être retournée pour un simple changement d'avis.
 
 ## Article abîmé, défectueux ou erreur de notre part
 Envoyez-nous une photo à [E-MAIL] avec votre numéro de commande. Nous vous renvoyons l'article, sans frais pour vous. Si ce n'est pas possible dans les 30 jours, nous vous remboursons.

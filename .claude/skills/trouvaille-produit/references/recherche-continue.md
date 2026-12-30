@@ -5,9 +5,9 @@ But : trouver sans arrêt des objets qui se vendent, **variés**, et préparer l
 de nouveaux produits.
 
 ## Pendant le test (29/12/2026 → mi-mars 2027), à lire en premier
-L'utilisateur teste la boutique avec **la carte du ciel et le portrait d'animal**, **sans rien avancer** : il n'a pas d'argent
-de côté (30/12/2026). Le fichier à imprimer se vend donc en premier, l'affiche imprimée ensuite, payée par les premières ventes
-(voir `trouvaille-ventes/references/frais.md`). Le portrait s'est ajouté le 30/12/2026 : même imprimeur, aucun frais fixe en
+L'utilisateur teste la boutique avec **la carte du ciel et le portrait d'animal**, en **vraies affiches imprimées**. Pas d'argent
+de côté (30/12/2026) : aucune dépense avant qu'un client ait payé, sauf le médiateur (voir
+`trouvaille-ventes/references/frais.md`). Le fichier à imprimer est de côté, ne pas le reproposer. Le portrait s'est ajouté le 30/12/2026 : même imprimeur, aucun frais fixe en
 plus, et l'utilisateur a laissé choisir « le plus favorable avec le meilleur gain ». L'activation des deux produits demande
 toujours son « oui ». À chaque passage, dans cet ordre :
 1. Ce qui bloque l'ouverture : avancer ce que Claude peut faire seul, et rappeler à l'utilisateur **une seule** chose à
@@ -70,9 +70,9 @@ git fetch origin resultats && git show origin/resultats:aliexpress-etude.json
 ### Où en est chaque brouillon (30/12/2026)
 | Brouillon | Ventes | Vendu en France | Bénéfice | Fiable |
 |---|---|---|---|---|
-| **Carte du ciel** | oui : 1 118 par mois sur AliExpress, environ 600 avis Trustpilot chez la marque la plus connue | oui | 10 à 20 € (fichier : 9 €) | oui, France. Qualité d'impression à voir avec la première vraie commande |
+| **Carte du ciel** | oui : 1 118 par mois sur AliExpress, environ 600 avis Trustpilot chez la marque la plus connue | oui | 10 à 20 € | oui, France. Qualité d'impression à voir avec la première vraie commande |
 | **Affiche de naissance (Lune)** | en partie : plus de 17 000 ventes chez une créatrice Etsy (toute sa boutique) ; les 170 et 151 avis notés d'abord sont sans doute ceux de toute la boutique | oui : au moins 4 boutiques avec la Lune, de 10,90 à 49,99 € | 8 à 19 € | oui, France. Même papier que la carte du ciel |
-| **Portrait d'animal sous les étoiles** | oui pour le genre : 10 882 par mois sur AliExpress | oui : au moins 3 boutiques, de 24,90 à 29,99 € (détail sous le tableau) | 14 à 25 € (fichier : 13 €) | oui, France. Qualité d'impression à voir avec la première vraie commande |
+| **Portrait d'animal sous les étoiles** | oui pour le genre : 10 882 par mois sur AliExpress | oui : au moins 3 boutiques, de 24,90 à 29,99 € (détail sous le tableau) | 14 à 25 € | oui, France. Qualité d'impression à voir avec la première vraie commande |
 | Duo de mugs visage fleuri | oui pour le genre (2 859 par mois) | à vérifier à 49,90 € | 11 € | **non** : papier « contact alimentaire » et échantillon |
 | Service à café cactus | oui pour le genre (9 757 par mois) | à vérifier à 59,90 € | 14 € | **non** : papier « contact alimentaire » et échantillon |
 | Fleur éternelle | oui pour le genre (25 314 par mois) | oui | 8 € (estimé) | **non** : plus de vendeur en Europe |
@@ -99,7 +99,7 @@ personnalisées en vente au maximum** : la carte du ciel et celle-ci ; l'affiche
 Portraits de couple (11 001 ventes) : même idée, mais le rendu des visages n'est pas encore assez beau.
 
 **À reprendre de C'est Français** (l'idée, jamais leurs textes ni leurs images) : de vraies photos de l'affiche chez des
-gens (possible dès la première affiche livrée), un fichier numérique en option (fait le 30/12/2026), un exemplaire
+gens (possible dès la première affiche livrée), un fichier numérique en option (fait le 30/12/2026, puis mis de côté), un exemplaire
 supplémentaire à prix réduit, un message glissé avec le cadeau (à demander à TPOP).
 
 **Meilleure piste : le décor de bibliothèque à monter.** Preuves 1 et 2 réunies : [Cultura](https://www.cultura.com/jeux-jouets/jeux-de-construction/maquettes/book-nook.html)

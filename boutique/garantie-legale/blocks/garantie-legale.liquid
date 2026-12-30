@@ -1,12 +1,19 @@
 {%- doc -%}
   Trouvaille : notice officielle de l'Union européenne sur la garantie légale (obligatoire depuis le 27/09/2026).
   Le fichier vient de commission.europa.eu : ne jamais le modifier, ni changer ses couleurs, ni le recadrer.
-  Cette notice parle des biens. Pour un fichier à imprimer, le texte « contenu numérique » prend sa place (voir selon-format.js).
+  Cette notice parle des biens. Pour un fichier à imprimer, le texte « contenu numérique » prend sa place (voir selon-format.js) ;
+  aucun fichier en vente : seule la notice est dans la page.
 {%- enddoc -%}
 
 {%- liquid
   assign notice = 'notice-garantie-legale.svg' | asset_url
-  assign numerique = block.settings.texte_fichier
+  assign numerique = ''
+  for v in closest.product.variants
+    unless v.requires_shipping
+      assign numerique = block.settings.texte_fichier
+      break
+    endunless
+  endfor
   assign pour = 'tous'
   if numerique != blank
     assign pour = 'affiche'

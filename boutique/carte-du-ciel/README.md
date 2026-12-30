@@ -29,7 +29,7 @@ l'aperçu** (il faut Node) : l'affiche imprimée est celle que le client a vue. 
 impossible, ville inconnue, emoji, heure sautée au changement d'heure), rien n'est fabriqué et le programme
 dit quoi demander. Ville absente de la liste : ajouter `--lat`, `--lon` et `--fuseau`.
 
-**Commande « Fichier à imprimer »** : `--taille "Fichier à imprimer" --sortie DOSSIER/1001`. Trois fichiers sortent en 3 secondes :
+**Commande « Fichier à imprimer »** (format de côté depuis le 30/12/2026) : `--taille "Fichier à imprimer" --sortie DOSSIER/1001`. Trois fichiers sortent en 3 secondes :
 `1001-carte-du-ciel-A4.pdf`, `1001-carte-du-ciel-A3.pdf` et `1001-carte-du-ciel.jpg` (`fichiers_client.py`), à envoyer avec le
 message 13 de `service-client.md`. Tout le reste sur ce format : `../fichier-a-imprimer/README.md`.
 

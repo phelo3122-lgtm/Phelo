@@ -35,7 +35,7 @@ autoentrepreneur.urssaf.fr. Les seuils changent chaque année.
   - **Rétractation** : 14 jours et formulaire type ; exclue pour la carte du ciel
     (article L221-28), à condition de le dire avant l'achat.
   - **Médiateur** : nom, adresse et site, seulement une fois la convention signée.
-  - **Fichier à imprimer** (contenu numérique, ajouté le 30/12/2026) :
+  - **Fichier à imprimer** (contenu numérique ; **de côté** depuis le 30/12/2026, donc retiré des pages légales) :
     - Pas de rétractation seulement si les trois conditions de l'article L221-28, 13° sont réunies : le client demande avant
       de payer que ça commence tout de suite, il reconnaît perdre son droit, et on le lui **confirme par e-mail**. Les deux
       cases de la page (`boutique/fichier-a-imprimer/`) écrivent « Accord » dans la commande, les messages 13 et 14 de

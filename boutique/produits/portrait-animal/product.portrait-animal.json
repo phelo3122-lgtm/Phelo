@@ -167,7 +167,7 @@
                 "accroche": {
                   "type": "text",
                   "settings": {
-                    "text": "<p>Sa photo devient une aquarelle, devant le vrai ciel d'un soir qui compte. <strong>Vous voyez son portrait par e-mail avant de dire oui.</strong></p><p>Imprimé et livré chez vous, ou en fichier à imprimer. Sans cadre, aux formats standard : un cadre du commerce suffit.</p>",
+                    "text": "<p>Sa photo devient une aquarelle, devant le vrai ciel d'un soir qui compte. <strong>Vous voyez son portrait par e-mail avant l'impression.</strong></p><p>Affiche sans cadre, aux formats standard A4, A3 et A2 : un cadre du commerce suffit.</p>",
                     "width": "100%",
                     "max_width": "normal",
                     "alignment": "left",
@@ -629,7 +629,7 @@
                       "type": "custom-liquid",
                       "name": "t:names.custom_liquid",
                       "settings": {
-                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France. En version fichier&nbsp;: contenu numérique, sans papier. L'image est réalisée par ordinateur à partir de votre photo.</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À accrocher hors de portée des jeunes enfants et loin des flammes.</p></div>"
+                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France.{% for v in product.variants %}{% unless v.requires_shipping %} En version fichier&nbsp;: contenu numérique, sans papier.{% break %}{% endunless %}{% endfor %} L'image est réalisée par ordinateur à partir de votre photo.</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À accrocher hors de portée des jeunes enfants et loin des flammes.</p></div>"
                       },
                       "blocks": {}
                     }
@@ -715,7 +715,7 @@
                       "type": "text",
                       "name": "t:names.text",
                       "settings": {
-                        "text": "<p>Vous recevez le portrait par e-mail sous 2 jours ouvrés. Vous nous dites oui, ou ce qu'il faut changer : le cadrage, la couleur du ciel, le texte. Une retouche est offerte.</p><p>S'il ne vous plaît toujours pas, on annule la commande et on vous rembourse. C'est vous qui décidez, avant l'impression ou avant de recevoir le fichier.</p>",
+                        "text": "<p>Vous recevez le portrait par e-mail sous 2 jours ouvrés. Vous nous dites oui, ou ce qu'il faut changer : le cadrage, la couleur du ciel, le texte. Une retouche est offerte.</p><p>S'il ne vous plaît toujours pas, on annule la commande et on vous rembourse. C'est vous qui décidez, avant l'impression.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",

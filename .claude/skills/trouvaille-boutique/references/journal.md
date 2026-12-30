@@ -229,3 +229,17 @@ imprimeur (mode d'emploi : `boutique/fichier-a-imprimer/README.md`).
 - **Textes légaux** : partie « Fichier à imprimer » dans la livraison, les retours et les CGV, avec le deuxième encadré officiel. Page
   privée « Tes pages légales » mise à jour. Messages clients 13 et 14.
 - **Pas encore vérifié** : une vraie commande d'un fichier (e-mail de confirmation, commande sans adresse de livraison).
+
+## 30/12/2026 (19 h 20) : le fichier à imprimer est mis de côté, la vraie affiche seule en vente
+
+L'utilisateur, après l'explication : « Je pense pas que ça soit le meilleur truc à faire ». Il a raison pour un cadeau, et aucun
+chiffre trouvé ne montre que les fichiers se vendent mieux que les affiches.
+- **`fiche.py`** : nouvelle liste `"en_attente"`. Les valeurs qui y sont (ici « Fichier à imprimer ») sortent du produit avec leurs
+  images, leur balise et les passages `<!--valeur-->…<!--/-->` des textes. Vider la liste remet tout.
+- **Les deux brouillons** : 9 variantes chacun, mêmes prix et mêmes coûts, 9 et 11 médias prêts, toujours en brouillon.
+- **Copie du thème seulement** : accueil, bandeau et pages produit ne parlent plus du fichier. Les quatre blocs n'écrivent les textes
+  du fichier que si une variante sans livraison existe. Relus après l'envoi : 10 fichiers identiques. Le thème en ligne n'a pas bougé
+  depuis le 26/12. Contrôle Shopify : 0 erreur. Le changement de format marche toujours quand le fichier est en vente.
+- **Textes légaux** : partie « Fichier à imprimer » et deuxième encadré officiel retirés (ils restent dans le commit c81bf60). Page
+  privée « Tes pages légales » mise à jour.
+- Pour l'argent : `trouvaille-ventes/references/frais.md`, section « Le test ».

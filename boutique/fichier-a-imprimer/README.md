@@ -1,7 +1,10 @@
 # Format « Fichier à imprimer »
 
-Pourquoi : une affiche imprimée oblige à payer l'imprimeur avant d'être payé par Shopify (environ une semaine à avancer).
-Un fichier envoyé par e-mail ne coûte rien à fabriquer ni à envoyer : il peut être vendu sans argent de départ.
+**De côté depuis le 30/12/2026 au soir.** L'utilisateur pense que ce n'est pas le meilleur produit, et aucun chiffre trouvé ne montre
+que les fichiers se vendent mieux que les affiches : la vraie affiche est donc seule en vente. Tout est prêt si on change d'avis.
+
+L'idée : une affiche imprimée oblige à payer l'imprimeur avant d'être payé par Shopify (6 à 12 jours à avancer). Un fichier envoyé
+par e-mail ne coûte rien à fabriquer ni à envoyer.
 
 | | Prix | Il reste (Urssaf à 21,2 %, le cas le plus cher) |
 |---|---|---|
@@ -14,6 +17,7 @@ Un fichier envoyé par e-mail ne coûte rien à fabriquer ni à envoyer : il peu
   (`"numerique": true` dans `fiche-shopify.json`) : c'est ce réglage que lisent tous les blocs ci-dessous.
 - `assets/selon-format.js` : quand le client change de format, montre les bons textes et les bonnes cases. Un seul format en
   vente : il ne touche à rien, le serveur a déjà choisi.
+- Aucun fichier en vente : les blocs n'écrivent rien sur le fichier dans la page.
 - `blocks/selon-format.liquid` : un texte pour l'affiche, un pour le fichier. « Invitation » : phrase avec le prix du fichier,
   lu dans la fiche (`[prix]`).
 - `blocks/accord-client.liquid` : les cases à cocher. Pour un fichier, il en faut deux : informations relues, et accord demandé
@@ -30,8 +34,12 @@ Un fichier envoyé par e-mail ne coûte rien à fabriquer ni à envoyer : il peu
    `.claude/skills/trouvaille-ventes/references/service-client.md` : il contient la confirmation demandée par la loi.
 4. Supprimer les fichiers et la photo du client ensuite. Rien d'un client dans ce dépôt, il est public.
 
-## Ouvrir avec le fichier seul
+## Le remettre en vente (avec l'accord de l'utilisateur)
 
-Si l'utilisateur n'a pas encore 11 à 22 € de côté pour payer l'imprimeur : retirer les 9 variantes imprimées et le visuel des
-tailles des deux fiches, garder « Fichier à imprimer ». La page a été essayée dans ce cas. `fiche.py` recrée les variantes
-imprimées ensuite, avec leurs prix.
+1. Dans `boutique/produits/carte-du-ciel/fiche-shopify.json` et `…/portrait-animal/fiche-shopify.json`, vider la liste
+   `"en_attente"`, puis lancer `fiche.py` avec `--appliquer` : les variantes, l'image, la balise et les textes reviennent.
+2. Accueil et bandeau : `textes_ouverture.py <dossier du thème> --fichier`.
+3. Pages produit : rien à faire, les blocs ci-dessus écrivent les textes du fichier dès qu'une variante sans livraison existe.
+4. Textes légaux : `git checkout c81bf60 -- boutique/pages boutique/outils/pages-legales/index.html` (regarder d'abord ce qui a changé
+   depuis), puis mettre à jour la page privée « Tes pages légales ». Sans ces textes, ne pas vendre de fichier.
+5. Demander à l'Urssaf dans quelle case déclarer un fichier (voir `legal.md`).
