@@ -6,6 +6,7 @@
     python3 mise_en_scene.py detail AFFICHE sortie.jpg X Y       # gros plan ; X et Y de 0 à 1
     python3 mise_en_scene.py legende AFFICHE sortie.jpg          # à quoi sert chaque partie de l'affiche
     python3 mise_en_scene.py photo SANS ROND COEUR HAUT sortie.jpg   # les 3 mises en page avec une photo
+    python3 mise_en_scene.py fichier AFFICHE sortie.jpg         # le format « Fichier à imprimer » : e-mail, puis feuilles A4 et A3
 
 Les cadres sont une mise en scène : écrire sur la fiche « affiche vendue sans cadre ».
 Dépendances : numpy, pillow, skia-python.
@@ -135,6 +136,74 @@ def tailles(affiche, sortie, formats=TAILLES):
     return im.convert("RGB"), sortie
 
 
+def feuille(c, affiche, x, y, larg, angle):
+    """Affiche imprimée sur une feuille, sans cadre, posée de travers. (x, y) = coin haut gauche avant rotation.
+    Le bord blanc est celui que laisse une imprimante ordinaire."""
+    im = Image.open(affiche).convert("RGBA")
+    im.thumbnail((round(larg * 2), round(larg * 3)), Image.LANCZOS)
+    haut = larg * im.height / im.width
+    c.save()
+    c.translate(x + larg / 2, y + haut / 2)
+    c.rotate(angle)
+    r = sk.Rect.MakeXYWH(-larg / 2, -haut / 2, larg, haut)
+    for dx, dy, f, a in ((3, 5, 5, .30), (12, 22, 26, .24), (22, 46, 60, .14)):
+        c.drawRect(r.makeOffset(dx, dy), sk.Paint(AntiAlias=True, Color=col("#2A180F", a), MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, f)))
+    c.drawRect(r, sk.Paint(AntiAlias=True, Color=col("#FFFDF9")))
+    b = larg * .022
+    c.drawImageRect(sk.Image.fromarray(np.asarray(im), colorType=sk.ColorType.kRGBA_8888_ColorType), r.makeInset(b, b * im.height / im.width), lisse(), sk.Paint(AntiAlias=True))
+    c.drawRect(r, sk.Paint(AntiAlias=True, Shader=sk.GradientShader.MakeLinear([(r.left(), r.top()), (r.right(), r.bottom())], [col("#FFFFFF", .10), col("#FFFFFF", 0), col("#2A180F", .10)])))
+    c.restore()
+
+
+def fichier(affiche, sortie, objet=("Votre carte du ciel", "est prête"), nom="carte-du-ciel", quand="sous 48 h"):
+    """Ce que reçoit le client du format « Fichier à imprimer » : un e-mail avec trois fichiers, puis il imprime."""
+    from PIL import ImageDraw
+    W = H = 2000
+    surf, c = mur(W, H)
+    feuille(c, affiche, 965, 400, 590, -3)
+    feuille(c, affiche, 1452, 890, 417, 4)
+    x, y, l, h = 150, 380, 620, 1190                                        # téléphone
+    tel = lambda m, r: sk.RRect.MakeRectXY(sk.Rect.MakeLTRB(x + m, y + m, x + l - m, y + h - m), r, r)
+    for dx, dy, f, a in ((8, 12, 10, .30), (22, 40, 40, .26), (40, 80, 90, .16)):
+        c.drawRRect(tel(0, 92).makeOffset(dx, dy), sk.Paint(AntiAlias=True, Color=col("#2A180F", a), MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle, f)))
+    c.drawRRect(tel(0, 92), sk.Paint(AntiAlias=True, Color=col("#2A180F")))
+    c.drawRRect(tel(20, 74), sk.Paint(AntiAlias=True, Color=col("#FFFDF9")))
+    c.drawRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x + l / 2 - 78, y + 40, 156, 40), 20, 20), sk.Paint(AntiAlias=True, Color=col("#2A180F")))
+    trait = sk.Paint(AntiAlias=True, Color=col("#3B2418"), Style=sk.Paint.kStroke_Style, StrokeWidth=11, StrokeCap=sk.Paint.kRound_Cap, StrokeJoin=sk.Paint.kRound_Join)
+    ch = sk.Path(); ch.moveTo(806, 1345); ch.quadTo(930, 1450, 1085, 1392); c.drawPath(ch, trait)
+    ch = sk.Path(); ch.moveTo(1030, 1354); ch.lineTo(1090, 1390); ch.lineTo(1052, 1448); c.drawPath(ch, trait)
+    im = vers_pil(surf).convert("RGBA")
+    charte.dessiner_titre(im, W / 2, 116, ["Le fichier *à imprimer*"], 128, W - 200, centre=True)
+    d = ImageDraw.Draw(im)
+    g, py = x + 56, y + 118                                                 # l'e-mail
+    charte.carte(im, (g, py, g + 74, py + 74), 37, charte.BLEU)
+    d.text((g + 37, py + 38), "T", font=charte.police("logo", 40), fill=charte.BRUN, anchor="mm")
+    d.text((g + 94, py + 8), "Trouvaille", font=charte.police("gras", 32), fill=charte.BRUN, anchor="la")
+    d.text((g + 94, py + 45), "à vous", font=charte.police("texte", 26), fill=charte.GRIS, anchor="la")
+    for i, t in enumerate(objet):
+        d.text((g, py + 108 + 46 * i), t, font=charte.police("titre", 42), fill=charte.BRUN, anchor="la")
+    vue = Image.open(affiche).convert("RGB")
+    vue = vue.resize((330, round(330 * vue.height / vue.width)), Image.LANCZOS)
+    im.paste(vue, (round(x + l / 2 - 165), py + 224))
+    yy = py + 224 + vue.height + 26
+    for f in ("-A4.pdf", "-A3.pdf", ".jpg"):
+        charte.carte(im, (g, yy, x + l - 56, yy + 82), 20, charte.CREME)
+        charte.carte(im, (g + 14, yy + 14, g + 92, yy + 68), 10, charte.BRUN)
+        d = ImageDraw.Draw(im)
+        d.text((g + 53, yy + 41), f.rsplit(".", 1)[1].upper(), font=charte.police("gras", 24), fill=charte.CREME, anchor="mm")
+        d.text((g + 110, yy + 41), nom + f, font=charte.police("texte", 29), fill=charte.BRUN, anchor="lm")
+        yy += 94
+    for cx, cy, t in ((1225, 1296, "A3"), (1690, 1542, "A4")):                # formats, sous chaque feuille
+        w, _ = charte.mesurer_pilule(d, t, charte.police("titre", 46))
+        charte.pilule(im, cx - w / 2, cy, t, charte.police("titre", 46), charte.BLEU, charte.BRUN)
+    d = ImageDraw.Draw(im)
+    for cx, t, u in ((x + l / 2, "Reçu par e-mail", quand), (1430, "Vous l'imprimez", "chez vous ou en boutique")):
+        d.text((cx, 1690), t, font=charte.police("titre", 62), fill=charte.BRUN, anchor="mm")
+        d.text((cx, 1766), u, font=charte.police("texte", 48), fill=charte.GRIS, anchor="mm")
+    d.text((W / 2, 1906), "Fichier numérique : aucune affiche n'est envoyée par la poste", font=charte.police("texte", 44), fill=charte.GRIS, anchor="mm")
+    return im.convert("RGB"), sortie
+
+
 def detail(affiche, sortie, fx, fy, titre=("Les vraies étoiles,", "*à leur vraie place*"), part=.40):
     im = Image.open(affiche).convert("RGB")
     cote = round(im.width * part)
@@ -221,7 +290,7 @@ def photo(sans, rond, coeur, haut, sortie):
 
 
 if __name__ == "__main__":
-    modes = {"legende": (legende, 2), "photo": (photo, 5), "seule": (seule, 2), "trio": (trio, 4), "tailles": (tailles, 2), "detail": (detail, 4)}
+    modes = {"legende": (legende, 2), "photo": (photo, 5), "fichier": (fichier, 2), "seule": (seule, 2), "trio": (trio, 4), "tailles": (tailles, 2), "detail": (detail, 4)}
     if len(sys.argv) < 2 or sys.argv[1] not in modes or len(sys.argv) - 2 != modes[sys.argv[1]][1]:
         raise SystemExit(__doc__)
     image, chemin = modes[sys.argv[1]][0](*sys.argv[2:])

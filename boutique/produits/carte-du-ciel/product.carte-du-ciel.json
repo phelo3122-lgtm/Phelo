@@ -167,7 +167,7 @@
                 "accroche": {
                   "type": "text",
                   "settings": {
-                    "text": "<p>Le vrai ciel de votre date et de votre ville, avec vos prénoms. <strong>Remplissez les cases : votre affiche se dessine en direct.</strong></p><p>Affiche sans cadre, aux formats standard A4, A3 et A2 : un cadre du commerce suffit.</p>",
+                    "text": "<p>Le vrai ciel de votre date et de votre ville, avec vos prénoms. <strong>Remplissez les cases : votre affiche se dessine en direct.</strong></p><p>Imprimée et livrée chez vous, ou en fichier à imprimer. Sans cadre, aux formats standard : un cadre du commerce suffit.</p>",
                     "width": "100%",
                     "max_width": "normal",
                     "alignment": "left",
@@ -350,78 +350,16 @@
               },
               "blocks": {
                 "ligne_livraison": {
-                  "type": "group",
-                  "name": "t:names.group",
+                  "type": "selon-format",
                   "settings": {
-                    "content_direction": "row",
-                    "vertical_on_mobile": false,
-                    "horizontal_alignment": "flex-start",
-                    "vertical_alignment": "center",
-                    "align_baseline": false,
-                    "horizontal_alignment_flex_direction_column": "flex-start",
-                    "vertical_alignment_flex_direction_column": "center",
-                    "gap": 10,
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "custom_height": 100,
-                    "background_media": "none",
-                    "background_color": "",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 0,
+                    "texte_affiche": "<p><strong>Livraison suivie offerte</strong> · chez vous en 5 à 10 jours ouvrés</p>",
+                    "icone_affiche": "truck",
+                    "texte_fichier": "<p><strong>Envoyé par e-mail sous 48 h</strong> · PDF A4, PDF A3 et image JPG</p>",
+                    "icone_fichier": "lightning_bolt",
                     "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
+                    "padding-block-end": 0
                   },
-                  "blocks": {
-                    "ligne_livraison_icone": {
-                      "type": "icon",
-                      "name": "t:names.icon",
-                      "settings": {
-                        "icon": "truck",
-                        "width": 20,
-                        "link": "",
-                        "open_in_new_tab": false
-                      },
-                      "blocks": {}
-                    },
-                    "ligne_livraison_texte": {
-                      "type": "text",
-                      "name": "t:names.text",
-                      "settings": {
-                        "text": "<p><strong>Livraison suivie offerte</strong> · chez vous en 5 à 10 jours ouvrés</p>",
-                        "width": "fit-content",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "paragraph",
-                        "font": "var(--font-body--family)",
-                        "font_size": "",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "text_color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "ligne_livraison_icone",
-                    "ligne_livraison_texte"
-                  ]
+                  "blocks": {}
                 },
                 "ligne_paiement": {
                   "type": "group",
@@ -498,91 +436,41 @@
                   ]
                 },
                 "ligne_retours": {
-                  "type": "group",
-                  "name": "t:names.group",
+                  "type": "selon-format",
                   "settings": {
-                    "content_direction": "row",
-                    "vertical_on_mobile": false,
-                    "horizontal_alignment": "flex-start",
-                    "vertical_alignment": "center",
-                    "align_baseline": false,
-                    "horizontal_alignment_flex_direction_column": "flex-start",
-                    "vertical_alignment_flex_direction_column": "center",
-                    "gap": 10,
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "custom_height": 100,
-                    "background_media": "none",
-                    "background_color": "",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 0,
+                    "texte_affiche": "<p><strong>Imprimée en France</strong>, rien que pour vous</p>",
+                    "icone_affiche": "heart",
+                    "texte_fichier": "<p><strong>Créé rien que pour vous</strong>, prêt à imprimer en A4 ou en A3</p>",
+                    "icone_fichier": "heart",
                     "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
+                    "padding-block-end": 0
                   },
-                  "blocks": {
-                    "ligne_retours_icone": {
-                      "type": "icon",
-                      "name": "t:names.icon",
-                      "settings": {
-                        "icon": "heart",
-                        "width": 20,
-                        "link": "",
-                        "open_in_new_tab": false
-                      },
-                      "blocks": {}
-                    },
-                    "ligne_retours_texte": {
-                      "type": "text",
-                      "name": "t:names.text",
-                      "settings": {
-                        "text": "<p><strong>Imprimée en France</strong>, rien que pour vous</p>",
-                        "width": "fit-content",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "paragraph",
-                        "font": "var(--font-body--family)",
-                        "font_size": "",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "text_color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "ligne_retours_icone",
-                    "ligne_retours_texte"
-                  ]
+                  "blocks": {}
                 },
                 "saint_valentin": {
                   "type": "date-limite",
                   "settings": {
-                    "texte": "<p><strong>Pour la Saint-Valentin</strong>, commandez au plus tard le 28 janvier.</p>",
+                    "texte": "<p><strong>Pour la Saint-Valentin</strong>, commandez au plus tard le 28 janvier.</p>",
                     "debut": "2027-01-01",
-                    "fin": "2027-01-28"
+                    "fin": "2027-01-28",
+                    "format": "affiche"
+                  },
+                  "blocks": {}
+                },
+                "saint_valentin_fichier": {
+                  "type": "date-limite",
+                  "settings": {
+                    "texte": "<p><strong>Pour la Saint-Valentin</strong>, commandez votre fichier au plus tard le 11 février.</p>",
+                    "debut": "2027-01-01",
+                    "fin": "2027-02-11",
+                    "format": "fichier"
                   },
                   "blocks": {}
                 }
               },
               "block_order": [
                 "saint_valentin",
+                "saint_valentin_fichier",
                 "ligne_livraison",
                 "ligne_paiement",
                 "ligne_retours"
@@ -629,28 +517,14 @@
                   },
                   "blocks": {
                     "info_produit_1_texte": {
-                      "type": "text",
-                      "name": "t:names.text",
+                      "type": "selon-format",
                       "settings": {
-                        "text": "<p>Votre affiche est dessinée puis imprimée en France, et livrée en 5 à 10 jours ouvrés en France métropolitaine. Numéro de suivi envoyé par e-mail. La livraison est offerte, sans minimum d'achat.</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte",
-                        "font": "var(--font-body--family)",
-                        "font_size": "",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "text_color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
+                        "texte_affiche": "<p>Votre affiche est dessinée puis imprimée en France, et livrée en 5 à 10 jours ouvrés en France métropolitaine. Numéro de suivi envoyé par e-mail. La livraison est offerte, sans minimum d'achat.</p>",
+                        "icone_affiche": "none",
+                        "texte_fichier": "<p>Rien n'arrive par la poste : vous recevez un e-mail sous 48 h, avec un PDF au format A4, un PDF au format A3 et une image JPG. Pensez à regarder dans vos courriers indésirables.</p><p><strong>Pour l'imprimer :</strong> chez vous, dans un centre de copie ou une boutique photo. Demandez un papier mat épais, de 200 à 250 g/m². Une affiche A4 ou A3 entre dans un cadre du commerce.</p><p>Le fichier est pour votre usage personnel : imprimez-le autant de fois que vous voulez, mais ne le revendez pas.</p>",
+                        "icone_fichier": "none",
                         "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-block-end": 0
                       },
                       "blocks": {}
                     }
@@ -670,28 +544,14 @@
                   },
                   "blocks": {
                     "info_produit_2_texte": {
-                      "type": "text",
-                      "name": "t:names.text",
+                      "type": "selon-format",
                       "settings": {
-                        "text": "<p>Cette affiche est fabriquée avec vos informations : elle ne peut pas être retournée pour un simple changement d'avis (article L221-28 du Code de la consommation). Si elle arrive abîmée ou avec une erreur de notre part, envoyez-nous une photo : on la remplace.</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte",
-                        "font": "var(--font-body--family)",
-                        "font_size": "",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "text_color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
+                        "texte_affiche": "<p>Cette affiche est fabriquée avec vos informations : elle ne peut pas être retournée pour un simple changement d'avis (article L221-28 du Code de la consommation). Si elle arrive abîmée ou avec une erreur de notre part, envoyez-nous une photo : on la remplace.</p>",
+                        "icone_affiche": "none",
+                        "texte_fichier": "<p>Votre fichier est préparé tout de suite, à votre demande : vous ne pouvez pas l'annuler pour un simple changement d'avis (article L221-28 du Code de la consommation).</p><p>Il ne s'ouvre pas, ou il y a une erreur de notre part ? Écrivez-nous : on vous en renvoie un bon, sans frais.</p>",
+                        "icone_fichier": "none",
                         "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-block-end": 0
                       },
                       "blocks": {}
                     }
@@ -714,7 +574,7 @@
                       "type": "text",
                       "name": "t:names.text",
                       "settings": {
-                        "text": "<p>Paiement chiffré et géré par Shopify : nous n'avons jamais accès à vos données bancaires.</p>",
+                        "text": "<p>Paiement chiffré et géré par Shopify : nous n'avons jamais accès à vos données bancaires.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",
@@ -778,7 +638,7 @@
                       "type": "custom-liquid",
                       "name": "t:names.custom_liquid",
                       "settings": {
-                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France.</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À tenir loin des flammes.</p></div>"
+                        "custom_liquid": "<div class=\"rte\"><p><strong>Fabricant et vendeur</strong><br>{{ shop.name }}, {{ shop.address.street }}, {{ shop.address.zip }} {{ shop.address.city }}, {{ shop.address.country }}<br><a href=\"mailto:{{ shop.email }}\">{{ shop.email }}</a></p><p><strong>Produit</strong><br>{{ product.title }}&nbsp;: affiche en papier, imprimée en France. En version fichier&nbsp;: contenu numérique, sans papier.</p><p><strong>Sécurité</strong><br>Décoration murale, ce n'est pas un jouet. À tenir loin des flammes.</p></div>"
                       },
                       "blocks": {}
                     }
@@ -799,7 +659,9 @@
                   "blocks": {
                     "info_garantie_notice": {
                       "type": "garantie-legale",
-                      "settings": {},
+                      "settings": {
+                        "texte_fichier": "<p>Votre fichier est un contenu numérique. Il est couvert par la garantie légale de conformité pendant deux ans : s'il ne s'ouvre pas ou s'il ne correspond pas à votre commande, on le corrige sans frais. Si ce n'est pas possible, on baisse le prix ou on vous rembourse (articles L224-25-1 à L224-25-31 du Code de la consommation).</p><p>Le détail est dans nos <a href=\"/policies/terms-of-service\">conditions générales de vente</a>.</p>"
+                      },
                       "blocks": {}
                     }
                   },
@@ -903,22 +765,15 @@
               }
             },
             "champ_relu": {
-              "type": "product-custom-property",
+              "type": "accord-client",
               "settings": {
-                "property_heading": "",
-                "property_description": "",
-                "property_key": "Vérification",
-                "input_type": "checkbox",
-                "max_length": 100,
-                "required": true,
-                "placeholder": "",
-                "placeholder_textarea": "",
+                "relu_affiche": "J'ai relu mes informations. Cette affiche est personnalisée : je ne pourrai pas la retourner pour un simple changement d'avis.",
+                "relu_fichier": "J'ai relu mes informations : mon fichier sera fait exactement comme ça.",
+                "accord_fichier": "Je demande que mon fichier soit préparé tout de suite, avant la fin du délai de rétractation de 14 jours, et je reconnais que je perdrai ce droit.",
                 "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0,
-                "checkbox_label": "J'ai relu mes informations. Cette affiche est personnalisée : je ne pourrai pas la retourner pour un simple changement d'avis."
-              }
+                "padding-block-end": 0
+              },
+              "blocks": {}
             },
             "apercu_ciel": {
               "type": "apercu-ciel",
@@ -939,27 +794,15 @@
               }
             },
             "conseil_taille": {
-              "type": "text",
+              "type": "selon-format",
               "settings": {
-                "text": "<p><strong>Notre conseil :</strong> 30×42 cm pour un mur, 21×30 cm pour un bureau ou une étagère.</p>",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "paragraph",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text_color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
+                "texte_affiche": "<p><strong>Notre conseil :</strong> 30×42 cm pour un mur, 21×30 cm pour un bureau ou une étagère.</p>",
+                "icone_affiche": "none",
+                "invitation": "<p>Vous préférez l'imprimer vous-même ? Le fichier est à [prix], envoyé par e-mail sous 48 h.</p>",
+                "texte_fichier": "<p><strong>Deux PDF (A4 et A3) et une image JPG, par e-mail sous 48 h.</strong> À imprimer chez vous ou dans une boutique. Aucune affiche n'est envoyée par la poste.</p>",
+                "icone_fichier": "none",
                 "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-block-end": 0
               },
               "blocks": {}
             }

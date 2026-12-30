@@ -14,8 +14,9 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
   "type": "Décoration", "tags": ["cadeau"], "vendeur": "Trouvaille",
   "modele": "carte-du-ciel",              # facultatif : page templates/product.carte-du-ciel.json du thème
   "option": "Modèle",                     # absent = produit sans variante
-                                          # deux options : "options": ["Couleur", "Taille"], et dans
+                                          # deux options : "options": ["Couleur", "Format"], et dans
                                           # chaque variante "valeurs": ["Brun", "30 × 42 cm"]
+                                          # nom changé dans la fiche = choix renommé dans la boutique
   "images": [                             # ordre voulu de la galerie
     {"source": "1-roses-rouges.jpg", "alt": "..."},      # fichier local ou https://
     {"source": "shopify:library-B040", "alt": "..."},    # image déjà sur Shopify (début du nom)
@@ -29,7 +30,7 @@ Fiche JSON (les chemins d'images sont relatifs au dossier de la fiche) :
                                           # agrandit toute la galerie sur téléphone.
   "variantes": [
     {"valeur": "Roses rouges", "prix": 19.99, "cout": 6.59, "poids_kg": 0.3, "image": "1-roses-rouges.jpg"}
-  ]
+  ]                                       # "numerique": true : fichier envoyé par e-mail, donc sans livraison
 }
 
 Règles :
@@ -132,9 +133,10 @@ def poser_apercus(medias, fiche, dossier, ids):
 
 PRODUIT = """query($q: String!) { products(first: 1, query: $q) { nodes {
   id title handle status descriptionHtml productType vendor tags templateSuffix seo { title description }
+  options { id name }
   media(first: 50) { nodes { id alt status ... on MediaImage { image { url } } ... on Video { filename } } }
   variants(first: 50) { nodes { id title price taxable
-    inventoryItem { tracked unitCost { amount } measurement { weight { value unit } } }
+    inventoryItem { tracked requiresShipping unitCost { amount } measurement { weight { value unit } } }
     media(first: 1) { nodes { id } } } } } } }"""
 
 
@@ -261,6 +263,7 @@ def mettre_a_jour(p, fiche, dossier):
         print("Ordre de la galerie : déjà bon")
 
     # 5. Variantes (prix, coût, poids, image)
+    renommer_options(p, fiche)
     par_titre = {v["title"]: v for v in p["variants"]["nodes"]}
     if fiche.get("variantes") and ajouter_variantes(pid, par_titre, fiche):
         par_titre = {v["title"]: v for v in lire_produit(fiche["handle"])["variants"]["nodes"]}
@@ -280,6 +283,8 @@ def mettre_a_jour(p, fiche, dossier):
         poids = (v["inventoryItem"]["measurement"] or {}).get("weight") or {}
         if "poids_kg" in spec and not (poids.get("unit") == "KILOGRAMS" and float(poids.get("value", -1)) == float(spec["poids_kg"])):
             item["measurement"] = {"weight": {"value": spec["poids_kg"], "unit": "KILOGRAMS"}}
+        if v["inventoryItem"]["requiresShipping"] == bool(spec.get("numerique")):
+            item["requiresShipping"] = not spec.get("numerique")
         if item:
             entree["inventoryItem"] = item
         if spec.get("image"):
@@ -300,16 +305,32 @@ def mettre_a_jour(p, fiche, dossier):
 
 
 def variante_shopify(spec, options):
-    """Une variante de la fiche, comme Shopify l'attend : jamais taxée, stock non suivi."""
+    """Une variante de la fiche, comme Shopify l'attend : jamais taxée, stock non suivi, sans livraison si « numerique »."""
     v = {"optionValues": [{"optionName": o, "name": x} for o, x in zip(options, valeurs_de(spec))], "taxable": False,
          "inventoryItem": {"tracked": False}}
     if "prix" in spec:
         v["price"] = f"{spec['prix']:.2f}"
     if "cout" in spec:
         v["inventoryItem"]["cost"] = f"{spec['cout']:.2f}"
+    if spec.get("numerique"):
+        v["inventoryItem"]["requiresShipping"] = False
     if "poids_kg" in spec:
         v["inventoryItem"]["measurement"] = {"weight": {"value": spec["poids_kg"], "unit": "KILOGRAMS"}}
     return v
+
+
+def renommer_options(p, fiche):
+    """Un choix qui a changé de nom dans la fiche (Taille → Format) est renommé dans la boutique ; ses valeurs restent."""
+    noms, actuels = noms_options(fiche), p["options"]
+    if "Title" in noms or actuels[0]["name"] == "Title" or len(noms) != len(actuels):
+        return
+    for nom, o in zip(noms, actuels):
+        if nom != o["name"]:
+            print(f"Choix à renommer : « {o['name']} » devient « {nom} »")
+            if APPLIQUER:
+                d = gql("""mutation($p: ID!, $o: OptionUpdateInput!) { productOptionUpdate(productId: $p, option: $o,
+                           variantStrategy: LEAVE_AS_IS) { userErrors { field message } } }""", {"p": p["id"], "o": {"id": o["id"], "name": nom}})
+                verifier(d["productOptionUpdate"], "productOptionUpdate")
 
 
 def ajouter_variantes(pid, par_titre, fiche):

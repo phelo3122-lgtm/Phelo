@@ -1,0 +1,160 @@
+{%- doc -%}
+  Trouvaille : un texte pour l'affiche imprimée, un autre pour le fichier à imprimer.
+  Un fichier est une variante sans livraison : le serveur affiche le bon texte, puis selon-format.js suit le choix du client.
+  Un texte laissé vide : rien ne s'affiche pour ce format.
+  « Invitation » : phrase ajoutée sous le texte de l'affiche, seulement si un fichier est en vente. [prix] devient son prix.
+{%- enddoc -%}
+
+{%- liquid
+  assign reglages = block.settings
+  assign choisi = 'affiche'
+  assign variante = closest.product.selected_or_first_available_variant
+  if variante and variante.requires_shipping == false
+    assign choisi = 'fichier'
+  endif
+  assign formats = 'affiche,fichier' | split: ','
+
+  assign invitation = ''
+  if reglages.invitation != blank
+    for v in closest.product.variants
+      if v.requires_shipping == false and v.available
+        assign prix = v.price | money
+        assign invitation = reglages.invitation | replace: '[prix]', prix
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<selon-format
+  class="selon-format spacing-style"
+  style="{% render 'spacing-style', settings: reglages %}"
+  {{ block.shopify_attributes }}
+>
+  {%- for format in formats -%}
+    {%- liquid
+      assign cle_texte = 'texte_' | append: format
+      assign cle_icone = 'icone_' | append: format
+      assign icone = reglages[cle_icone]
+    -%}
+    {%- if reglages[cle_texte] != blank -%}
+      <div
+        class="selon-format__ligne"
+        data-pour="{{ format }}"
+        {% unless format == choisi %}
+          hidden
+        {% endunless %}
+      >
+        {%- if icone != blank and icone != 'none' -%}
+          <svg
+            class="selon-format__icone icon-default"
+            aria-hidden="true"
+            focusable="false"
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+          >
+            {%- render 'icon', icon: icone -%}
+          </svg>
+        {%- endif -%}
+        <div class="selon-format__texte rte">
+          {{ reglages[cle_texte] }}
+          {%- if format == 'affiche' %}{{ invitation }}{% endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+</selon-format>
+
+<script src="{{ 'selon-format.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  selon-format {
+    display: block;
+    width: 100%;
+  }
+
+  selon-format [data-pour][hidden],
+  selon-format:not(:has([data-pour]:not([hidden]))) {
+    display: none;
+  }
+
+  .selon-format__ligne {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .selon-format__icone {
+    flex-shrink: 0;
+    height: auto;
+  }
+
+  .selon-format__texte {
+    min-width: 0;
+    text-wrap: pretty;
+  }
+
+  .selon-format__texte > :first-child {
+    margin-block-start: 0;
+  }
+
+  .selon-format__texte > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* « Fichier à imprimer » est long : deux formats par ligne, un seul sur un très petit écran */
+  .variant-option--equal-width-buttons:has(input[value^='Fichier']) {
+    grid-template-columns: repeat(auto-fit, minmax(max(45%, 150px), 1fr));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Texte selon le format",
+  "tag": null,
+  "settings": [
+    { "type": "richtext", "id": "texte_affiche", "label": "Texte pour l'affiche imprimée" },
+    {
+      "type": "select",
+      "id": "icone_affiche",
+      "label": "Icône pour l'affiche imprimée",
+      "options": [
+        { "value": "none", "label": "Aucune" },
+        { "value": "truck", "label": "Camion" },
+        { "value": "heart", "label": "Cœur" },
+        { "value": "eye", "label": "Œil" },
+        { "value": "star", "label": "Étoile" },
+        { "value": "lightning_bolt", "label": "Éclair" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "richtext",
+      "id": "invitation",
+      "label": "Invitation à choisir le fichier",
+      "info": "Sous le texte de l'affiche, seulement si un fichier est en vente. [prix] est remplacé par son prix."
+    },
+    { "type": "richtext", "id": "texte_fichier", "label": "Texte pour le fichier à imprimer" },
+    {
+      "type": "select",
+      "id": "icone_fichier",
+      "label": "Icône pour le fichier à imprimer",
+      "options": [
+        { "value": "none", "label": "Aucune" },
+        { "value": "truck", "label": "Camion" },
+        { "value": "heart", "label": "Cœur" },
+        { "value": "eye", "label": "Œil" },
+        { "value": "star", "label": "Étoile" },
+        { "value": "lightning_bolt", "label": "Éclair" }
+      ],
+      "default": "none"
+    },
+    { "type": "header", "content": "Marges" },
+    { "type": "range", "id": "padding-block-start", "label": "Haut", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "Bas", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Texte selon le format" }]
+}
+{% endschema %}

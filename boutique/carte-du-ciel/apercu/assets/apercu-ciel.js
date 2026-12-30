@@ -259,8 +259,9 @@ function texte(c, t, y, taille, serif, couleur, max, x = CX) {
 const dms = (x) => { const s = Math.round(Math.abs(x) * 3600); return `${Math.floor(s / 3600)}° ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}′ ${String(s % 60).padStart(2, '0')}″`; };
 export const coordonnees = (lat, lon) => `${dms(lat)} ${lat >= 0 ? 'N' : 'S'}   ${dms(lon)} ${lon >= 0 ? 'E' : 'O'}`;
 
-/** L'affiche entière. `ciels` : une ou deux toiles de ciel, avec leur opacité (fondu quand le ciel change). */
-export function dessinerAffiche(toile, ciels, { noms, phrase, ligne, coord }, style) {
+/** L'affiche entière. `ciels` : une ou deux toiles de ciel, avec leur opacité (fondu quand le ciel change).
+    `filigrane` : un mot en travers du ciel, quand c'est le fichier lui-même qui est à vendre. */
+export function dessinerAffiche(toile, ciels, { noms, phrase, ligne, coord }, style, filigrane = '') {
   const s = STYLES[style], c = toile.getContext('2d'), e = toile.width / 297;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = s.fond; c.fillRect(0, 0, toile.width, toile.height);
   for (const [t, a] of ciels) { c.globalAlpha = a; c.drawImage(t, 0, 0); } c.globalAlpha = 1;
@@ -282,6 +283,11 @@ export function dessinerAffiche(toile, ciels, { noms, phrase, ligne, coord }, st
   c.strokeStyle = s.trait; c.lineWidth = 0.6; c.beginPath(); c.moveTo(CX - 9, 359.5 - d); c.lineTo(CX + 9, 359.5 - d); c.stroke();
   texte(c, ligne, 373 - d, 6, false, s.texte, 230);
   if (coord) texte(c, coord, 384 - d, 4.6, false, s.second, 230);
+  if (filigrane) {
+    c.save(); c.translate(CX, CY); c.rotate(-Math.PI / 7); c.globalAlpha = 0.2;
+    for (const y of [-52, 10, 72]) texte(c, filigrane, y, 40, true, '#F6EEE3', 0, 0);
+    c.restore();
+  }
 }
 
 /* ---------- la fiche produit ---------- */
@@ -311,6 +317,9 @@ if (typeof HTMLElement !== 'undefined') {
     case(cle) { return this.zone.querySelector(`[name="properties[${cle}]"]`); }
 
     lire(cle) { return this.case(cle)?.value.trim() || ''; }
+
+    /** Le client a choisi le fichier à imprimer : les textes de ce format sont affichés (selon-format.js). */
+    get fichier() { return Boolean(this.zone.querySelector('[data-pour="fichier"]:not([hidden])')); }
 
     get style_() {
       const c = [...this.zone.querySelectorAll('variant-picker input:checked, variant-picker option:checked')].map((e) => simple(e.value)).find((v) => /^(brun|creme|bleu)/.test(v)) || 'brun';
@@ -362,7 +371,7 @@ if (typeof HTMLElement !== 'undefined') {
         else {
           connu = false; const nom = v.ville.split(/[,;(]/)[0].trim(); lieu = { ...PARIS, lieu: nom };
           if (!this.communesLues) this.chargerCommunes();
-          else soucis.push(`«\u00a0${nom}\u00a0» n’est pas dans notre liste : nous placerons le bon ciel à la main avant d’imprimer. L’aperçu montre celui de Paris.`);
+          else soucis.push(`«\u00a0${nom}\u00a0» n’est pas dans notre liste : nous placerons le bon ciel à la main. L’aperçu montre celui de Paris.`);
         }
       }
       const refus = interdits(v.noms, v.phrase);
@@ -378,20 +387,21 @@ if (typeof HTMLElement !== 'undefined') {
       const W = Math.min(1200, Math.round(larg * Math.min(3, window.devicePixelRatio || 1))), H = Math.round(W * 1.41414);
       if (this.toile.width !== W || this.toile.height !== H) { this.toile.width = W; this.toile.height = H; this.cle = ''; this.fond = null; }
       const r = this.analyser(), style = this.style_, cle = [W, r.jj.toFixed(5), r.lieu.lat, r.lieu.lon, style].join();
+      const fichier = this.fichier, mot = fichier ? 'aperçu' : '';
       const t = { noms: propre(r.v.noms || EXEMPLE.noms), phrase: propre(r.v.phrase), ligne: propre(`${r.lieu.lieu} · ${dateCourte(r.date)}, ${heureCourte(r.heure)}`), coord: r.connu ? coordonnees(r.lieu.lat, r.lieu.lon) : '' };
       cancelAnimationFrame(this.image);
       if (cle !== this.cle) {
         const ancien = this.fond; this.fond = dessinerCiel(this.ciel, W, { jj: r.jj, lat: r.lieu.lat, lon: r.lieu.lon }, style); this.cle = cle;
         if (ancien && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const debut = performance.now(), pas = (n) => { const k = Math.min(1, (n - debut) / 450); dessinerAffiche(this.toile, [[ancien, 1], [this.fond, k * k * (3 - 2 * k)]], t, style); if (k < 1) this.image = requestAnimationFrame(pas); };
+          const debut = performance.now(), pas = (n) => { const k = Math.min(1, (n - debut) / 450); dessinerAffiche(this.toile, [[ancien, 1], [this.fond, k * k * (3 - 2 * k)]], t, style, mot); if (k < 1) this.image = requestAnimationFrame(pas); };
           this.image = requestAnimationFrame(pas);
-        } else dessinerAffiche(this.toile, [[this.fond, 1]], t, style);
-      } else dessinerAffiche(this.toile, [[this.fond, 1]], t, style);
+        } else dessinerAffiche(this.toile, [[this.fond, 1]], t, style, mot);
+      } else dessinerAffiche(this.toile, [[this.fond, 1]], t, style, mot);
       const jour = JOURS[new Date(Date.UTC(r.date.a, r.date.m - 1, r.date.j)).getUTCDay()];
       const resume = `le ciel de ${r.lieu.lieu.replace(/ /g, '\u00a0')}${r.connu ? ` (${nomPays(r.lieu.pays)})` : ''}, ${jour} ${dateCourte(r.date)} à ${heureCourte(r.heure).replace(/ /g, '\u00a0')}`;
       this.titre.textContent = r.vide ? 'Votre affiche se dessine ici' : 'Votre affiche';
       this.etat.textContent = r.soucis.length ? r.soucis.join(' ') : r.vide ? 'Exemple. Remplissez les cases au-dessus et regardez-la changer.'
-        : r.manque.length ? `Il manque encore ${enListe(r.manque)}.` : r.attente ? 'Un instant, on cherche votre ville…' : `C’est ${resume}. Relisez bien : elle sera imprimée comme ça.`;
+        : r.manque.length ? `Il manque encore ${enListe(r.manque)}.` : r.attente ? 'Un instant, on cherche votre ville…' : `C’est ${resume}. Relisez bien : ${fichier ? 'votre fichier sera comme ça, sans le mot « aperçu ».' : 'elle sera imprimée comme ça.'}`;
       this.etat.toggleAttribute('data-alerte', r.soucis.length > 0);
       this.toile.setAttribute('aria-label', `Aperçu de l’affiche pour ${t.noms} : ${resume}`);
       this.dispatchEvent(new CustomEvent('apercu:pret', { detail: { ...t, style, lat: r.lieu.lat, lon: r.lieu.lon, jj: r.jj } }));

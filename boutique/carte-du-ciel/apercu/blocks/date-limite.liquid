@@ -1,27 +1,43 @@
 {%- doc -%}
   Trouvaille : une vraie date limite de commande (fête, vacances). La ligne disparaît toute seule le lendemain.
+  Elle peut ne valoir que pour l'affiche imprimée, ou que pour le fichier à imprimer (voir selon-format.js).
 {%- enddoc -%}
 
 {%- liquid
   assign aujourdhui = 'now' | date: '%Y%m%d' | plus: 0
   assign debut = block.settings.debut | remove: '-' | plus: 0
   assign fin = block.settings.fin | remove: '-' | plus: 0
+  assign format = block.settings.format | default: 'tous'
+  assign choisi = 'affiche'
+  assign variante = closest.product.selected_or_first_available_variant
+  if variante and variante.requires_shipping == false
+    assign choisi = 'fichier'
+  endif
 -%}
 {%- if block.settings.texte != blank and aujourdhui >= debut and aujourdhui <= fin -%}
-  <div class="date-limite" {{ block.shopify_attributes }}>
-    <svg
-      class="date-limite__icone icon-default"
-      aria-hidden="true"
-      focusable="false"
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
+  <selon-format {{ block.shopify_attributes }}>
+    <div
+      class="date-limite"
+      data-pour="{{ format }}"
+      {% unless format == 'tous' or format == choisi %}
+        hidden
+      {% endunless %}
     >
-      {%- render 'icon', icon: 'heart' -%}
-    </svg>
-    <div>{{ block.settings.texte }}</div>
-  </div>
+      <svg
+        class="date-limite__icone icon-default"
+        aria-hidden="true"
+        focusable="false"
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+      >
+        {%- render 'icon', icon: 'heart' -%}
+      </svg>
+      <div>{{ block.settings.texte }}</div>
+    </div>
+  </selon-format>
+  <script src="{{ 'selon-format.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {% stylesheet %}
@@ -33,6 +49,11 @@
     padding: 10px 14px;
     border-radius: 10px;
     background: #eaddcb;
+  }
+
+  .date-limite[hidden],
+  selon-format:not(:has([data-pour]:not([hidden]))) {
+    display: none;
   }
 
   .date-limite__icone {
@@ -67,6 +88,17 @@
       "id": "fin",
       "label": "Dernier jour affiché (AAAA-MM-JJ)",
       "default": "2027-01-28"
+    },
+    {
+      "type": "select",
+      "id": "format",
+      "label": "Affichée pour",
+      "options": [
+        { "value": "tous", "label": "Tous les formats" },
+        { "value": "affiche", "label": "L'affiche imprimée" },
+        { "value": "fichier", "label": "Le fichier à imprimer" }
+      ],
+      "default": "tous"
     }
   ],
   "presets": [{ "name": "Date limite de commande" }]

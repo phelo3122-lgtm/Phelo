@@ -14,17 +14,21 @@ import json, os, re, sys
 
 TEXTES = {                                          # bloc → texte
     "annonce_retours": "Vous voyez votre affiche avant l'impression ✨",
-    "reassurance_livraison_detail": "<p>Nos affiches sont imprimées en France et livrées en 5 à 10 jours ouvrés. Pour un portrait, ce "
-        "délai commence à votre accord. En France métropolitaine, avec un numéro de suivi envoyé par e-mail.</p>",
+    "hero_sous_titre": "<p>Affiche sans cadre dès 24,90 €, ou fichier à imprimer dès 12,90 €</p>",
+    "reassurance_livraison_detail": "<p>Nos affiches sont imprimées en France et livrées en 5 à 10 jours ouvrés en France métropolitaine, "
+        "avec un numéro de suivi. Pour un portrait, ce délai commence à votre accord. Un fichier à imprimer arrive par e-mail.</p>",
     "reassurance_retours_titre": "<h3>Vous voyez le résultat avant</h3>",
     "reassurance_retours_detail": "<p>Votre carte du ciel se dessine en direct sur la page. Votre portrait d'animal vous est envoyé par "
         "e-mail : rien n'est imprimé sans votre accord.</p>",
     "faq_q_1_texte": "<p>Une carte du ciel est dessinée puis imprimée pour vous : comptez 5 à 10 jours ouvrés. Un portrait d'animal vous "
         "est d'abord envoyé par e-mail, sous 2 jours ouvrés ; une fois votre accord donné, comptez 5 à 10 jours ouvrés. Ces délais valent "
-        "pour la France métropolitaine. Dès l'expédition, vous recevez un e-mail avec votre numéro de suivi.</p>",
-    "faq_q_3_texte": "<p>Nos affiches sont fabriquées avec vos informations : elles ne sont pas reprises pour un simple changement d'avis "
-        "(article L221-28 du Code de la consommation). C'est pour cela que vous voyez le résultat avant l'impression. Si la vôtre arrive "
-        "abîmée ou avec une erreur de notre part, envoyez-nous une photo : on la remplace.</p>",
+        "pour la France métropolitaine. Dès l'expédition, vous recevez un e-mail avec votre numéro de suivi.</p>"
+        "<p>Un fichier à imprimer arrive par e-mail : sous 48 h pour une carte du ciel, et sous 48 h après votre accord pour un "
+        "portrait.</p>",
+    "faq_q_3_texte": "<p>Nos affiches sont fabriquées avec vos informations, et nos fichiers à imprimer sont préparés tout de suite, à "
+        "votre demande : ils ne sont pas repris pour un simple changement d'avis (article L221-28 du Code de la consommation). C'est "
+        "pour cela que vous voyez le résultat avant.</p><p>Votre affiche arrive abîmée, ou il y a une erreur de notre part ? "
+        "Écrivez-nous : on la remplace, ou on vous renvoie un bon fichier, sans frais.</p>",
 }
 ICONES = {"reassurance_retours_icone": "eye"}
 COLONNES = 2                                        # deux produits : deux grandes cartes au lieu de deux petites et du vide

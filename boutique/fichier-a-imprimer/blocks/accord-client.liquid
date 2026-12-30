@@ -1,0 +1,122 @@
+{%- doc -%}
+  Trouvaille : les cases à cocher avant « Ajouter au panier », différentes pour l'affiche imprimée et pour le fichier.
+  Pour un fichier, la loi (Code de la consommation, L221-28 13°) demande deux choses avant l'achat : le client veut que l'on
+  commence tout de suite, et il reconnaît qu'il perd son droit de rétractation. Ce qu'il coche est écrit dans sa commande.
+{%- enddoc -%}
+
+{%- liquid
+  assign reglages = block.settings
+  assign fichier = false
+  assign variante = closest.product.selected_or_first_available_variant
+  if variante and variante.requires_shipping == false
+    assign fichier = true
+  endif
+  assign affiche = true
+  if fichier
+    assign affiche = false
+  endif
+  assign formulaire = 'BuyButtons-ProductForm-' | append: section.id
+  assign champ = 'AccordClient-' | append: block.id
+  assign champ_affiche = champ | append: '-affiche'
+  assign champ_fichier = champ | append: '-fichier'
+  assign champ_accord = champ | append: '-accord'
+-%}
+
+<selon-format
+  class="accord-client spacing-style"
+  style="{% render 'spacing-style', settings: reglages %}"
+  {{ block.shopify_attributes }}
+>
+  <div
+    data-pour="affiche"
+    {% if fichier %}
+      hidden
+    {% endif %}
+  >
+    {% render 'checkbox',
+      name: 'properties[Vérification]',
+      value: reglages.relu_affiche,
+      label: reglages.relu_affiche,
+      id: champ_affiche,
+      checked: false,
+      events: '',
+      disabled: fichier,
+      required: true,
+      formId: formulaire
+    %}
+  </div>
+  <div
+    class="accord-client__fichier"
+    data-pour="fichier"
+    {% if affiche %}
+      hidden
+    {% endif %}
+  >
+    {% render 'checkbox',
+      name: 'properties[Vérification]',
+      value: reglages.relu_fichier,
+      label: reglages.relu_fichier,
+      id: champ_fichier,
+      checked: false,
+      events: '',
+      disabled: affiche,
+      required: true,
+      formId: formulaire
+    %}
+    {% render 'checkbox',
+      name: 'properties[Accord]',
+      value: reglages.accord_fichier,
+      label: reglages.accord_fichier,
+      id: champ_accord,
+      checked: false,
+      events: '',
+      disabled: affiche,
+      required: true,
+      formId: formulaire
+    %}
+  </div>
+</selon-format>
+
+<script src="{{ 'selon-format.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .accord-client .checkbox__label-text {
+    white-space: normal;
+  }
+
+  .accord-client__fichier:not([hidden]) {
+    display: grid;
+    gap: 12px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Accord du client",
+  "tag": null,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "relu_affiche",
+      "label": "Affiche imprimée : ce que le client coche",
+      "default": "J'ai relu mes informations. Cette affiche est personnalisée : je ne pourrai pas la retourner pour un simple changement d'avis."
+    },
+    {
+      "type": "textarea",
+      "id": "relu_fichier",
+      "label": "Fichier : ce que le client coche",
+      "default": "J'ai relu mes informations : mon fichier sera fait exactement comme ça."
+    },
+    {
+      "type": "textarea",
+      "id": "accord_fichier",
+      "label": "Fichier : accord demandé par la loi (à garder mot pour mot)",
+      "default": "Je demande que mon fichier soit préparé tout de suite, avant la fin du délai de rétractation de 14 jours, et je reconnais que je perdrai ce droit."
+    },
+    { "type": "header", "content": "Marges" },
+    { "type": "range", "id": "padding-block-start", "label": "Haut", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "Bas", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Accord du client" }]
+}
+{% endschema %}

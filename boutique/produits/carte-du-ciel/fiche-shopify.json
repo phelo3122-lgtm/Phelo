@@ -1,10 +1,10 @@
 {
   "handle": "carte-du-ciel-personnalisee",
   "titre": "Carte du ciel personnalisée",
-  "description_html": "<p><strong>Le vrai ciel d'un moment qui compte ✨</strong></p><p>Une rencontre, une naissance, un mariage : choisissez la date, l'heure et la ville. On dessine les étoiles qui étaient au-dessus de vous à cet instant, avec vos prénoms et votre phrase.</p><p>✔️ Plus de 10 000 étoiles, placées à partir d'un vrai catalogue d'astronomie<br>✔️ Imprimée en France sur papier mat épais (250 g/m²)<br>✔️ 3 couleurs : brun, crème ou bleu bébé<br>✔️ 3 tailles : 21 × 30, 30 × 42 ou 42 × 59 cm (A4, A3, A2)</p><p>🖼️ Affiche vendue <strong>sans cadre</strong>. Les photos encadrées sont des mises en scène et la vidéo est en images de synthèse.</p><p>📝 À nous indiquer : les prénoms, la date, l'heure (22 h si vous ne la connaissez pas), la ville et le pays. La phrase est facultative. Relisez bien : l'affiche est imprimée exactement comme vous l'écrivez.</p><p>🚚 Livraison suivie offerte : créée et imprimée pour vous, livrée en 5 à 10 jours ouvrés en France métropolitaine.</p><p>ℹ️ Article personnalisé : pas de rétractation sous 14 jours (art. L221-28 du Code de la consommation). Si l'affiche arrive abîmée ou avec une erreur de notre part, on la remplace.</p>",
+  "description_html": "<p><strong>Le vrai ciel d'un moment qui compte ✨</strong></p><p>Une rencontre, une naissance, un mariage : choisissez la date, l'heure et la ville. On dessine les étoiles qui étaient au-dessus de vous à cet instant, avec vos prénoms et votre phrase.</p><p>✔️ Plus de 10 000 étoiles, placées à partir d'un vrai catalogue d'astronomie<br>✔️ Imprimée en France sur papier mat épais (250 g/m²)<br>✔️ 3 couleurs : brun, crème ou bleu bébé<br>✔️ 3 tailles : 21 × 30, 30 × 42 ou 42 × 59 cm (A4, A3, A2)<br>✔️ Ou le fichier à imprimer vous-même : PDF A4, PDF A3 et image JPG</p><p>🖼️ Affiche vendue <strong>sans cadre</strong>. Les photos encadrées sont des mises en scène et la vidéo est en images de synthèse.</p><p>📝 À nous indiquer : les prénoms, la date, l'heure (22 h si vous ne la connaissez pas), la ville et le pays. La phrase est facultative. Relisez bien : votre affiche est faite exactement comme vous l'écrivez.</p><p>🚚 Affiche imprimée : livraison suivie offerte, chez vous en 5 à 10 jours ouvrés en France métropolitaine.<br>📩 Fichier à imprimer : envoyé par e-mail sous 48 h. Aucune affiche n'est envoyée par la poste.</p><p>ℹ️ Article personnalisé : pas de rétractation sous 14 jours (art. L221-28 du Code de la consommation). Si l'affiche arrive abîmée ou avec une erreur de notre part, on la remplace. Un fichier est préparé tout de suite, à votre demande : il ne peut pas être annulé non plus, mais on le corrige sans frais s'il y a une erreur de notre part.</p>",
   "seo": {
     "titre": "Carte du ciel personnalisée imprimée en France | Trouvaille",
-    "description": "Les vraies étoiles d'une rencontre, d'une naissance ou d'un mariage. Date, ville et prénoms au choix. Affiche imprimée en France, livraison offerte."
+    "description": "Les vraies étoiles d'une rencontre, d'une naissance ou d'un mariage, avec vos prénoms. Affiche imprimée en France et livrée, ou fichier à imprimer."
   },
   "type": "Décoration",
   "tags": [
@@ -16,13 +16,14 @@
     "carte du ciel",
     "personnalisé",
     "décoration",
-    "imprimé en France"
+    "imprimé en France",
+    "fichier à imprimer"
   ],
   "vendeur": "Trouvaille",
   "modele": "carte-du-ciel",
   "options": [
     "Couleur",
-    "Taille"
+    "Format"
   ],
   "images": [
     {
@@ -53,6 +54,10 @@
     {
       "source": "5-carte-du-ciel-tailles.jpg",
       "alt": "Les 3 tailles : 21 × 30 cm à 24,90 €, 30 × 42 cm à 34,90 €, 42 × 59 cm à 44,90 €"
+    },
+    {
+      "source": "9-carte-du-ciel-fichier.jpg",
+      "alt": "Le format fichier à imprimer : un e-mail avec un PDF A4, un PDF A3 et une image JPG, puis l'affiche que vous imprimez vous-même"
     },
     {
       "source": "6-carte-du-ciel-etapes.jpg",
@@ -93,6 +98,16 @@
     },
     {
       "valeurs": [
+        "Brun",
+        "Fichier à imprimer"
+      ],
+      "prix": 12.9,
+      "cout": 0,
+      "numerique": true,
+      "image": "9-carte-du-ciel-fichier.jpg"
+    },
+    {
+      "valeurs": [
         "Crème",
         "21×30 cm"
       ],
@@ -120,6 +135,16 @@
     },
     {
       "valeurs": [
+        "Crème",
+        "Fichier à imprimer"
+      ],
+      "prix": 12.9,
+      "cout": 0,
+      "numerique": true,
+      "image": "9-carte-du-ciel-fichier.jpg"
+    },
+    {
+      "valeurs": [
         "Bleu bébé",
         "21×30 cm"
       ],
@@ -144,6 +169,16 @@
       "prix": 44.9,
       "cout": 17.34,
       "image": "3-carte-du-ciel-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu bébé",
+        "Fichier à imprimer"
+      ],
+      "prix": 12.9,
+      "cout": 0,
+      "numerique": true,
+      "image": "9-carte-du-ciel-fichier.jpg"
     }
   ]
 }

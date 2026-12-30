@@ -1,36 +1,78 @@
 {%- doc -%}
   Trouvaille : notice officielle de l'Union européenne sur la garantie légale (obligatoire depuis le 27/09/2026).
   Le fichier vient de commission.europa.eu : ne jamais le modifier, ni changer ses couleurs, ni le recadrer.
+  Cette notice parle des biens. Pour un fichier à imprimer, le texte « contenu numérique » prend sa place (voir selon-format.js).
 {%- enddoc -%}
 
-{%- assign notice = 'notice-garantie-legale.svg' | asset_url -%}
-<div class="garantie-legale" {{ block.shopify_attributes }}>
-  <p class="garantie-legale__astuce">Faites glisser la notice pour la voir en entier.</p>
-  <div class="garantie-legale__cadre" role="region" aria-label="Notice sur la garantie légale" tabindex="0">
-    <img
-      src="{{ notice }}"
-      width="595"
-      height="842"
-      loading="lazy"
-      alt="Notice officielle de l'Union européenne. Garantie légale : protection offerte par la garantie légale minimale de deux ans sur des biens vendus dans l'Union européenne. Les consommateurs peuvent faire valoir leurs droits, par exemple si les biens ne correspondent pas à la description ou ne fonctionnent pas comme prévu. Les vendeurs sont responsables de tout défaut de conformité qui existait au moment de la livraison et qui apparaît pendant la période de garantie légale. Ils doivent proposer une réparation gratuite ou un remplacement gratuit et, dans certains cas, une réduction de prix ou un remboursement intégral. Que faire : contactez le vendeur dès que possible et fournissez une preuve d'achat."
-    >
+{%- liquid
+  assign notice = 'notice-garantie-legale.svg' | asset_url
+  assign numerique = block.settings.texte_fichier
+  assign pour = 'tous'
+  if numerique != blank
+    assign pour = 'affiche'
+  endif
+  assign fichier = false
+  assign variante = closest.product.selected_or_first_available_variant
+  if numerique != blank and variante and variante.requires_shipping == false
+    assign fichier = true
+  endif
+-%}
+<selon-format {{ block.shopify_attributes }}>
+  <div
+    class="garantie-legale"
+    data-pour="{{ pour }}"
+    {% if fichier %}
+      hidden
+    {% endif %}
+  >
+    <p class="garantie-legale__astuce">Faites glisser la notice pour la voir en entier.</p>
+    <div class="garantie-legale__cadre" role="region" aria-label="Notice sur la garantie légale" tabindex="0">
+      <img
+        src="{{ notice }}"
+        width="595"
+        height="842"
+        loading="lazy"
+        alt="Notice officielle de l'Union européenne. Garantie légale : protection offerte par la garantie légale minimale de deux ans sur des biens vendus dans l'Union européenne. Les consommateurs peuvent faire valoir leurs droits, par exemple si les biens ne correspondent pas à la description ou ne fonctionnent pas comme prévu. Les vendeurs sont responsables de tout défaut de conformité qui existait au moment de la livraison et qui apparaît pendant la période de garantie légale. Ils doivent proposer une réparation gratuite ou un remplacement gratuit et, dans certains cas, une réduction de prix ou un remboursement intégral. Que faire : contactez le vendeur dès que possible et fournissez une preuve d'achat."
+      >
+    </div>
+    <p>
+      <a
+        href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+        target="_blank"
+        rel="noopener"
+      >En savoir plus sur le site de l'Union européenne</a>
+    </p>
+    <p>
+      <a href="{{ notice }}" target="_blank" rel="noopener">Ouvrir la notice en grand</a>
+    </p>
   </div>
-  <p>
-    <a
-      href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
-      target="_blank"
-      rel="noopener"
-    >En savoir plus sur le site de l'Union européenne</a>
-  </p>
-  <p>
-    <a href="{{ notice }}" target="_blank" rel="noopener">Ouvrir la notice en grand</a>
-  </p>
-</div>
+  {%- if numerique != blank -%}
+    <div
+      class="rte"
+      data-pour="fichier"
+      {% unless fichier %}
+        hidden
+      {% endunless %}
+    >
+      {{ numerique }}
+    </div>
+  {%- endif -%}
+</selon-format>
+<script src="{{ 'selon-format.js' | asset_url }}" type="module"></script>
 
 {% stylesheet %}
+  selon-format {
+    display: block;
+    width: 100%;
+  }
+
   .garantie-legale {
     container-type: inline-size;
     width: 100%;
+  }
+
+  .garantie-legale[hidden] {
+    display: none;
   }
 
   .garantie-legale p {
@@ -68,7 +110,14 @@
 {
   "name": "Garantie légale (UE)",
   "tag": null,
-  "settings": [],
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "texte_fichier",
+      "label": "Texte pour le fichier à imprimer (contenu numérique)",
+      "info": "Vide : la notice s'affiche pour tous les formats."
+    }
+  ],
   "presets": [{ "name": "Garantie légale (UE)" }]
 }
 {% endschema %}
