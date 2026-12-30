@@ -44,7 +44,7 @@ jobs:
           CJ_API_KEY: ${{ secrets.CJ_API_KEY }}
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
-          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID || 'default' }}   # pas secret : l'identifiant de base d'un compte affilié
           MOTS_CLES: ${{ github.event.inputs.mots_cles }}
           VERIFIER: ${{ github.event.inputs.verifier }}
         run: |

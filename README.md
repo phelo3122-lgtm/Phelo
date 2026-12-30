@@ -122,7 +122,7 @@ Sans aucune clé, il vérifie seulement qu'il marche et n'envoie rien.
 | `CJ_API_KEY` | ta clé CJdropshipping (type **API Key**) |
 | `ALI_APP_KEY` | ton App Key |
 | `ALI_APP_SECRET` | ton App Secret |
-| `ALI_TRACKING_ID` | ton Tracking ID |
+| `ALI_TRACKING_ID` | facultatif : ton Tracking ID s'il n'est pas `default` |
 
 Personne ne peut relire ces secrets, même pas toi après les avoir enregistrés.
 
