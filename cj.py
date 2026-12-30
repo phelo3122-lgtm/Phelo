@@ -77,6 +77,7 @@ _HORS_NICHE = re.compile(
     r"|(hand|shoulder|crossbody|tote|shopper|waist|belt|chest)[\s-]?bags?|backpacks?"
     r"|(round|v|crew)[\s-]?neck|two[\s-]?piece[\s-](sets?|suits?|outfits?)"
     r"|shears?|secateurs?|pruners?|pruning|hedges?|lawn|mowers?|flashlights?|torch(es)?|ceiling|facial|steamers?|puppy|kitten|pets[\s-]accessories|for[\s-](dogs?|cats?|pets?)"
+    r"|wicks?|mou?lds?|(candle|soap|resin|jewel(le)?ry)[\s-]making"          # fournitures, pas des cadeaux
     r"|soccer|football|hoses?|(?<!baby )(?<!baby-)shower|nesting[\s-](gift[\s-])?box(es)?|waterproof[\s-]storage"
     r"|moisturi[sz]ing|whitening|skin[\s-]?care|body[\s-]?(wash|lotions?|scrubs?|creams?|cleaning|care)"
     r"|smart[\s-]?bracelets?|(wrist)?watch(es)?(?![\s-]?(box(es)?|holders?|stands?|cases?|organizers?)))\b")

@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -138,6 +139,20 @@ def fiche(b, mots):
             "recherche": mots, "lien": f"https://fr.aliexpress.com/item/{numero}.html"}
 
 
+def sans_doublon(fiches):
+    """Le même objet est souvent vendu par dix vendeurs, sous presque le même titre : on garde le plus vendu.
+    Les ventes ne s'additionnent pas, AliExpress donne parfois le même chiffre à deux vendeurs."""
+    gardees = []
+    for f in fiches:
+        mots = set(re.findall(r"[a-z]{3,}", f["titre"].lower()))
+        jumeau = next((g for m, g in gardees if len(mots & m) >= 0.6 * len(mots | m)), None)
+        if jumeau:
+            jumeau["vendeurs"] += 1
+        else:
+            gardees.append((mots, dict(f, vendeurs=1)))
+    return [g for _, g in gardees]
+
+
 def recolter(client, cfg, garder, chemin_historique, jour, pages=1, melanger=None):
     """Les objets les plus achetés. « garder(numero, titre) » écarte marques, hors saison et déjà vus ;
     « melanger(fiches) » fait alterner les rayons. Renvoie (radar, bilan)."""
@@ -177,7 +192,7 @@ def recolter(client, cfg, garder, chemin_historique, jour, pages=1, melanger=Non
              and cj.dans_la_niche(f["titre"]) and garder(f["id"], f["titre"])]
     for f in radar:
         f["progression"] = cj.progression(histo, f["id"], jour)
-    radar.sort(key=lambda f: -f["ventes_30j"])
+    radar = sans_doublon(sorted(radar, key=lambda f: -f["ventes_30j"]))
     if melanger:
         radar = melanger(radar)
     print(f"  {len(trouves)} produits différents, {len(radar)} dans la niche cadeaux et déco"

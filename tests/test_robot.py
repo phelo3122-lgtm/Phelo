@@ -525,7 +525,7 @@ class AvecFauxCJ(unittest.TestCase):
         self.assertEqual(radar[1], {
             "id": "103", "titre": "Glass Candle Holder", "ventes_30j": 1420, "prix": 4.1, "avis_pct": 95.5,
             "image": "https://ae-pic-a1.aliexpress-media.com/kf/103.jpg", "recherche": "candle holder",
-            "lien": "https://fr.aliexpress.com/item/103.html", "progression": None})
+            "lien": "https://fr.aliexpress.com/item/103.html", "progression": None, "vendeurs": 1})
         self.assertFalse(bilan["advanced_api"])
         # Les « meilleures ventes » sont essayées une fois, puis la recherche normale suffit
         self.assertEqual([q["method"] for q in self.ali.appels].count(ali.MEILLEURES_VENTES), 1)
@@ -533,6 +533,14 @@ class AvecFauxCJ(unittest.TestCase):
         # Le jour où AliExpress donne l'autorisation, le robot s'en sert tout seul
         self.ali.refuses = set()
         self.assertTrue(self.radar_ali()[1]["advanced_api"])
+
+    def test_ali_doublons_et_fournitures(self):
+        titres = ("Minimalist Human Profile Eyeglass Holder Desk Decor 3D Printed", "Minimalist Human Profile Eyeglass Holder Desk Decor New",
+                  "Waxed Cotton Candle Wick 100pcs Candle Making", "Monster Energy Can Plush Doll", "Eternal Rose Lamp")
+        produits = [vendu(300 + i, t, 9000 - i) for i, t in enumerate(titres)]
+        with unittest.mock.patch.dict(VENDUS, {"mug gift": produits}):
+            radar, _ = self.radar_ali(mots=["mug gift"])
+        self.assertEqual([(f["id"], f["vendeurs"]) for f in radar], [("300", 2), ("304", 1)])
 
     def test_ali_noel_revient_a_l_automne(self):
         self.assertIn("101", [f["id"] for f in self.radar_ali(jour="2027-11-20")[0]])

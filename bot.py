@@ -435,6 +435,8 @@ MARQUES = [
     "pokemon", "pikachu", "charizard", "eevee", "mewtwo", "naruto", "naruta", "akatsuki",
     "kakashi", "dragon ball", "saiyan", "luffy", "jujutsu kaisen", "demon slayer", "kimetsu",
     "sailor moon", "ghibli", "totoro", "hatsune miku", "evangelion",
+    # Boissons (peluches, mugs et lampes copient souvent leurs logos)
+    "monster energy", "red bull", "coca cola", "pepsi", "starbucks", "heineken", "jack daniels", "nutella",
     # Voitures (les maquettes et sets "voiture de sport" copient souvent ces marques)
     "bugatti", "ferrari", "lamborghini", "porsche", "mercedes", "bmw", "audi",
     "tesla", "mclaren", "bentley", "rolls royce",
@@ -800,7 +802,7 @@ def main():
     # Un objet de chaque rayon d'abord : les premières lignes du radar doivent donner des idées variées
     radar = varier([dict(r, rayon=rayon(r["titre"])) for r in bilan.get("cj", {}).pop("radar", [])],
                    lambda r: r["rayon"], 1)
-    radar_ali = [dict(r, rayon=rayon(r["titre"])) for r in radar_ali]
+    radar_ali = [dict(r, rayon=rayon(r["titre"]), alertes=risques_reglementaires(r["titre"])) for r in radar_ali]
     if radar or radar_ali:
         with open(os.path.join(args.sortie, "radar.json"), "w", encoding="utf-8") as f:
             json.dump({"date": jour, "produits": radar, "aliexpress": radar_ali}, f, ensure_ascii=False, indent=1)
