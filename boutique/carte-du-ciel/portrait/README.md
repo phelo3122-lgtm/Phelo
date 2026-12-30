@@ -46,8 +46,7 @@ l'A3 et l'A2 elle est agrandie, et les textes sont redessinés nets. A2 essayé 
 
 ## Ce qui marche, ce qui ne marche pas encore
 - **Chiens et chats : très bon rendu** (poil roux, tigré, noir et feu, noir et blanc), aussi à plusieurs sur la même photo
-  (essai avec cinq chiots). Pour un autre animal, demander la
-  photo avant la commande.
+  (essai avec cinq chiots). Pour un autre animal, demander la photo avant la commande.
 - **Chien tout blanc à l'ombre : raté** en ciel violet (poil violacé, yeux trop sombres). Essayer le ciel bleu ou brun,
   sinon demander une autre photo.
 - **Visages : pas encore assez beau pour être vendu**, le résultat ressemble à une photo filtrée. `--personne` (dans
@@ -55,12 +54,15 @@ l'A3 et l'A2 elle est agrandie, et les textes sont redessinés nets. A2 essayé 
 - Photo coupée au ras de la tête : résultat raté, le programme prévient. En demander une autre.
 
 ## Avant de le mettre en vente
-1. **Commande d'essai sur la boutique** : vérifier que la photo arrive bien dans la commande. L'envoi du fichier dépend de
+1. **D'abord publier la copie du thème** (après un « oui » de l'utilisateur). Le thème en ligne n'a ni la case photo ni le
+   modèle `portrait-animal` : le produit s'y afficherait comme un produit ordinaire, et on pourrait le payer sans envoyer
+   de photo ni de date.
+2. **Commande d'essai sur la boutique** : vérifier que la photo arrive bien dans la commande. L'envoi du fichier dépend de
    Shopify et n'a pu être essayé que sur une copie de la page.
-2. **Affiche d'essai imprimée** : les violets sombres peuvent sortir plus ternes sur papier mat.
-3. Mieux : remplacer les exemples par un vrai animal de l'entourage, avec accord. Les photos actuelles sont libres pour
+3. **Affiche d'essai imprimée** : les violets sombres peuvent sortir plus ternes sur papier mat.
+4. Mieux : remplacer les exemples par un vrai animal de l'entourage, avec accord. Les photos actuelles sont libres pour
    un usage commercial (CC BY 2.0) et leurs auteurs sont cités dans la description du produit : ne pas enlever cette ligne.
-4. Deux affiches personnalisées en vente au maximum : la carte du ciel et celle-ci. L'affiche de naissance attend.
+5. Deux affiches personnalisées en vente au maximum : la carte du ciel et celle-ci. L'affiche de naissance attend.
 
 ## Est-ce que ça se vend ?
 Relevé le 30/12/2026, dans des résultats de recherche et l'étude AliExpress du robot :
@@ -81,6 +83,5 @@ Aucune de ces boutiques n'a été vue avec le vrai ciel derrière l'animal.
 
 ## Vie privée
 Une photo de client est une donnée personnelle : jamais dans ce dépôt, jamais publiée, jamais donnée à un générateur
-d'images en ligne. Nos copies sont
-supprimées après la livraison. **Celle jointe à la commande reste chez Shopify** : la page du produit le dit, ne pas promettre
-qu'elle est effacée.
+d'images en ligne. Nos copies sont supprimées après la livraison. **Celle jointe à la commande reste chez Shopify** : la
+page du produit le dit, ne pas promettre qu'elle est effacée.
