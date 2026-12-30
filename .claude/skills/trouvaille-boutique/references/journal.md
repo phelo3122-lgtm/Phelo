@@ -165,3 +165,10 @@ Avant l'ouverture, la fiche a été relue comme si on cherchait une raison de ne
 - **Vérifié** : fichiers relus après l'envoi ; page simulée avec les fichiers servis par Shopify, iPhone et ordinateur ; affiches sans cœur identiques à avant (fichiers comparés). Pas encore vu sur un vrai iPhone : une page d'essai privée est prête pour l'utilisateur.
 - **À publier après un « oui »** : `assets/apercu-ciel.js`, `assets/ciel-*`, `blocks/apercu-ciel.liquid`, `blocks/date-limite.liquid` et `templates/product.carte-du-ciel.json` (qui contient aussi la correction de l'icône « pause » du 27/12).
 - **Reste pour l'utilisateur** : livraison à 0 € et format du prix. **Pas d'avis inventés** : de vraies photos de l'affiche d'essai dès qu'elle arrive.
+
+## 30/12/2026 : SIRET reçu, textes légaux refaits
+
+- **5 textes réécrits** dans `boutique/pages/` (livraison, retours, conditions de vente, coordonnées, mentions légales) : RCS et téléphone ajoutés, nouvelle phrase sur la TVA, encadré officiel des garanties mot pour mot, cas de la carte du ciel placé avant les 14 jours. Ils remplacent les versions du 14/12 collées dans Shopify avec des crochets.
+- **Page privée pour l'utilisateur** : `boutique/outils/pages-legales/index.html`. On écrit ses informations une fois, elles restent sur l'appareil, puis on copie chaque texte. Elle refuse de copier un texte où il manque une information : l'utilisateur ne veut plus voir de crochets. Les textes sont servis à côté sous `textes/*.txt` (copies de `boutique/pages/*.md`).
+- **Lu avec le CLI** : ni les politiques, ni les pages, ni les menus ne sont accessibles avec cette connexion. Le pied de page affiche tout seul les politiques remplies.
+- **Reste à faire par l'utilisateur** : choisir le médiateur, puis coller les textes en une fois.

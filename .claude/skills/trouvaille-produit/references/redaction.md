@@ -58,8 +58,8 @@ connus, M3121 inconnu → on n'a pas affiché les pièces dans les visuels.
   vraiment pratiqués en même temps.
 
 ## Prix : règles légales (France)
-- Prix TTC, en euros. Pas de TVA facturée (franchise : « TVA non applicable, art. 293 B
-  du CGI » dans les CGV).
+- Prix TTC, en euros. Pas de TVA facturée (franchise : « TVA non applicable, article L. 233-3 du CIBS,
+  ancien article 293 B du CGI » dans les CGV).
 - **Prix barré** uniquement s'il correspond au **prix le plus bas pratiqué sur la
   boutique pendant les 30 jours précédents**. Une nouvelle boutique n'a donc pas de
   prix barré au lancement. Pas de fausse urgence (« plus que 2 ! » inventé, compte à

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes pages légales</title>
+<meta name="claude:search" content="Outil pour remplir les pages légales d'une petite boutique en ligne. On écrit ses informations une seule fois, puis on copie chaque texte (retours, conditions de service, livraison, coordonnées, mentions légales) pour le coller dans Shopify. Page brune, crème et bleu clair, pensée pour le téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@700&display=swap">
+<style>
+:root{--brun:#3b2418;--brun2:#6b4f3a;--creme:#f6eee3;--sable:#eaddcb;--bleu:#9cc4e8;--trait:#d9c7b2;--blanc:#fffdf9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{color-scheme:light;margin:0;background:var(--creme);color:var(--brun);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.large{max-width:1040px;margin:auto;padding-inline:18px}
+h1,h2{font-family:Poppins,Inter,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8.4vw,48px)}
+h2{font-size:24px}
+p{margin:0}
+header{background:var(--brun);color:var(--creme);padding:30px 0 26px}
+header p{margin-top:10px;max-width:34em}
+.jauge{height:10px;border-radius:9px;background:#5c4030;margin-top:22px;overflow:hidden}
+.jauge i{display:block;height:100%;width:0;background:var(--bleu);border-radius:9px;transition:width .3s}
+#etat{margin-top:10px;font-weight:600}
+main{display:grid;gap:40px;padding-block:32px 40px}
+.aide{color:var(--brun2);font-size:14px;line-height:1.45}
+form{display:grid;gap:18px;margin-top:18px}
+label{font-weight:600;display:block}
+input,textarea{width:100%;margin-top:6px;font:inherit;color:inherit;background:var(--blanc);border:1.5px solid var(--trait);border-radius:10px;padding:11px 13px;min-height:48px}
+textarea{resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.aide{margin-top:5px}
+.manque input,.manque textarea{border-color:var(--brun);background:#fff}
+button{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:48px;border-radius:10px;padding:10px 18px;border:1.5px solid var(--brun);background:none;color:var(--brun);cursor:pointer;touch-action:manipulation}
+.copier{background:var(--brun);color:var(--creme)}
+.copier.fait{background:var(--bleu);border-color:var(--bleu);color:var(--brun)}
+.discret{border-color:transparent;text-decoration:underline;padding-inline:0;justify-self:start}
+ol.pas{margin:14px 0 0;padding-left:1.3em;display:grid;gap:6px}
+.texte{background:var(--blanc);border:1.5px solid var(--trait);border-radius:14px;padding:18px;margin-top:14px}
+.texte h3{margin:0;font:600 18px/1.3 Inter,system-ui,sans-serif}
+.boutons{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}
+.mot{margin-top:10px;font-size:15px;font-weight:500}
+.mot:empty{display:none}
+.apercu{border-top:1.5px solid var(--trait);margin-top:16px;padding-top:4px;font-size:15px;overflow-wrap:break-word}
+.apercu h2{font:600 16px/1.35 Inter,system-ui,sans-serif;margin:18px 0 6px;text-wrap:wrap}
+.apercu p,.apercu ul,.apercu ol{margin:0 0 10px}
+.apercu ul,.apercu ol{padding-left:1.25em}
+.apercu table{width:100%;border-collapse:collapse}
+.apercu td{border:1.5px solid var(--brun);padding:12px 12px 2px;font-size:14px}
+mark{background:var(--bleu);color:var(--brun);border-radius:4px;padding:0 4px}
+.rien{background:var(--sable);border-color:var(--sable)}
+footer{background:var(--sable);padding:26px 0 34px;font-size:14px}
+footer h2{font-size:18px}
+footer ul{margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px}
+footer a{color:inherit}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="large">
+    <h1>Tes pages légales</h1>
+    <p>Écris tes infos une fois. Elles se rangent toutes seules dans les textes, puis tu copies et tu colles dans Shopify.</p>
+    <div class="jauge" aria-hidden="true"><i id="barre"></i></div>
+    <p id="etat" role="status"></p>
+  </div>
+</header>
+
+<main class="large">
+  <section id="infos">
+    <h2>Tes infos</h2>
+    <p class="aide">Elles restent sur ton appareil. Personne d'autre ne les voit, Claude non plus.</p>
+    <form id="formulaire" autocomplete="on" novalidate>
+      <div><label for="nom">Prénom et nom</label>
+        <input id="nom" name="name" autocomplete="name" autocapitalize="words">
+        <p class="aide">Comme sur ton Kbis. Le « EI » s'ajoute tout seul.</p></div>
+      <div><label for="siret">SIRET</label>
+        <input id="siret" inputmode="numeric" autocomplete="off" maxlength="20">
+        <p class="aide" id="aide-siret">14 chiffres. Copie-le depuis notre discussion.</p></div>
+      <div><label for="ville">Ville du RCS</label>
+        <input id="ville" autocomplete="off">
+        <p class="aide">Écrite après ton numéro RCS sur le Kbis.</p></div>
+      <div><label for="adresse">Adresse de l'entreprise</label>
+        <textarea id="adresse" name="street-address" rows="2" autocomplete="street-address"></textarea>
+        <p class="aide">Celle du Kbis : rue, code postal et ville. Visible sur le site.</p></div>
+      <div><label for="email">E-mail de la boutique</label>
+        <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none">
+        <p class="aide">Visible sur le site.</p></div>
+      <div><label for="tel">Téléphone</label>
+        <input id="tel" name="tel" type="tel" autocomplete="tel">
+        <p class="aide">La loi le demande dans les mentions légales. Visible sur le site.</p></div>
+      <div><label for="mediateur">Médiateur</label>
+        <textarea id="mediateur" rows="3" autocomplete="off"></textarea>
+        <p class="aide">Après ton inscription, il t'envoie un e-mail avec son nom, son adresse et son site. Colle-les ici.</p></div>
+      <button type="button" class="discret" id="effacer">Effacer mes infos</button>
+    </form>
+  </section>
+
+  <section id="copie">
+    <h2>À coller dans Shopify</h2>
+    <ol class="pas">
+      <li>Ici, touche <strong>Copier</strong>.</li>
+      <li>Dans l'app Shopify : <strong>☰</strong> → <strong>Paramètres</strong> → <strong>Politiques</strong>.</li>
+      <li>Ouvre la case qui porte le même nom, efface l'ancien texte, colle le nouveau.</li>
+      <li>Touche <strong>Enregistrer</strong>, puis reviens ici pour la suivante.</li>
+    </ol>
+    <div id="liste"></div>
+    <div class="texte rien">
+      <h3>Politique de confidentialité</h3>
+      <p class="aide">Ne touche à rien : Shopify la remplit et la met à jour tout seul.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="large">
+    <h2>D'où viennent ces règles</h2>
+    <p class="aide">Textes relus le 30 décembre 2026. Ce n'est pas un avis d'avocat.</p>
+    <ul>
+      <li><a href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614">Mentions légales : nom, adresse, téléphone, RCS et hébergeur</a></li>
+      <li><a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045981314">Encadré obligatoire sur les garanties, repris mot pour mot</a></li>
+      <li><a href="https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006069565/LEGISCTA000032221365/">Droit de changer d'avis et articles personnalisés</a></li>
+      <li><a href="https://www.weblex.fr/weblex-actualite/tva-et-cibs-rendez-vous-en-2027">Nouvelle phrase sur la TVA à partir du 1er janvier 2027</a></li>
+      <li><a href="https://www.economie.gouv.fr/mediation-conso">Médiateur de la consommation</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+{
+const CLE = 'trouvaille-pages-legales-1';
+const $ = i => document.getElementById(i);
+// champ de la page -> mot entre crochets dans les textes
+const CHAMPS = {nom:'NOM', siret:'SIRET', ville:'VILLE DU GREFFE', adresse:'ADRESSE', email:'E-MAIL', tel:'TÉLÉPHONE', mediateur:'MÉDIATEUR'};
+const NOMS = {nom:'ton nom', siret:'ton SIRET', ville:'la ville du RCS', adresse:'ton adresse', email:'ton e-mail', tel:'ton téléphone', mediateur:'le médiateur'};
+const TEXTES = [
+  {id:'retours', titre:'Politique de retour et de remboursement', quoi:"Ce qui se passe si l'affiche est abîmée, et pourquoi une carte personnalisée ne se retourne pas.", fichier:'textes/2-politique-remboursement.txt'},
+  {id:'service', titre:'Conditions de service', quoi:'Tes conditions de vente complètes, avec les garanties et le médiateur.', fichier:'textes/3-conditions-generales-de-vente.txt'},
+  {id:'livraison', titre:"Politique d'expédition", quoi:'Les délais, le suivi et les colis perdus.', fichier:'textes/1-politique-expedition.txt'},
+  {id:'coordonnees', titre:'Coordonnées', quoi:'Seulement si tu vois cette case dans Politiques.', fichier:'textes/5-coordonnees.txt'},
+  {id:'mentions', titre:'Mentions légales', quoi:'Qui tient la boutique et qui héberge le site.', fichier:'textes/4-mentions-legales.txt'},
+];
+let etat = {v:{ville:'Evry'}, copies:{}};
+
+const chiffres = s => (s || '').replace(/\D/g, '');
+const echappe = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const luhn = n => [...n].reverse().reduce((s, c, i) => { let d = +c * (i % 2 ? 2 : 1); return s + (d > 9 ? d - 9 : d); }, 0) % 10 === 0;
+const siretBon = s => { const n = chiffres(s); return n.length === 14 && luhn(n) && luhn(n.slice(0, 9)); };
+const groupes = n => n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6, 9) + (n.length > 9 ? ' ' + n.slice(9) : '');
+
+function bon(champ) {
+  const v = (etat.v[champ] || '').trim();
+  if (!v) return false;
+  if (champ === 'siret') return siretBon(v);
+  if (champ === 'email') return /^\S+@\S+\.\S{2,}$/.test(v);
+  if (champ === 'tel') return chiffres(v).length >= 10;
+  return true;
+}
+function valeurs() {
+  const r = {};
+  for (const [c, mot] of Object.entries(CHAMPS)) if (bon(c)) r[mot] = etat.v[c].trim();
+  if (r.SIRET) { const n = chiffres(r.SIRET); r.SIRET = groupes(n); r.SIREN = groupes(n.slice(0, 9)); }
+  if (r['TÉLÉPHONE'] && /^0\d{9}$/.test(chiffres(r['TÉLÉPHONE']))) r['TÉLÉPHONE'] = chiffres(r['TÉLÉPHONE']).replace(/(\d\d)(?=\d)/g, '$1 ');
+  if (r.ADRESSE) r.ADRESSE = r.ADRESSE.split(/\n+/).map(x => x.trim().replace(/,$/, '')).filter(Boolean).join(', ');
+  return r;
+}
+const champDe = mot => mot === 'SIREN' ? 'siret' : Object.keys(CHAMPS).find(c => CHAMPS[c] === mot);
+function manque(t) {
+  const mots = [...new Set([...(t.source || '').matchAll(/\[([A-ZÀ-Ý -]+)\]/g)].map(m => champDe(m[1])))];
+  return mots.filter(c => c && !bon(c));
+}
+// espaces insécables du français
+const fin = s => s.replace(/ ([:;?!»])/g, '\u00A0$1').replace(/« /g, '«\u00A0').replace(/(\d) (?=\d{3}\b)/g, '$1\u00A0');
+
+// petit lecteur : titres ##, listes, encadré >, paragraphes
+function blocs(source) {
+  const out = []; let para = null;
+  const pousse = (type, ligne) => {
+    const d = out[out.length - 1];
+    if (d && d.type === type && para === type) d.lignes.push(ligne); else out.push({type, lignes:[ligne]});
+    para = type;
+  };
+  for (const l of source.split('\n')) {
+    if (/^# /.test(l)) { para = null; continue; }
+    if (/^## /.test(l)) { out.push({type:'h', lignes:[l.slice(3)]}); para = null; }
+    else if (/^>/.test(l)) pousse('cadre', l.replace(/^> ?/, ''));
+    else if (/^- /.test(l)) pousse('ul', l.slice(2));
+    else if (/^\d+\. /.test(l)) pousse('ol', l.replace(/^\d+\. /, ''));
+    else if (!l.trim()) para = null;
+    else pousse('p', l);
+  }
+  return out;
+}
+function enHtml(source, pour) {
+  const v = valeurs();
+  const mots = s => echappe(fin(s)).replace(/\[([A-ZÀ-Ý -]+)\]/g, (tout, mot) => v[mot] ? echappe(fin(v[mot])).replace(/\n+/g, '<br>') : pour === 'lire' ? '<mark>' + (NOMS[champDe(mot)] || mot) + '</mark>' : tout);
+  const paras = lignes => lignes.join('\n').split(/\n\s*\n/).map(p => '<p>' + p.split('\n').map(mots).join('<br>') + '</p>').join('');
+  return blocs(source).map(b => {
+    if (b.type === 'h') return '<h2>' + mots(b.lignes[0]) + '</h2>';
+    if (b.type === 'ul' || b.type === 'ol') return `<${b.type}>` + b.lignes.map(l => '<li>' + mots(l) + '</li>').join('') + `</${b.type}>`;
+    if (b.type === 'cadre') return '<table border="1" style="width:100%;border-collapse:collapse"><tbody><tr><td style="padding:12px">' + paras(b.lignes) + '</td></tr></tbody></table>';
+    return paras(b.lignes);
+  }).join('\n');
+}
+function enTexte(source) {
+  const v = valeurs();
+  return fin(source.replace(/^# .*\n+/, '').replace(/^## /gm, '').replace(/^> ?/gm, '')).replace(/\[([A-ZÀ-Ý -]+)\]/g, (t, m) => v[m] || t).trim();
+}
+
+async function versPressePapier(html, texte) {
+  try {
+    if (navigator.clipboard?.write && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([texte], {type:'text/plain'})})]);
+      return true;
+    }
+  } catch (e) {}
+  let ok = false;
+  const pose = e => { e.clipboardData.setData('text/html', html); e.clipboardData.setData('text/plain', texte); e.preventDefault(); ok = true; };
+  document.addEventListener('copy', pose, true);
+  const z = document.createElement('textarea');
+  z.value = texte; z.readOnly = true; z.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(z); z.select(); z.setSelectionRange(0, texte.length);
+  try { document.execCommand('copy'); } catch (e) {}
+  z.remove(); document.removeEventListener('copy', pose, true);
+  if (ok) return true;
+  try { await navigator.clipboard.writeText(texte); return true; } catch (e) { return false; }
+}
+
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+const phrase = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1];
+
+function dessiner() {
+  const tous = Object.keys(CHAMPS), vides = tous.filter(c => !bon(c));
+  $('barre').style.width = Math.round(100 * (tous.length - vides.length) / tous.length) + '%';
+  $('etat').textContent = !vides.length ? 'Tout est rempli : tu peux copier les textes.'
+    : vides.length === 1 && vides[0] === 'mediateur' ? 'Il manque seulement le médiateur.'
+    : vides.length > 4 ? `Encore ${vides.length} infos à écrire.` : 'Il manque ' + phrase(vides.map(c => NOMS[c])) + '.';
+  const n = chiffres(etat.v.siret);
+  $('aide-siret').textContent = !n ? '14 chiffres. Copie-le depuis notre discussion.'
+    : siretBon(n) ? 'Numéro correct. RCS : ' + groupes(n.slice(0, 9)) + '.'
+    : n.length < 14 ? `Encore ${14 - n.length} chiffre${n.length < 13 ? 's' : ''}.` : 'Il y a une erreur dans ce numéro : recopie-le.';
+  for (const t of TEXTES) {
+    const b = $('copier-' + t.id); if (!b) continue;
+    const a = $('apercu-' + t.id);
+    if (!a.hidden) a.innerHTML = t.source ? enHtml(t.source, 'lire') : '<p>Le texte ne se charge pas. Recharge la page.</p>';
+    if (!b.dataset.vient) { b.textContent = etat.copies[t.id] ? 'Copier encore' : 'Copier'; b.classList.toggle('fait', false); }
+  }
+}
+
+$('liste').innerHTML = TEXTES.map(t => `<article class="texte"><h3>${echappe(t.titre)}</h3><p class="aide">${echappe(t.quoi)}</p>
+  <div class="boutons"><button type="button" class="copier" id="copier-${t.id}">Copier</button><button type="button" id="lire-${t.id}" aria-expanded="false" aria-controls="apercu-${t.id}">Lire</button></div>
+  <p class="mot" id="mot-${t.id}" role="status"></p><div class="apercu" id="apercu-${t.id}" hidden></div></article>`).join('');
+
+for (const t of TEXTES) {
+  $('lire-' + t.id).addEventListener('click', e => {
+    const a = $('apercu-' + t.id); a.hidden = !a.hidden;
+    e.currentTarget.textContent = a.hidden ? 'Lire' : 'Fermer';
+    e.currentTarget.setAttribute('aria-expanded', String(!a.hidden));
+    dessiner();
+  });
+  $('copier-' + t.id).addEventListener('click', async () => {
+    const mot = $('mot-' + t.id), b = $('copier-' + t.id), m = manque(t);
+    if (!t.source) { mot.textContent = 'Le texte ne se charge pas. Recharge la page.'; return; }
+    if (m.length) {
+      mot.textContent = 'Pas encore : il manque ' + phrase(m.map(c => NOMS[c])) + '.';
+      document.querySelectorAll('.manque').forEach(x => x.classList.remove('manque'));
+      $(m[0]).parentElement.classList.add('manque');
+      return;
+    }
+    const ok = await versPressePapier(enHtml(t.source), enTexte(t.source));
+    if (!ok) {
+      mot.textContent = 'La copie automatique est bloquée ici : ouvre « Lire », puis appui long, Tout sélectionner, Copier.';
+      return;
+    }
+    etat.copies[t.id] = true; garder();
+    b.dataset.vient = '1'; b.textContent = 'Copié'; b.classList.add('fait');
+    mot.textContent = fin('Colle-le maintenant dans « ' + t.titre + ' ».');
+    setTimeout(() => { delete b.dataset.vient; dessiner(); }, 2500);
+  });
+}
+for (const c of Object.keys(CHAMPS)) $(c).addEventListener('input', e => {
+  etat.v[c] = e.target.value; e.target.parentElement.classList.remove('manque');
+  TEXTES.forEach(t => { if (!$('copier-' + t.id).dataset.vient) $('mot-' + t.id).textContent = ''; });
+  garder(); dessiner();
+});
+$('formulaire').addEventListener('submit', e => e.preventDefault());
+$('effacer').addEventListener('click', () => {
+  etat = {v:{ville:'Evry'}, copies:{}};
+  try { localStorage.removeItem(CLE); } catch (e) {}
+  remplirChamps(); dessiner();
+});
+function remplirChamps() { for (const c of Object.keys(CHAMPS)) $(c).value = etat.v[c] || ''; }
+function reprendre(d) {
+  if (d && d.v) etat = {v:{ville:'Evry', ...d.v}, copies:{...d.copies}};
+  remplirChamps(); dessiner();
+}
+let garde = null;
+try { garde = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) {}
+reprendre(garde);
+const vif = window.claude?.hot;
+vif?.snapshot?.(() => etat);
+if (vif?.ready) vif.ready(d => { if (d && d.v) reprendre(d); }); else if (vif?.data?.v) reprendre(vif.data);
+
+Promise.all(TEXTES.map(async t => {
+  try {
+    const r = await fetch(t.fichier);
+    if (!r.ok) throw new Error(r.status);
+    t.source = (await r.text()).replace(/\r/g, '');
+  } catch (e) { t.source = ''; }
+})).then(dessiner);
+}
+</script>
+</body>
+</html>

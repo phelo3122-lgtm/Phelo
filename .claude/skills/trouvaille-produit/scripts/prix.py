@@ -105,7 +105,7 @@ def main():
         detail(f"Détail du lot de {a.lot}", prix_lot, cout_lot, a)
 
     print("\nRappels : pas de faux « prix barré » (seulement un vrai prix pratiqué avant, "
-          "le plus bas des 30 derniers jours) ; prix TTC, mention « TVA non applicable, art. 293 B du CGI ».")
+          "le plus bas des 30 derniers jours) ; prix TTC, mention « TVA non applicable, article L. 233-3 du CIBS (ancien 293 B du CGI) ».")
 
 
 if __name__ == "__main__":
