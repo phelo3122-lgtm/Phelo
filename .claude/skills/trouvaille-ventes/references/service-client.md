@@ -16,8 +16,9 @@ le dépôt GitHub ou dans des fichiers partagés.
 ## 1. « Où est ma commande ? »
 > Bonjour [Prénom],
 > Merci pour votre commande [numéro] ! Elle a bien été expédiée. Vous pouvez suivre
-> le colis ici : [lien de suivi]. La livraison est prévue sous 7 à 12 jours ouvrés
-> après l'expédition. Le suivi peut mettre 2 à 3 jours à s'actualiser au départ.
+> le colis ici : [lien de suivi]. La livraison est prévue avant le [date = délai
+> écrit sur la page du produit]. Le suivi peut mettre 2 à 3 jours à s'actualiser au
+> départ.
 > Je reste disponible si vous avez la moindre question.
 > Belle journée,
 > L'équipe Trouvaille
@@ -81,3 +82,53 @@ supprime pas : on y répond.
 > vous ai écrit par e-mail pour trouver une solution rapidement.
 > L'équipe Trouvaille
 Courte, polie, sans se justifier en public. Le problème se règle en privé.
+
+## 9. Portrait d'animal : l'aperçu à valider (sous 2 jours ouvrés)
+Joindre `[numéro]-apercu.jpg`. Ne rien commander chez l'imprimeur avant le « oui »
+écrit du client. Garder sa réponse : c'est la preuve de son accord.
+> Objet : Le portrait de [nom de l'animal] est prêt 🐾
+>
+> Bonjour [Prénom],
+> Voici [nom de l'animal], devant le vrai ciel du [date] à [ville].
+> Est-ce qu'il vous plaît ?
+> - Oui : répondez « oui » et je lance l'impression. Vous recevez l'affiche 5 à 10
+>   jours ouvrés après.
+> - Presque : dites-moi ce qu'il faut changer (cadrage, couleur du ciel, texte). La
+>   retouche est offerte.
+> Relisez bien le nom, la date et la phrase : ils seront imprimés comme sur l'image.
+> Belle journée,
+> L'équipe Trouvaille
+
+## 10. Portrait d'animal : la photo ne suffit pas
+Photo floue, trop sombre, trop petite ou oreilles coupées : mieux vaut en demander une
+autre que d'envoyer un portrait raté.
+> Bonjour [Prénom],
+> Merci pour votre commande [numéro] ! La photo de [nom de l'animal] est [floue / trop
+> sombre / coupée au niveau des oreilles], et je veux que son portrait soit réussi.
+> En auriez-vous une autre, prise de jour, à sa hauteur, avec toute la tête ? Le mieux
+> est l'originale de votre téléphone, en réponse à cet e-mail.
+> Le délai de 2 jours ouvrés repart dès que je la reçois.
+> L'équipe Trouvaille
+
+Si la photo n'est pas arrivée avec la commande, remplacer la deuxième phrase par :
+« Votre photo n'est pas arrivée avec la commande. »
+
+## 11. Portrait d'animal : pas de réponse
+Une relance 5 jours après l'aperçu. Sans réponse 14 jours après l'aperçu : annuler et
+rembourser, c'est écrit dans les conditions de vente.
+> Bonjour [Prénom],
+> Le portrait de [nom de l'animal] vous attend : je vous le remets en pièce jointe.
+> Dites-moi « oui » et je l'imprime, ou dites-moi ce qu'il faut changer.
+> Sans réponse le [date = envoi de l'aperçu + 14 jours], j'annule la commande et je
+> vous rembourse en entier.
+> L'équipe Trouvaille
+
+## 12. Portrait d'animal : il ne plaît toujours pas après la retouche
+> Bonjour [Prénom],
+> Je comprends, et merci d'avoir essayé. J'annule la commande [numéro] : vous êtes
+> remboursé(e) en entier, le montant arrive sur votre compte sous 3 à 10 jours selon
+> votre banque.
+> L'équipe Trouvaille
+
+Un animal qui n'est plus là : écrire « un beau souvenir de [nom] » plutôt que
+« est prêt 🐾 », et pas d'emoji.

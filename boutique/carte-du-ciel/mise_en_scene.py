@@ -155,8 +155,8 @@ POINTS_CIEL = [(262, 112, 700, "Le vrai ciel", ["les étoiles et les", "constell
                (184.5, 382.6, 1700, "Position de la ville", [])]
 
 
-def legende(affiche, sortie, points=POINTS_CIEL):
-    """L'affiche telle qu'elle est livrée (sans cadre), avec un trait vers chaque élément."""
+def legende(affiche, sortie, points=POINTS_CIEL, halo=None):
+    """L'affiche telle qu'elle est livrée (sans cadre), avec un trait vers chaque élément. `halo` : trait brun cerné de cette couleur, lisible sur tous les fonds."""
     from PIL import ImageDraw
     W = H = 2000
     X, Y, larg = 90, 340, 1050
@@ -172,7 +172,7 @@ def legende(affiche, sortie, points=POINTS_CIEL):
     for dans in (True, False):                    # trait bleu sur l'affiche brune, brun sur le fond crème
         c.save()
         c.clipRect(zone, sk.ClipOp.kIntersect if dans else sk.ClipOp.kDifference, True)
-        coul = col("#9CC4E8" if dans else "#6B4F3A")
+        coul = col("#6B4F3A" if halo or not dans else "#9CC4E8")
         for x, y, yt, _, _ in points:
             px, py = X + x * k, Y + y * k
             ch = sk.Path()
@@ -180,8 +180,11 @@ def legende(affiche, sortie, points=POINTS_CIEL):
             ch.lineTo(X + larg - 118 if x < 250 else px + 60, py if x < 250 else py - 20)
             ch.lineTo(XT - 62, yt)
             ch.lineTo(XT - 26, yt)
-            c.drawPath(ch, sk.Paint(AntiAlias=True, Color=coul, Style=sk.Paint.kStroke_Style, StrokeWidth=5, StrokeJoin=sk.Paint.kRound_Join, StrokeCap=sk.Paint.kRound_Cap))
-            c.drawCircle(px, py, 11, sk.Paint(AntiAlias=True, Color=coul))
+            for teinte, plus in ((halo and col(halo), 4), (coul, 0)):
+                if teinte is None:
+                    continue
+                c.drawPath(ch, sk.Paint(AntiAlias=True, Color=teinte, Style=sk.Paint.kStroke_Style, StrokeWidth=5 + 2 * plus, StrokeJoin=sk.Paint.kRound_Join, StrokeCap=sk.Paint.kRound_Cap))
+                c.drawCircle(px, py, 11 + plus, sk.Paint(AntiAlias=True, Color=teinte))
         c.restore()
     im = vers_pil(surf).convert("RGBA")
     charte.dessiner_titre(im, 90, 120, ["Sur *votre affiche*"], 124, W - 180)

@@ -14,9 +14,10 @@ Elles s'appliquent à toutes les ventes faites sur ce site entre le vendeur et u
 ## 3. Les produits
 Chaque produit est décrit et photographié avec soin. De petites différences de couleur sont possibles entre l'écran et le produit reçu. Les affiches sont vendues sans cadre, sauf si la page du produit dit le contraire. Une offre est valable tant que le produit peut être commandé sur le site.
 
-## 4. Les produits personnalisés (carte du ciel)
+## 4. Les produits personnalisés (carte du ciel, portrait)
 Le client choisit la date, l'heure, la ville, les prénoms, la phrase, la couleur et la taille. L'affiche est imprimée exactement avec ces informations : il les relit avant de commander. L'image affichée à l'écran est un aperçu, les couleurs peuvent varier légèrement à l'impression.
-Si une information ne permet pas de dessiner le ciel demandé, le vendeur contacte le client avant d'imprimer. Il peut refuser un texte injurieux ou contraire à la loi : la commande est alors remboursée.
+Si une information ne permet pas de dessiner le ciel demandé, le vendeur contacte le client avant d'imprimer. Il peut refuser un texte ou une image injurieux ou contraires à la loi : la commande est alors remboursée.
+Pour un portrait fait avec une photo, le client envoie une photo qu'il a le droit d'utiliser. Le vendeur lui montre le portrait par e-mail et ne l'imprime qu'après son accord. Une retouche est offerte. Si le portrait ne lui convient toujours pas, ou s'il ne répond pas dans les 14 jours malgré un rappel, la commande est annulée et remboursée en entier.
 
 ## 5. Les prix
 Les prix sont en euros, livraison en France métropolitaine comprise. Le prix appliqué est celui affiché au moment de la commande.
@@ -34,7 +35,7 @@ En cas de retard, le client peut demander à être livré dans un délai supplé
 
 ## 9. Le droit de changer d'avis
 Pour un produit non personnalisé, le client a 14 jours après la réception pour changer d'avis, sans donner de raison (articles L221-18 et suivants du Code de la consommation). Les étapes, les frais de retour et le formulaire sont dans la Politique de retour et de remboursement.
-Ce droit ne s'applique pas aux produits fabriqués selon les choix du client ou nettement personnalisés, comme la carte du ciel (article L221-28 du même code). La page du produit le rappelle avant l'achat. Les garanties ci-dessous s'appliquent toujours.
+Ce droit ne s'applique pas aux produits fabriqués selon les choix du client ou nettement personnalisés, comme la carte du ciel ou le portrait (article L221-28 du même code). La page du produit le rappelle avant l'achat. Les garanties ci-dessous s'appliquent toujours.
 
 ## 10. Les garanties légales
 > Le consommateur dispose d'un délai de deux ans à compter de la délivrance du bien pour obtenir la mise en œuvre de la garantie légale de conformité en cas d'apparition d'un défaut de conformité. Durant ce délai, le consommateur n'est tenu d'établir que l'existence du défaut de conformité et non la date d'apparition de celui-ci.
@@ -73,7 +74,7 @@ Pour utiliser une garantie, écrivez à [E-MAIL] ou à l'adresse du vendeur.
 Le vendeur est responsable de la bonne exécution de la commande. Il ne l'est pas si le problème vient du client, d'un tiers au contrat de façon imprévisible et insurmontable, ou d'un cas de force majeure (article L221-15 du Code de la consommation).
 
 ## 12. Les données personnelles
-Les informations demandées servent seulement à traiter la commande. Celles données pour personnaliser un produit (prénoms, date, lieu, phrase) servent seulement à le fabriquer. Voir la Politique de confidentialité.
+Les informations demandées servent seulement à traiter la commande. Celles données pour personnaliser un produit (prénoms, date, lieu, phrase, photo) servent seulement à le fabriquer. Voir la Politique de confidentialité.
 
 ## 13. Réclamation et médiation
 En cas de problème, le client écrit d'abord au vendeur, à [E-MAIL]. Si aucune solution n'est trouvée, il peut s'adresser gratuitement au médiateur de la consommation, dans l'année qui suit sa réclamation écrite :

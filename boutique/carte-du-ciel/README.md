@@ -72,14 +72,13 @@ python3 carte_du_ciel.py … --photo photo.jpg --disposition centre --cadrage 0.
 - `photo_exemple.py` dessine la fausse photo de couple des exemples : aucune vraie personne.
 - Une photo de client est une donnée personnelle : jamais dans ce dépôt, effacée après l'impression.
 
-**La plus belle version** : la photo peinte à l'aquarelle devant le ciel, voir [portrait/](portrait/README.md) (animaux).
+**La plus belle version** : la photo peinte à l'aquarelle devant le ciel, voir [portrait/](portrait/README.md). Elle est
+devenue un produit à part (chien ou chat, en brouillon depuis le 30/12/2026), avec sa case pour envoyer la photo
+(`portrait/fiche/`). Une petite carte y mène depuis la page de la carte du ciel : elle reste invisible tant que ce
+produit est en brouillon.
 
-**Pas encore proposé sur la fiche** (27/12/2026). Pour recevoir la photo, il faut un champ fichier
-`properties[Photo]` dans le formulaire du produit : Shopify le permet
-([page produit](https://shopify.dev/docs/storefronts/themes/architecture/templates/product/overview),
-[panier](https://shopify.dev/docs/api/ajax/reference/cart)). Le bloc du thème ne sait faire que du texte
-et des cases à cocher : créer un bloc à part. L'article peut entrer au panier même si l'envoi du fichier
-échoue : le vérifier, et le tester avec la commande d'essai. À compléter avant : le texte sur la vie privée.
+**Une vraie photo sur la carte du ciel** n'est pas proposée sur la fiche. Si on le fait un jour (couples), reprendre la
+même case photo.
 
 ## Précision
 Positions comparées à Astropy pour 7 étoiles à 5 dates (Paris, Le Caire, Sydney, Montréal) :

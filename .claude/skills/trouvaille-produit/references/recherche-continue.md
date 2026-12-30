@@ -68,6 +68,7 @@ git fetch origin resultats && git show origin/resultats:aliexpress-etude.json
 |---|---|---|---|---|
 | **Carte du ciel** | oui : 1 118 par mois sur AliExpress, environ 600 avis Trustpilot chez la marque la plus connue | oui | 10 à 20 € | oui, France. Affiche d'essai à voir |
 | **Affiche de naissance (Lune)** | en partie : plus de 17 000 ventes chez une créatrice Etsy (toute sa boutique) ; les 170 et 151 avis notés d'abord sont sans doute ceux de toute la boutique | oui : au moins 4 boutiques avec la Lune, de 10,90 à 49,99 € | 8 à 19 € | oui, France. Même papier que la carte du ciel |
+| **Portrait d'animal sous les étoiles** | oui pour le genre : 10 882 par mois sur AliExpress | oui : au moins 3 boutiques, de 24,90 à 29,99 € (détail sous le tableau) | 14 à 25 € | oui, France. Affiche d'essai et vraie photo d'animal à avoir |
 | Duo de mugs visage fleuri | oui pour le genre (2 859 par mois) | à vérifier à 49,90 € | 11 € | **non** : papier « contact alimentaire » et échantillon |
 | Service à café cactus | oui pour le genre (9 757 par mois) | à vérifier à 59,90 € | 14 € | **non** : papier « contact alimentaire » et échantillon |
 | Fleur éternelle | oui pour le genre (25 314 par mois) | oui | 8 € (estimé) | **non** : plus de vendeur en Europe |
@@ -82,14 +83,16 @@ Sources de l'affiche de naissance : [C'est Français](https://cestfrancais.fr/pr
 [Maman Comète](https://www.mamancomete.com/shop/affiche-naissance-phase-lune-personnalise/) (16,90 €),
 [Plume Rêve d'Or](https://plumerevedor.fr/products/affiche-famille-personnalisee-phase-de-la-lune-doree) (A4 21,99 €, A3 33,99 €),
 [JetaimeParis](https://jetaimeparis.fr/products/phase-de-lune-affiche-personnalisee) (A4 49,99 €).
-Le rayon Souvenirs a maintenant ses 2 affiches : **le prochain brouillon doit être un objet, pas une affiche.**
+Le rayon Souvenirs a maintenant ses 3 affiches : **le prochain brouillon doit être un objet, pas une affiche.**
 
-**Option prête à proposer sur la carte du ciel : l'animal du client, peint devant le vrai ciel de sa date**
-(`boutique/carte-du-ciel/portrait/`, essai réussi le 30/12/2026). Les quatre preuves sont là pour le portrait d'animal :
-10 882 ventes en 30 jours sur AliExpress ; Popcarte 24,90 €, MisterGift 24,95 €, C'est Français 29,99 € ; environ 14 €
-de bénéfice en A4 à 29,90 € ; imprimé en France. C'est une **option** (5 € de plus), pas un produit de plus : le test
-reste sur la carte du ciel seule. À faire après l'accord de l'utilisateur. Portraits de couple (11 001 ventes) : même
-idée, mais le rendu des visages n'est pas encore assez beau.
+**Le portrait d'animal** (`boutique/carte-du-ciel/portrait/`), en brouillon depuis le 30/12/2026 avec l'accord de
+l'utilisateur. Il a sa propre page plutôt qu'une option sur la carte du ciel : ses trois couleurs de ciel ne sont pas les
+mêmes, ses photos montrent des animaux, il a son propre lien pour TikTok et Google, et il peut être activé plus tard sans
+toucher à la page déjà vérifiée. Preuve 2 : [Popcarte](https://www.popcarte.com/poster-personnalise/animaux-de-compagnie)
+24,90 €, [MisterGift](https://www.mistergift.fr/products/portrait-de-chat-en-style-aquarelle-tableau-personnalise-aquarelle-chat)
+24,95 €, [C'est Français](https://cestfrancais.fr/collections/affiches-animaux-personnalisees) 29,99 €. **Deux affiches
+personnalisées en vente au maximum** : la carte du ciel et celle-ci ; l'affiche de naissance attend la fête des Mères.
+Portraits de couple (11 001 ventes) : même idée, mais le rendu des visages n'est pas encore assez beau.
 
 **À reprendre de C'est Français** (l'idée, jamais leurs textes ni leurs images) : de vraies photos de l'affiche chez des
 gens (possible dès que l'affiche d'essai arrive), un fichier numérique en option (aucun coût pour nous), un exemplaire

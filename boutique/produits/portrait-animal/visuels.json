@@ -1,0 +1,11 @@
+{
+  "marque": "Trouvaille",
+  "taille": 1600,
+  "visuels": [
+    {"type": "etapes", "fichier": "9-portrait-animal-etapes.jpg", "titre": ["Comment *ça marche ?*"],
+     "etapes": [["Envoyez sa photo", "Avec son nom, une date qui compte et la ville."],
+                ["On fait son portrait", "Façon aquarelle, devant les vraies étoiles de ce soir-là."],
+                ["Vous dites oui", "Vous le voyez par e-mail. Rien n'est imprimé avant."],
+                ["Imprimé en France", "Sur papier mat épais, puis envoyé avec un suivi."]]}
+  ]
+}

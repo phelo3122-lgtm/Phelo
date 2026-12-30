@@ -1,0 +1,170 @@
+{%- doc -%}
+  Trouvaille : le client ajoute une photo à sa commande.
+  Shopify garde le fichier et met son lien dans la commande (ligne « Photo »).
+  photo-client.js prépare la photo avant l'envoi : plus légère, à l'endroit, sans la position GPS.
+  Sans JavaScript, la case devient un bouton de fichier normal et la commande marche quand même.
+{%- enddoc -%}
+
+{%- liquid
+  assign reglages = block.settings
+  assign cle = reglages.cle | default: 'Photo'
+  assign champ = 'PhotoClient-' | append: block.id
+-%}
+
+<photo-client
+  class="photo-client spacing-style"
+  style="{% render 'spacing-style', settings: reglages %}"
+  data-manque="{{ reglages.manque | escape }}"
+  {{ block.shopify_attributes }}
+>
+  <p class="photo-client__titre" id="{{ champ }}-titre">{{ reglages.titre | escape }}</p>
+  {% if reglages.aide != blank %}
+    <p class="photo-client__aide" id="{{ champ }}-aide">{{ reglages.aide | escape }}</p>
+  {% endif %}
+
+  <label class="photo-client__zone">
+    <input
+      type="file"
+      class="photo-client__fichier"
+      id="{{ champ }}"
+      name="properties[{{ cle | escape }}]"
+      form="BuyButtons-ProductForm-{{ section.id }}"
+      accept="image/*"
+      aria-labelledby="{{ champ }}-titre"
+      {% if reglages.aide != blank %}
+        aria-describedby="{{ champ }}-aide"
+      {% endif %}
+      {% if reglages.obligatoire %}
+        required aria-required="true"
+      {% endif %}
+    >
+    <span class="photo-client__image" data-image hidden>
+      <img alt="Votre photo" width="96" height="96" data-vignette>
+    </span>
+    <span class="photo-client__texte">
+      <svg class="photo-client__icone" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icone>
+        <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.1"/>
+      </svg>
+      <span data-action>Choisir une photo</span>
+    </span>
+  </label>
+  <p class="photo-client__etat" data-etat role="status"></p>
+</photo-client>
+
+<script src="{{ 'photo-client.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .photo-client {
+    display: block;
+    width: 100%;
+  }
+
+  .photo-client__titre {
+    margin: 0 0 var(--padding-2xs);
+  }
+
+  .photo-client__aide {
+    margin: 0 0 var(--padding-md);
+    font-size: min(0.85em, var(--font-paragraph--size));
+    line-height: 1.5;
+    opacity: 0.8;
+    text-wrap: pretty;
+  }
+
+  .photo-client__zone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 96px;
+    padding: 14px 16px;
+    border: 1.5px dashed rgb(59 36 24 / 45%);
+    border-radius: var(--style-border-radius-inputs);
+    background: rgb(234 221 203 / 35%);
+    cursor: pointer;
+  }
+
+  .photo-client__zone[data-pleine] {
+    justify-content: flex-start;
+    border-style: solid;
+  }
+
+  .photo-client__zone:hover {
+    border-color: #3b2418;
+  }
+
+  .photo-client__zone:has(:focus-visible) {
+    outline: 2px solid #3b2418;
+    outline-offset: 2px;
+  }
+
+  /* La vraie case couvre toute la zone, invisible : un clic, le clavier et le message du navigateur la trouvent. */
+  photo-client:defined .photo-client__fichier {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  photo-client:not(:defined) .photo-client__texte {
+    display: none;
+  }
+
+  .photo-client__texte {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+
+  .photo-client__image[hidden] {
+    display: none;
+  }
+
+  .photo-client__image img {
+    display: block;
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .photo-client__etat {
+    margin: 8px 0 0;
+    font-size: 0.9em;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .photo-client__etat:empty {
+    display: none;
+  }
+
+  .photo-client__etat[data-alerte] {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eaddcb;
+    color: #3b2418;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Photo du client",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "titre", "label": "Titre", "default": "Votre photo" },
+    { "type": "text", "id": "aide", "label": "Explication", "default": "On doit bien voir son visage." },
+    { "type": "text", "id": "cle", "label": "Nom dans la commande", "default": "Photo" },
+    { "type": "text", "id": "manque", "label": "Message si la photo manque", "default": "Ajoutez une photo pour continuer." },
+    { "type": "checkbox", "id": "obligatoire", "label": "Obligatoire", "default": true },
+    { "type": "header", "content": "Marges" },
+    { "type": "range", "id": "padding-block-start", "label": "Haut", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "Bas", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Photo du client" }]
+}
+{% endschema %}

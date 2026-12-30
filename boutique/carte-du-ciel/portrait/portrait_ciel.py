@@ -12,6 +12,7 @@ Dépendances : numpy, pillow, opencv-python-headless, numba, onnxruntime (et geo
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -133,7 +134,8 @@ def ciel(H, W, u, cx, cy, R, quand, lat, lon, amb, graine, sujet):
     lactee = cv2.warpAffine(C.voie_lactee(jj, lat, lon, n).astype(np.float32),
                             np.float32([[2 * R / n, 0, cx - R], [0, 2 * R / n, cy - R]]), (W, H))
     dens -= .50 * lactee * (1 + .8 * P.bruit(H, W, 50 * u, 4, graine + 12))
-    d = cv2.distanceTransform((sujet < .5).astype(np.uint8), cv2.DIST_L2, 5) / u
+    rond = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(3 * u) + 1,) * 2)      # un poil isolé ne fait pas de bulle
+    d = cv2.distanceTransform(1 - cv2.morphologyEx((sujet >= .5).astype(np.uint8), cv2.MORPH_OPEN, rond), cv2.DIST_L2, 5) / u
     dens *= 1 - .42 * np.exp(-d / 26)                      # plus clair autour du sujet, avec un filet de papier par endroits
     m = m * (.35 + .65 * P.lis(d + 11 * P.bruit(H, W, 60 * u, 4, graine + 13), .8, 3.0))
     out = papier * (1 - m[..., None] + P.pigment(c, np.clip(dens, .25, 1.9)) * m[..., None])
@@ -186,22 +188,29 @@ def gouttes(out, u, cx, cy, R, couleurs, graine, n=150):
 def textes(im, noms, phrase, lieu, quand, lat, lon):
     d, W = ImageDraw.Draw(im), im.width
     mm = W / 297                                           # le dessin est pensé pour un A3, comme la carte du ciel
+    vide = 0 if phrase else 6                              # sans phrase, le reste se resserre
+    serif, inter = (str(C.POLICES / n) for n in ("InstrumentSerif-Italic.ttf", "Inter-Medium.otf"))
     for t, y, corps, police, couleur, maxi in (
-            (noms, 342, 31, "InstrumentSerif-Italic.ttf", "#3B2418", 240), (phrase, 359, 8.2, "Inter-Medium.otf", "#3B2418", 230),
-            (f"{lieu} · {C.date_longue(quand)}", 382, 6., "Inter-Medium.otf", "#3B2418", 230),
-            (C.coordonnees(lat, lon), 392.5, 4.6, "Inter-Medium.otf", "#6B4F3A", 230)):
-        taille = corps * mm
-        while True:
-            f = ImageFont.truetype(str(C.POLICES / police), round(taille))
-            if d.textlength(t, font=f) <= maxi * mm:
+            (noms, 342 + vide, 31, serif, "#3B2418", 240), (phrase, 359, 8.2, inter, "#3B2418", 230),
+            (f"{lieu} · {C.date_longue(quand)}", 382 - vide, 6., inter, "#3B2418", 230),
+            (C.coordonnees(lat, lon), 392.5 - vide, 4.6, inter, "#6B4F3A", 230)):
+        morceaux, taille = [q for q in re.split("([❤♥♡★∞])", t) if q], corps * mm
+        while morceaux:                                    # un cœur dans le nom est pris dans l'autre police, plus petit
+            f = [ImageFont.truetype(inter if q in "❤♥♡★∞" else police, round(taille * (.62 if q in "❤♥♡★∞" and police == serif else 1))) for q in morceaux]
+            larg = [d.textlength(q, font=g) for q, g in zip(morceaux, f)]
+            if sum(larg) <= maxi * mm:
                 break
             taille *= .97
-        d.text((W / 2, y * mm), t, font=f, fill=couleur, anchor="ms")
-    d.line([(W / 2 - 9 * mm, 369.5 * mm), (W / 2 + 9 * mm, 369.5 * mm)], fill="#9CC4E8", width=max(2, round(.6 * mm)))
+        x = (W - sum(larg)) / 2 if morceaux else 0
+        for q, g, l in zip(morceaux, f if morceaux else [], larg if morceaux else []):
+            d.text((x, y * mm), q, font=g, fill=couleur, anchor="ls")
+            x += l
+    d.line([(W / 2 - 9 * mm, (369.5 - vide) * mm), (W / 2 + 9 * mm, (369.5 - vide) * mm)], fill="#9CC4E8", width=max(2, round(.6 * mm)))
 
 
-def affiche(photo, k, noms, phrase, lieu, quand, lat, lon, ambiance="nuit", W=1240, graine=1, personne=False):
-    """Renvoie l'affiche (image Pillow). `photo` : tableau RVB. `k` : sujet (0 à 1), voir decoupe.masque."""
+def affiche(photo, k, noms, phrase, lieu, quand, lat, lon, ambiance="nuit", W=1240, graine=1, personne=False, finale=0):
+    """Renvoie l'affiche (image Pillow). `photo` : tableau RVB. `k` : sujet (0 à 1), voir decoupe.masque.
+    `finale` : largeur du fichier d'impression, si elle dépasse W. La peinture est agrandie, les textes restent nets."""
     H, u, amb = round(W * 2 ** .5), W / 1240, AMBIANCES[ambiance]
     h, l = k.shape
     ys, xs = np.where(k > .5)
@@ -222,14 +231,15 @@ def affiche(photo, k, noms, phrase, lieu, quand, lat, lon, ambiance="nuit", W=12
     # le sujet se fond dans le papier là où la photo est coupée : plus aucune trace avant le bord
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     al = P.lis(k + .10 * grain(H, W, u, graine + 60) * (k > .05) * (k < .95), .34, .70)
-    b = P.bruit(H, W, 105 * u, 5, graine + 203)
+    b, fondu = P.bruit(H, W, 105 * u, 5, graine + 203), np.ones((H, W), np.float32)
     if coupe["bas"]:
         f = (M[1, 2] + e * h - yy) / (.17 * H)
-        al *= P.lis(f + (.62 * b + .022 * grain(H, W, u, graine + 61)) * P.lis(f, 0, .45) - .08, .02, .50)
+        fondu *= P.lis(f + (.62 * b + .022 * grain(H, W, u, graine + 61)) * P.lis(f, 0, .45) - .08, .02, .50)
     for c, dist in (("gauche", xx - M[0, 2]), ("droite", M[0, 2] + e * l - xx), ("haut", yy - M[1, 2])):
         if coupe[c]:
             f = dist / (.17 * W)
-            al *= P.lis(f + .9 * b * P.lis(f, 0, .5) - .06, .02, .50)
+            fondu *= P.lis(f + .9 * b * P.lis(f, 0, .5) - .06, .02, .50)
+    al *= fondu
 
     cx, cy, R = W / 2, .372 * H, .425 * W
     out = ciel(H, W, u, cx, cy, R, quand, lat, lon, amb, graine, al)
@@ -239,10 +249,33 @@ def affiche(photo, k, noms, phrase, lieu, quand, lat, lon, ambiance="nuit", W=12
                           + ((yy + 22 * u * P.bruit(H, W, 90 * u, 4, graine + 81) - pied + 12 * u) / (44 * u)) ** 2)
         sol = P.lis(sol, 0, .5) * (.40 + .35 * P.bruit(H, W, 120 * u, 4, graine + 82))
         out *= 1 - (1 - melange(H, W, amb["ciel"][1:4], u, graine + 83, 300)) * sol[..., None]
+    n, zones, infos, milieux = cv2.connectedComponentsWithStats((k < .5).astype(np.uint8), connectivity=4)
+    petits = (infos[:, cv2.CC_STAT_AREA] < .01 * (k > .5).sum()) & (np.hypot(*(milieux - (cx, cy)).T) > .9 * R)
+    petits[0] = False
+    if petits.any():                                       # petit trou entre les pattes, sous le ciel : une ombre, pas une tache
+        trou = cv2.GaussianBlur(cv2.dilate(petits[zones].astype(np.float32), None, iterations=max(1, round(1.5 * u))) * fondu, (0, 0), u)[..., None]
+        autour = cv2.GaussianBlur(np.dstack([peint * al[..., None], al]), (0, 0), 9 * u)
+        out = out * (1 - trou) + trou * .6 * autour[..., :3] / (autour[..., 3:] + 1e-3)
     out = out * (1 - al[..., None]) + peint * al[..., None]
     im = Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8))
+    if finale > W:
+        im = im.resize((finale, round(finale * 2 ** .5)), Image.LANCZOS)
     textes(im, C.propre(noms), C.propre(phrase), C.propre(lieu), quand, lat, lon)
     return im
+
+
+def preparer(fichier, cadre=""):
+    """Photo du client → (photo, sujet). `cadre` : « gauche,haut,droite,bas », en parts de 0 à 1."""
+    from decoupe import masque, sans_lisere, sans_miettes
+    photo = np.asarray(C.ouvrir_photo(fichier).convert("RGB"))
+    if max(photo.shape) > 3000:                            # largement assez pour une peinture, et bien plus rapide
+        e = 3000 / max(photo.shape)
+        photo = cv2.resize(photo, None, fx=e, fy=e, interpolation=cv2.INTER_AREA)
+    k = masque(photo)
+    if cadre:
+        g, h, d, b = (round(v * s) for v, s in zip(map(float, cadre.split(",")), photo.shape[1::-1] * 2))
+        photo, k = photo[h:b, g:d].copy(), sans_miettes(k[h:b, g:d])
+    return sans_lisere(photo, k), k
 
 
 def main():
@@ -265,15 +298,7 @@ def main():
     quand = dt.datetime.fromisoformat(f"{a.date}T{a.heure}").replace(tzinfo=ZoneInfo(a.fuseau or fuseau))
     if C.heure_douteuse(quand):
         print("⚠️ ", C.heure_douteuse(quand))
-    from decoupe import masque
-    photo = np.asarray(C.ouvrir_photo(a.photo).convert("RGB"))
-    if max(photo.shape) > 3000:                            # largement assez pour une peinture, et bien plus rapide
-        e = 3000 / max(photo.shape)
-        photo = cv2.resize(photo, None, fx=e, fy=e, interpolation=cv2.INTER_AREA)
-    k = masque(photo)
-    if a.cadre:
-        g, h, d, b = (round(v * s) for v, s in zip(map(float, a.cadre.split(",")), photo.shape[1::-1] * 2))
-        photo, k = photo[h:b, g:d].copy(), k[h:b, g:d].copy()
+    photo, k = preparer(a.photo, a.cadre)
     im = affiche(photo, k, a.noms, a.phrase, a.lieu or nom, quand, lat, lon, a.ambiance, a.largeur, a.graine, a.personne)
     ppp = round(a.largeur / 297 * 25.4)
     im.save(a.sortie, dpi=(ppp, ppp))

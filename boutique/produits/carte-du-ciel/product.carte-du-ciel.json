@@ -927,6 +927,16 @@
                 "padding-block-end": 0
               },
               "blocks": {}
+            },
+            "lien_animal": {
+              "type": "lien-produit",
+              "settings": {
+                "adresse": "portrait-animal-personnalise-etoiles",
+                "titre": "Vous avez un chien ou un chat ?",
+                "texte": "Son portrait façon aquarelle, devant le vrai ciel de votre date.",
+                "padding-block-start": 0,
+                "padding-block-end": 0
+              }
             }
           },
           "block_order": [
@@ -943,6 +953,7 @@
             "buy_buttons_eYQEYi",
             "reassurance_produit",
             "icones_paiement",
+            "lien_animal",
             "text_aEtTtq",
             "infos_produit"
           ]

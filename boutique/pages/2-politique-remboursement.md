@@ -5,6 +5,9 @@ Votre affiche est fabriquée rien que pour vous, avec vos prénoms, votre date e
 
 Une faute de frappe ? Écrivez-nous vite à [E-MAIL] : tant que l'affiche n'est pas partie à l'impression, nous la corrigeons gratuitement.
 
+## Portrait fait avec votre photo
+Vous voyez le portrait par e-mail avant l'impression, et une retouche est offerte. S'il ne vous plaît toujours pas, nous annulons la commande et nous vous remboursons en entier. Une fois votre accord donné, l'affiche est imprimée pour vous : elle ne peut plus être retournée pour un simple changement d'avis.
+
 ## Article abîmé, défectueux ou erreur de notre part
 Envoyez-nous une photo à [E-MAIL] avec votre numéro de commande. Nous vous renvoyons l'article, sans frais pour vous. Si ce n'est pas possible dans les 30 jours, nous vous remboursons.
 

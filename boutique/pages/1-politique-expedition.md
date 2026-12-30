@@ -5,6 +5,7 @@ La livraison est offerte en France métropolitaine, sans minimum d'achat. Chaque
 
 ## Délais
 - Carte du ciel et autres articles personnalisés : créés et imprimés pour vous en France, livrés en 5 à 10 jours ouvrés après la commande.
+- Portrait fait avec votre photo : envoyé par e-mail sous 2 jours ouvrés pour avoir votre accord, puis imprimé en France et livré en 5 à 10 jours ouvrés après cet accord.
 - Autres articles : le délai est écrit sur la page du produit, avant l'achat.
 
 Les jours ouvrés vont du lundi au vendredi, sans les jours fériés.

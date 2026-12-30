@@ -1,0 +1,152 @@
+{
+  "handle": "portrait-animal-personnalise-etoiles",
+  "titre": "Portrait d'animal personnalisé sous les vraies étoiles",
+  "description_html": "<p><strong>Sa photo devient une aquarelle, devant le vrai ciel d'un soir qui compte 🐾</strong></p><p>Le soir de son adoption, celui de sa naissance ou de votre première balade : on calcule où étaient les étoiles au-dessus de votre ville, et on les dessine derrière lui. Un cadeau pour quelqu'un qui dit « mon bébé » en parlant de son chien ou de son chat, ou un souvenir tendre d'un compagnon parti.</p><p>✔️ Un portrait façon aquarelle, d'après votre photo de chien ou de chat<br>✔️ Les vraies étoiles et constellations de cette date, au-dessus de votre ville<br>✔️ Vous voyez le portrait par e-mail : rien n'est imprimé sans votre oui<br>✔️ Imprimé en France sur papier mat épais (250 g/m²)<br>✔️ 3 couleurs de ciel : violet, bleu ou brun<br>✔️ 3 tailles : 21 × 30, 30 × 42 ou 42 × 59 cm (A4, A3, A2)</p><p>🎁 Pour un anniversaire, une adoption, Noël, ou pour garder un souvenir.</p><p>🖼️ Affiche vendue <strong>sans cadre</strong> : les photos encadrées sont des mises en scène.</p><p>📝 À nous indiquer : sa photo, son nom, la date, la ville et le pays. L'heure et la phrase sont facultatives. Plusieurs animaux sur la même photo ? Écrivez tous leurs noms.</p><p>🚚 Livraison suivie offerte : portrait envoyé par e-mail sous 2 jours ouvrés, puis affiche livrée en 5 à 10 jours ouvrés après votre accord, en France métropolitaine.</p><p>ℹ️ Article personnalisé : une fois validé, pas de rétractation sous 14 jours (art. L221-28 du Code de la consommation). Si l'affiche arrive abîmée ou avec une erreur de notre part, on la remplace.</p><p><em>L'image est réalisée par ordinateur à partir de votre photo : ce n'est pas une peinture faite à la main. Votre animal cache une partie du ciel. Dans les exemples, les noms, les dates et les phrases sont inventés. Photos d'origine, transformées en aquarelle : Ruby, <a href=\"https://www.flickr.com/photos/36881690@N07/3461755817\" target=\"_blank\" rel=\"noopener\">« Oberhalb der Kletterfels in Schönhofen »</a> de frame.fusion ; Max, <a href=\"https://www.flickr.com/photos/ronoli/19924112054\" target=\"_blank\" rel=\"noopener\">« German shepherd dog »</a> de Ronoli ; Caramel, <a href=\"https://www.flickr.com/photos/aukirk/8235891647\" target=\"_blank\" rel=\"noopener\">« New Kitten »</a> d'Austin Kirk (<a href=\"https://creativecommons.org/licenses/by/2.0/deed.fr\" target=\"_blank\" rel=\"noopener\">CC BY 2.0</a>).</em></p>",
+  "seo": {
+    "titre": "Portrait de chien ou chat personnalisé | Trouvaille",
+    "description": "La photo de votre chien ou de votre chat devient une aquarelle devant le vrai ciel de votre date. Imprimé en France, livraison offerte."
+  },
+  "type": "Décoration",
+  "tags": [
+    "cadeau",
+    "chien",
+    "chat",
+    "animal",
+    "portrait",
+    "étoiles",
+    "personnalisé",
+    "décoration",
+    "imprimé en France"
+  ],
+  "vendeur": "Trouvaille",
+  "modele": "portrait-animal",
+  "options": [
+    "Couleur du ciel",
+    "Taille"
+  ],
+  "images": [
+    {
+      "source": "1-portrait-animal-violet.jpg",
+      "alt": "Portrait aquarelle d'un setter roux devant un ciel étoilé violet, encadré, avec son nom Ruby"
+    },
+    {
+      "source": "2-portrait-animal-photo-affiche.jpg",
+      "alt": "La photo du chien, puis son portrait encadré au mur"
+    },
+    {
+      "source": "3-portrait-animal-legende.jpg",
+      "alt": "Ce qu'il y a sur l'affiche : le vrai ciel de la date, le portrait, le nom, votre phrase, la ville, la date, l'heure et la position de la ville"
+    },
+    {
+      "source": "4-portrait-animal-brun.jpg",
+      "alt": "Portrait aquarelle d'un berger allemand devant un ciel étoilé brun, encadré, avec son nom Max"
+    },
+    {
+      "source": "5-portrait-animal-bleu.jpg",
+      "alt": "Portrait aquarelle d'un chaton roux devant un ciel étoilé bleu, encadré, avec son nom Caramel"
+    },
+    {
+      "source": "7-portrait-animal-details.jpg",
+      "alt": "Gros plan sur le regard du chien, peint façon aquarelle"
+    },
+    {
+      "source": "6-portrait-animal-3-ciels.jpg",
+      "alt": "Les 3 couleurs de ciel : violet, bleu et brun"
+    },
+    {
+      "source": "8-portrait-animal-tailles.jpg",
+      "alt": "Les 3 tailles : 21 × 30 cm à 29,90 €, 30 × 42 cm à 39,90 €, 42 × 59 cm à 49,90 €"
+    },
+    {
+      "source": "9-portrait-animal-etapes.jpg",
+      "alt": "Comment ça marche : vous envoyez sa photo, on fait son portrait, vous dites oui, l'affiche est imprimée en France"
+    },
+    {
+      "source": "10-portrait-animal-quelle-photo.jpg",
+      "alt": "Quelle photo choisir : toute la tête, bien nette, de jour ; pas d'oreilles coupées, pas de photo floue ou sombre"
+    }
+  ],
+  "variantes": [
+    {
+      "valeurs": [
+        "Violet",
+        "21×30 cm"
+      ],
+      "prix": 29.9,
+      "cout": 10.74,
+      "image": "1-portrait-animal-violet.jpg"
+    },
+    {
+      "valeurs": [
+        "Violet",
+        "30×42 cm"
+      ],
+      "prix": 39.9,
+      "cout": 14.34,
+      "image": "1-portrait-animal-violet.jpg"
+    },
+    {
+      "valeurs": [
+        "Violet",
+        "42×59 cm"
+      ],
+      "prix": 49.9,
+      "cout": 17.34,
+      "image": "1-portrait-animal-violet.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu",
+        "21×30 cm"
+      ],
+      "prix": 29.9,
+      "cout": 10.74,
+      "image": "5-portrait-animal-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu",
+        "30×42 cm"
+      ],
+      "prix": 39.9,
+      "cout": 14.34,
+      "image": "5-portrait-animal-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Bleu",
+        "42×59 cm"
+      ],
+      "prix": 49.9,
+      "cout": 17.34,
+      "image": "5-portrait-animal-bleu.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "21×30 cm"
+      ],
+      "prix": 29.9,
+      "cout": 10.74,
+      "image": "4-portrait-animal-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "30×42 cm"
+      ],
+      "prix": 39.9,
+      "cout": 14.34,
+      "image": "4-portrait-animal-brun.jpg"
+    },
+    {
+      "valeurs": [
+        "Brun",
+        "42×59 cm"
+      ],
+      "prix": 49.9,
+      "cout": 17.34,
+      "image": "4-portrait-animal-brun.jpg"
+    }
+  ]
+}
