@@ -39,6 +39,11 @@ en France ou en stock en Europe. L'accès de base d'AliExpress ne dit pas le pay
 « livré en 3 jours » ne prouve rien (il renvoie les mêmes produits). Pour savoir si l'autorisation « Advanced API »
 est arrivée : lancer `controler-aliexpress.yml`, puis lire `aliexpress-controle.json` dans la branche `resultats`.
 
+**Piste notée le 30/12/2026, à creuser au prochain passage** : les cadeaux de couple personnalisés. Ventes AliExpress
+sur 30 jours, dans le monde : puzzle « 20 raisons de t'aimer » 5 707, mini-coussin avec photo 5 355, tableau avec sa
+photo 2 635. TPOP fabrique en France des coussins et des affiches : vérifier le prix rendu et le bénéfice (8 € au moins)
+avant de proposer quoi que ce soit. Effacer ce paragraphe une fois la piste tranchée, et noter la décision.
+
 **Où l'acheter sans douane**, dans cet ordre :
 1. `produits.json` : ce que CJ peut livrer depuis l'Europe avec un vrai bénéfice. Les deux vraies recherches du
    28/12/2026 ont donné 48 produits livrables, dont **1 gardé** (duo de mugs « visage fleuri »). Le second gardé, le
