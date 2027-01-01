@@ -65,7 +65,9 @@ jobs:
           tar xzf "$RUNNER_TEMP/paquet.tgz" -C "$RUNNER_TEMP"
 
       - name: Essayer
-        run: bash .claude/skills/trouvaille-boutique/scripts/rendu/iphone/lancer.sh "$RUNNER_TEMP/paquet" "$RUNNER_TEMP/resultat" "$MODELE" "$PAGES" "${SCENARIOS/doigt/}" $(case "$SCENARIOS" in *doigt*) echo doigt;; esac)
+        run: |
+          if [[ "$SCENARIOS" == *doigt* ]]; then DOIGT=doigt; else DOIGT=; fi
+          bash .claude/skills/trouvaille-boutique/scripts/rendu/iphone/lancer.sh "$RUNNER_TEMP/paquet" "$RUNNER_TEMP/resultat" "$MODELE" "$PAGES" "${SCENARIOS/doigt/}" $DOIGT
 
       - name: Ranger les captures
         if: always()
