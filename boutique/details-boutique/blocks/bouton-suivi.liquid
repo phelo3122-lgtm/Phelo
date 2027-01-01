@@ -2,6 +2,7 @@
   Trouvaille : la barre d'achat qui suit le client.
   Elle montre son affiche (ou la photo de son animal), une étoile par case déjà remplie et le prix de la version choisie.
   Tant qu'il manque une case, son bouton mène à la suivante ; quand tout est rempli, il ajoute au panier (bouton-suivi.js).
+  Pendant l'envoi, le bouton dit « Envoi de la photo… » et n'accepte pas un deuxième appui ; si l'ajout échoue, une bulle le dit.
   Les étoiles comptent les cases : ce ne sont pas des notes. Jamais d'étoiles d'avis ici sans de vrais avis.
   Se place au bout de la page du produit, hors des colonnes. Sans JavaScript, rien ne s'affiche et la commande marche quand même.
 {%- enddoc -%}
@@ -42,6 +43,7 @@
       <span data-action>{{ reglages.debut | escape }}</span>
       <span class="bouton-suivi__prix" data-prix>{{ variante.price | money | strip_html }}</span>
     </button>
+    <p class="bouton-suivi__message" data-message role="alert" hidden></p>
     <script type="application/json" data-versions>
       [
         {%- for v in produit.variants -%}
@@ -188,6 +190,54 @@
     margin-inline-end: 6px;
   }
 
+  /* Pendant l'envoi : une étoile bat dans le bouton, et le prix laisse la place au texte */
+  .bouton-suivi[data-attente] .bouton-suivi__prix {
+    display: none;
+  }
+
+  :is(.bouton-suivi, .buy-buttons-block)[data-attente] button {
+    cursor: progress;
+  }
+
+  .bouton-suivi[data-attente] .bouton-suivi__bouton::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: currentcolor;
+    clip-path: path('M9 0C9.9 6.1 11.9 8.1 18 9 11.9 9.9 9.9 11.9 9 18 8.1 11.9 6.1 9.9 0 9 6.1 8.1 8.1 6.1 9 0Z');
+  }
+
+  .bouton-suivi[data-attente] .bouton-suivi__bouton::before,
+  .buy-buttons-block[data-attente] .add-to-cart-icon {
+    animation: bouton-suivi-attente 1.1s ease-in-out infinite;
+  }
+
+  @keyframes bouton-suivi-attente {
+    50% {
+      scale: 0.5;
+      opacity: 0.6;
+    }
+  }
+
+  .bouton-suivi__message {
+    position: absolute;
+    inset-inline: 14px;
+    bottom: calc(100% + 10px);
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #9cc4e8;
+    color: var(--color-foreground);
+    font-size: 15px;
+    line-height: 1.4;
+    text-wrap: balance;
+    box-shadow: 0 6px 24px rgb(59 36 24 / 28%);
+  }
+
+  .bouton-suivi__message[hidden] {
+    display: none;
+  }
+
   @media screen and (max-width: 749px) {
     .bouton-suivi:not([data-etape='suite']) .bouton-suivi__milieu,
     .bouton-suivi[data-etape='suite'] .bouton-suivi__prix {
@@ -269,7 +319,9 @@
       transition: none;
     }
 
-    .bouton-suivi-ici {
+    .bouton-suivi-ici,
+    .bouton-suivi[data-attente] .bouton-suivi__bouton::before,
+    .buy-buttons-block[data-attente] .add-to-cart-icon {
       animation: none;
     }
   }

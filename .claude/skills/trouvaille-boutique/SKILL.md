@@ -60,8 +60,12 @@ source .claude/skills/trouvaille-boutique/scripts/env.sh
    - Un produit en **brouillon** n'apparaît pas dans l'aperçu : il faut le passer en **Actif**. Le mot de passe de la boutique le cache toujours au public.
    - Demander des captures d'écran pour valider.
 9. **Publier**, seulement après accord : `shopify theme publish --theme <ID> --force`.
+   - Avant de demander : dire ce que c'est (« la même boutique, améliorée »), montrer une image « aujourd'hui / nouvelle version », ce qui ne change pas, le prix (0 €) et le retour possible. « La nouvelle version du thème » tout seul ne veut rien dire pour lui.
+   - Juste avant : comparer les empreintes (`checksumMd5`) de la copie avec le dossier essayé.
    - Puis renommer les thèmes pour que l'utilisateur s'y retrouve : `shopify theme rename --theme <ID> --name "…"`.
    - Vérification sans mot de passe : la page d'attente est publique et servie par le thème publié. `curl -sL https://<boutique>.myshopify.com/` doit contenir le nom du nouveau logo et les codes couleur.
+   - Contrôler la **vraie page** d'un produit en brouillon : `onlineStorePreviewUrl` (GraphQL) l'ouvre avec le thème en ligne, sans mot de passe. L'hôte change et contient le numéro de la boutique : jamais dans le dépôt. L'ajout au panier répond 422 tant que le produit est en brouillon. Trois visites au plus à la suite : après, Shopify répond 429 avec un contrôle anti-robot, on n'insiste pas.
+   - L'ancienne copie **est** maintenant le thème en ligne. Pour la suite, en refaire une : `shopify theme duplicate --theme <ID en ligne> --name "Trouvaille essai (ne pas publier)" --force --json`, et envoyer là.
 
 ## Produits : créer ou mettre à jour une fiche
 

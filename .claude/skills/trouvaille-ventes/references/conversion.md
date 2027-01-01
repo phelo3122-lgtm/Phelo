@@ -35,7 +35,7 @@ Il faut d'abord plus de visiteurs (vidéos).
       contenu, avertissements de sécurité.
 - [ ] Blocs repliables (« Contenu réductible » dans le thème) : Livraison,
       Retours, Contenu de la boîte, Entretien.
-- [ ] Détails en place dans la copie du thème depuis le 01/01/2027 (barre qui suit, prix dans le bouton, vraie date de
+- [x] Détails en ligne depuis le 01/01/2027 (barre qui suit, prix dans le bouton, vraie date de
       livraison, vidéo qui se lance seule) : `boutique/details-boutique/README.md`.
 - [ ] Aucun prix qui semble barré sur les photos, une fois la page réduite à la taille d'un téléphone.
 - [ ] Vérifiée sur iPhone (**⋯** → **Aperçu**) : tout se lit sans zoomer, le
@@ -96,7 +96,7 @@ pratiques commerciales trompeuses en France.
   | Les deux en 30×42 | 74,80 € | 37,60 € |
   | Les deux en 21×30, avec 10 % de remise | 49,32 € | 23,24 € |
 
-  Déjà en place dans la copie du thème : chaque page montre l'autre produit, et conseille le 30×42 cm pour un mur (environ
+  Déjà en ligne : chaque page montre l'autre produit, et conseille le 30×42 cm pour un mur (environ
   5 € de plus par vente que le 21×30). La remise « 10 % dès 2 affiches » (réduction automatique, gratuite dans Shopify) est à
   proposer après les premières ventes, pas avant : sans chiffres, on ne sait pas si elle est utile.
 - Code de bienvenue (-10 %) contre l'e-mail, avec Shopify Forms : seulement si

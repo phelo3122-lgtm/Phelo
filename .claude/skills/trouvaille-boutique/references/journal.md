@@ -259,3 +259,19 @@ pas bougé depuis le 26/12.
   Maintenant une pastille pleine. Vu seulement en regardant la page à la taille d'un téléphone.
 - **Essais** : vraie page enregistrée, vraies fiches, vrai code du panier dessiné ici ; iPhone SE, iPhone 14, tablette, ordinateur ; les deux
   produits. Un seul envoi par appui, 0 débordement, contrôle Shopify 0 erreur. **Pas encore vérifié** : une vraie commande sur la boutique.
+
+## 01/01/2027, 14 h 12 : la nouvelle version est en ligne
+
+« Oui vas-y » de l'utilisateur, après une image « aujourd'hui / nouvelle version » (la première question, trop vague, n'avait pas été comprise).
+- **Avant** : 534 fichiers de la copie contrôlés un par un, identiques au dossier essayé. Par rapport au thème d'avant : 23 fichiers ajoutés,
+  7 changés (réglages, textes, bandeau, panier, accueil, deux pages produit), 0 supprimé.
+- **Après** : la page d'attente publique répond toujours « Ouverture très bientôt », servie par la nouvelle version. L'ancienne est gardée
+  sous le nom « Trouvaille version du 26 decembre ». Les six produits sont restés en brouillon, aucun réglage de la boutique touché.
+- **Vraie page de Shopify contrôlée** (aperçu d'un brouillon) pour la carte du ciel et le portrait, téléphone et ordinateur : barre, étoiles,
+  prix, dates, affiche dessinée, photo choisie, format. L'accueil n'a pas pu être ouvert (429, contrôle anti-robot).
+- **Trouvé pendant ce contrôle** : avec un réseau lent, deux appuis mettent deux portraits au panier ; un ajout raté ne se voit pas.
+  Corrigé dans `boutique/details-boutique/` (`bouton-suivi`), posé sur une **nouvelle copie non publiée**, « Trouvaille essai (ne pas
+  publier) » : 2 fichiers différents du thème en ligne. À mettre en ligne après un « oui ». Essais : deux appuis avec un serveur lent (1 seul
+  ajout au lieu de 2), refus 422, 429, connexion coupée puis nouvel essai, photo perdue, parcours complets ; téléphone, petit téléphone,
+  ordinateur. Contrôle Shopify : 0 erreur.
+- **Reste à vérifier** : une vraie commande d'essai (photo, e-mail de confirmation), une fois un produit actif derrière le mot de passe.
