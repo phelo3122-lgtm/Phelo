@@ -1,0 +1,55 @@
+name: Essayer une page sur un iPhone virtuel
+
+# Ouvre une page enregistrée de la boutique dans le vrai Safari d'un iPhone virtuel (le simulateur d'Apple),
+# glisse, appuie, et range les captures dans la branche d'essai. Gratuit : dépôt public, machine standard.
+# Se lance à la main, sur la branche « essai-iphone » (voir trouvaille-boutique/scripts/rendu/iphone/README.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      cle:
+        description: "Mot de passe du paquet d'essai (le paquet est chiffré : il contient le film et des fichiers du thème)"
+        required: true
+      pages:
+        description: "Pages à essayer, VERSION-NOM/CAS"
+        required: false
+        default: "neuf-carte/normal neuf-carte/erreur ancien-carte/normal"
+      modele:
+        description: "Modèle d'iPhone"
+        required: false
+        default: "iPhone 16e"
+
+permissions:
+  contents: write      # range les captures dans la branche d'essai
+
+jobs:
+  iphone:
+    if: github.ref_name == 'essai-iphone'
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ouvrir le paquet
+        run: |
+          python3 - <<'PY'
+          import json, os
+          cle = json.load(open(os.environ["GITHUB_EVENT_PATH"]))["inputs"]["cle"]
+          print("::add-mask::" + cle)
+          open(os.path.join(os.environ["RUNNER_TEMP"], "cle"), "w").write(cle)
+          PY
+          openssl enc -d -aes-256-cbc -pbkdf2 -in paquet.enc -out "$RUNNER_TEMP/paquet.tgz" -pass "file:$RUNNER_TEMP/cle"
+          tar xzf "$RUNNER_TEMP/paquet.tgz" -C "$RUNNER_TEMP"
+
+      - name: Essayer
+        env:
+          PAGES: ${{ inputs.pages }}
+          MODELE: ${{ inputs.modele }}
+        run: bash .claude/skills/trouvaille-boutique/scripts/rendu/iphone/lancer.sh "$RUNNER_TEMP/paquet" "$PWD/resultat" "$MODELE" "$PAGES" doigt
+
+      - name: Ranger les captures
+        if: always()
+        run: |
+          git add -A resultat
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Captures de l'iPhone virtuel" || exit 0
+          git push -q origin HEAD:essai-iphone
