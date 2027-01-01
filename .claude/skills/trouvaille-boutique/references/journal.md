@@ -295,7 +295,9 @@ L'utilisateur, avec une capture de l'aperçu : « y'a pas ma vidéo, je vois jus
   chat ? » n'affiche plus « Liquid error » ni « Dès » sans prix (elle se cache tant que l'autre produit est en brouillon).
   Contrôlé aussitôt sur les deux vraies pages : plus aucun « Liquid error », lecteur de secours présent avec le bon film, et dans le moteur de
   Safari la vidéo bouge 0,5 s après le glissement. Sur l'iPhone virtuel, la photo redevient une vidéo qui se lance seule et va au bout.
-  **Confirmé par l'utilisateur sur son iPhone** : « Oui ça marche » (vers 17 h 20). `essai-video.js` est à retirer à la prochaine mise en ligne.
+  À la fin de la vidéo, un appui la relance (vérifié sur l'iPhone virtuel, page normale et photo remise en vidéo).
+  **Confirmé par l'utilisateur sur son iPhone** : « Oui ça marche » (vers 17 h 20). On ne sait pas si c'est le lecteur d'origine ou celui de
+  secours qui a servi : garder les deux. `essai-video.js` est à retirer à la prochaine mise en ligne.
 - **Pour comprendre un téléphone à distance** : ajouter `essai-video=1` à l'adresse de l'aperçu, un petit cadre bleu dit ce que la page a reçu et
   ce que répond le téléphone. Une seule capture suffit. À retirer du thème (`essai-video.js`) une fois la cause connue.
 - **Leçons** : chercher d'abord dans nos propres réglages (le ▶ caché, c'était nous) ; essayer dans Safari, pas seulement dans Chrome ; une
