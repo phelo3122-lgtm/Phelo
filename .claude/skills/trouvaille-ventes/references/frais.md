@@ -61,6 +61,8 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 € ; refusé le 30/12/2026, ne p
     d'avant, l'administration envoie **en avril** un courrier avec le numéro fiscal
     ([Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F369?lang=en),
     [economie.gouv.fr](https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mon-impot-sur-le-revenu/premiere-declaration-de-revenus-mode-demploi)).
+  - **Site fermé du 30/12/2026 au 04/01/2027 au matin**, par précaution contre les cyberattaques
+    ([ICI](https://www.ici.fr/infos/faits-divers-justice/cyberattaques-le-site-des-impots-suspendu-jusqu-au-4-janvier-le-traitement-des-permis-de-conduire-egalement-touche-6626586)).
   - Page officielle du formulaire : [Contact et prise de rendez-vous](https://www.impots.gouv.fr/contacts/vos-services-en-ligne) (état civil,
     adresse, téléphone ; le service compétent est trouvé grâce à l'adresse). **Délai officiel non trouvé** ; des guides non officiels disent
     1 à 4 semaines en ligne, parfois le jour même au guichet (une seule source). Beaucoup de guichets ne reçoivent que sur rendez-vous : appeler

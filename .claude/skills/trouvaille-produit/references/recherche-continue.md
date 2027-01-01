@@ -12,6 +12,8 @@ toujours son « oui ». À chaque passage, dans cet ordre :
 1. Ce qui bloque l'ouverture : avancer ce que Claude peut faire seul, et rappeler à l'utilisateur **une seule** chose à
    faire, gratuite de préférence. Ne pas reproposer le colis d'essai. Le médiateur (30 €) seulement si des gens écrivent
    leur date sous les vidéos : c'est ce signal qui décide de l'ouverture, pas une date.
+   **Lundi 4 janvier 2027** : impots.gouv.fr rouvre le matin (fermé par précaution depuis le 30/12, écran vu par l'utilisateur le
+   01/01). La chose à rappeler ce jour-là est la demande de numéro fiscal : redonner le lien et les 5 étapes de `frais.md`.
 2. Les vidéos TikTok de la carte du ciel (skill `trouvaille-video`) : le test n'a pas de budget pub. L'outil
    `film_dates.mjs` en fait une en une minute à partir d'un petit fichier JSON. Envoyées le 30/12 : le ciel du
    31 décembre et « Donne-moi une date ». Prêtes depuis le 01/01 : le Nouvel An au passé et la Saint-Valentin (à publier
