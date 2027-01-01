@@ -9,5 +9,12 @@ simulateur d'Apple : le même Safari, la même règle de lecture automatique, le
 - `lancer.sh` démarre l'iPhone virtuel et enchaîne le tout ; `.github/workflows/essai-iphone.yml` le lance sur un Mac.
 
 Marche à suivre : préparer le dossier (`pages/`, `t/VERSION/`, `cache/`, `films/`), **vérifier qu'il ne contient rien de privé**, le chiffrer
-(`openssl enc -aes-256-cbc -pbkdf2`), pousser `paquet.enc` sur la branche `essai-iphone`, lancer le workflow sur cette branche avec le mot de
-passe, puis lire `resultat/` sur la même branche. Le paquet est chiffré parce qu'il contient le film et des fichiers du thème ; les captures, elles, sont publiques.
+(`openssl enc -aes-256-cbc -pbkdf2`), pousser `paquet.enc` sur une branche d'essai (`essai-iphone`), puis lancer le workflow depuis `main` avec le
+mot de passe, la branche du paquet et la branche où ranger les captures (elle est **remplacée entièrement**, et son nom commence par `essai-`).
+Si la file d'attente de `macos-26` est longue, prendre `macos-15` : il a aussi iOS 26. Le paquet est chiffré parce qu'il contient le film et
+des fichiers du thème ; les captures, elles, sont publiques.
+
+```
+gh api -X POST repos/<compte>/<dépôt>/actions/workflows/essai-iphone.yml/dispatches -f ref=main -f "inputs[cle]=$(cat CLE)" \
+  -f "inputs[mac]=macos-15" -f "inputs[paquet]=essai-iphone" -f "inputs[sortie]=essai-iphone-captures"
+```
