@@ -5,7 +5,7 @@ simulateur d'Apple : le même Safari, la même règle de lecture automatique, le
 
 - `serveur.mjs` sert une page **enregistrée et nettoyée** (ni adresse de la boutique, ni e-mail, ni clé, ni numéro) et prend les captures.
 - `scenario.js` est ajouté à la page : il joue un parcours et raconte l'état de chaque lecteur. `galerie` glisse jusqu'à la vidéo ; `zoom`
-  agrandit la 1re photo puis choisit la 2e vignette ; `appui` touche la vidéo ; `direct` ouvre la vue agrandie directement sur la vidéo.
+  agrandit la 1re photo puis choisit la 2e vignette ; `appui` touche la vidéo ; `fin` la regarde jusqu'au bout puis la touche ; `direct` ouvre la vue agrandie directement sur la vidéo.
 - `doigt.mjs` refait le parcours par le pilote officiel d'Apple (`safaridriver`). Le 01/01/2027 il se bloquait après un glissement, le doigt
   virtuel restant posé : préférer `appui` et `direct`.
 - `lancer.sh` démarre l'iPhone virtuel et enchaîne le tout ; `.github/workflows/essai-iphone.yml` le lance sur un Mac.
