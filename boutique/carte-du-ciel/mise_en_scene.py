@@ -128,10 +128,10 @@ def tailles(affiche, sortie, formats=TAILLES):
     d = ImageDraw.Draw(im)
     for (nom, _, prix), cx in zip(formats, centres):
         d.text((cx, 1590), nom, font=charte.police("gras", 54), fill=charte.BRUN, anchor="ma")
-        f = charte.police("titre", 74)
-        l = d.textlength(prix, font=f)
-        d.rectangle((cx - l / 2 - 8, 1722, cx + l / 2 + 8, 1754), fill=charte.BLEU)
-        d.text((cx, 1680), prix, font=f, fill=charte.BRUN, anchor="ma")
+        f = charte.police("titre", 74)            # pastille pleine : un trait derrière les chiffres ressemble à un prix barré
+        l, _ = charte.mesurer_pilule(d, prix, f, (30, 12))
+        charte.pilule(im, cx - l / 2, 1674, prix, f, charte.BLEU, charte.BRUN, pad=(30, 12))
+        d = ImageDraw.Draw(im)
     d.text((W / 2, 1870), "Affiche vendue sans cadre, aux formats A4, A3 et A2", font=charte.police("texte", 44), fill=charte.GRIS, anchor="ma")
     return im.convert("RGB"), sortie
 

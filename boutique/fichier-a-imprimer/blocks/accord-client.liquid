@@ -30,6 +30,7 @@
   assign champ_affiche = champ | append: '-affiche'
   assign champ_fichier = champ | append: '-fichier'
   assign champ_accord = champ | append: '-accord'
+  assign garde_affiche = reglages.garde_affiche | default: reglages.relu_affiche
 -%}
 
 <selon-format
@@ -46,7 +47,7 @@
   >
     {% render 'checkbox',
       name: 'properties[Vérification]',
-      value: reglages.relu_affiche,
+      value: garde_affiche,
       label: reglages.relu_affiche,
       id: champ_affiche,
       checked: false,
@@ -114,6 +115,12 @@
       "id": "relu_affiche",
       "label": "Affiche imprimée : ce que le client coche",
       "default": "J'ai relu mes informations. Cette affiche est personnalisée : je ne pourrai pas la retourner pour un simple changement d'avis."
+    },
+    {
+      "type": "textarea",
+      "id": "garde_affiche",
+      "label": "Affiche imprimée : résumé écrit dans le panier et la commande",
+      "info": "Vide : la phrase entière. Plus court, le panier reste lisible sur un téléphone."
     },
     {
       "type": "textarea",

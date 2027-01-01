@@ -3,6 +3,8 @@
   Un fichier est une variante sans livraison : le serveur affiche le bon texte, puis selon-format.js suit le choix du client.
   Un texte laissé vide, ou un format qui n'est pas en vente : rien n'est écrit dans la page pour ce format.
   « Invitation » : phrase ajoutée sous le texte de l'affiche, seulement si un fichier est en vente. [prix] devient son prix.
+  [dates] devient « entre le 8 et le 15 janvier », et [date] « mardi 5 janvier au plus tard » (date-livraison.js).
+  Sans JavaScript, le client lit « en 5 à 10 jours ouvrés » et « sous 2 jours ouvrés ».
 {%- enddoc -%}
 
 {%- liquid
@@ -32,7 +34,14 @@
       endif
     endfor
   endif
+
+  assign jours_min = reglages.jours_min | default: 5
+  assign jours_max = reglages.jours_max | default: 10
+  assign jours_apercu = reglages.jours_apercu | default: 2
+  assign avec_dates = false
 -%}
+{%- capture dates -%}<date-livraison de="{{ jours_min }}" a="{{ jours_max }}">en {{ jours_min }} à {{ jours_max }}&nbsp;jours ouvrés</date-livraison>{%- endcapture -%}
+{%- capture date -%}<date-livraison a="{{ jours_apercu }}">sous {{ jours_apercu }}&nbsp;jours ouvrés</date-livraison>{%- endcapture -%}
 
 <selon-format
   class="selon-format spacing-style"
@@ -67,7 +76,14 @@
           </svg>
         {%- endif -%}
         <div class="selon-format__texte rte">
-          {{ reglages[cle_texte] }}
+          {%- liquid
+            assign texte = reglages[cle_texte]
+            if texte contains '[date'
+              assign avec_dates = true
+              assign texte = texte | replace: '[dates]', dates | replace: '[date]', date
+            endif
+          -%}
+          {{ texte }}
           {%- if format == 'affiche' %}{{ invitation }}{% endif -%}
         </div>
       </div>
@@ -76,6 +92,9 @@
 </selon-format>
 
 <script src="{{ 'selon-format.js' | asset_url }}" type="module"></script>
+{%- if avec_dates -%}
+  <script src="{{ 'date-livraison.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {% stylesheet %}
   selon-format {
@@ -159,6 +178,11 @@
       ],
       "default": "none"
     },
+    { "type": "header", "content": "Dates" },
+    { "type": "paragraph", "content": "Dans un texte, [dates] devient « entre le 8 et le 15 janvier » et [date] devient « mardi 5 janvier au plus tard ». Les jours sont comptés sans les week-ends ni les jours fériés." },
+    { "type": "range", "id": "jours_min", "label": "[dates] : au plus tôt", "min": 1, "max": 20, "step": 1, "unit": "j", "default": 5 },
+    { "type": "range", "id": "jours_max", "label": "[dates] : au plus tard", "min": 1, "max": 30, "step": 1, "unit": "j", "default": 10 },
+    { "type": "range", "id": "jours_apercu", "label": "[date] : au plus tard", "min": 1, "max": 10, "step": 1, "unit": "j", "default": 2 },
     { "type": "header", "content": "Marges" },
     { "type": "range", "id": "padding-block-start", "label": "Haut", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
     { "type": "range", "id": "padding-block-end", "label": "Bas", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }

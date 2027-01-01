@@ -243,3 +243,18 @@ chiffre trouvé ne montre que les fichiers se vendent mieux que les affiches.
 - **Textes légaux** : partie « Fichier à imprimer » et deuxième encadré officiel retirés (ils restent dans le commit c81bf60). Page
   privée « Tes pages légales » mise à jour.
 - Pour l'argent : `trouvaille-ventes/references/frais.md`, section « Le test ».
+
+## 01/01/2027 : les détails du TikTok, dans la copie seulement
+
+L'utilisateur : « On va mettre ça en place pour notre boutique ». 14 fichiers envoyés dans la copie, relus identiques. Le thème en ligne n'a
+pas bougé depuis le 26/12.
+- **Ajouté** (`scripts/details.py`, `boutique/details-boutique/`) : barre qui suit le client avec son affiche, prix dans le bouton, vraies
+  dates de livraison, vidéo qui se lance seule, panier qui s'ouvre, « livraison offerte » en haut du panier. Déjà là : photo qui vole, zoom,
+  photo qui suit la couleur. Pas fait : avis et étoiles (aucun client encore), lot de 2 (remise à créer par l'utilisateur).
+- **Défauts trouvés en essayant, corrigés** : « Payer » hors de l'écran au premier ajout (défaut d'Horizon) ; « Droits de douane et taxes
+  inclus » sous le total ; champ « Réduction » vide, qui envoie le client chercher un code ; longue phrase de la case cochée qui remplissait
+  le panier (résumé dans `garde_affiche`, la case garde la phrase entière).
+- **Trois photos de brouillons refaites** (les tailles avec les prix) : le trait bleu passait derrière les chiffres et le prix semblait barré.
+  Maintenant une pastille pleine. Vu seulement en regardant la page à la taille d'un téléphone.
+- **Essais** : vraie page enregistrée, vraies fiches, vrai code du panier dessiné ici ; iPhone SE, iPhone 14, tablette, ordinateur ; les deux
+  produits. Un seul envoi par appui, 0 débordement, contrôle Shopify 0 erreur. **Pas encore vérifié** : une vraie commande sur la boutique.

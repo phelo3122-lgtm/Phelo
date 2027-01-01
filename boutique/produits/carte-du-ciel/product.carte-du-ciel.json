@@ -269,7 +269,8 @@
                     "border_width": 1,
                     "border_radius": 0
                   },
-                  "blocks": {}
+                  "blocks": {},
+                  "disabled": true
                 },
                 "add-to-cart": {
                   "type": "add-to-cart",
@@ -352,12 +353,15 @@
                 "ligne_livraison": {
                   "type": "selon-format",
                   "settings": {
-                    "texte_affiche": "<p><strong>Livraison suivie offerte</strong> · chez vous en 5 à 10 jours ouvrés</p>",
+                    "texte_affiche": "<p><strong>Livraison suivie offerte</strong> · chez vous [dates]</p>",
                     "icone_affiche": "truck",
                     "texte_fichier": "<p><strong>Envoyé par e-mail sous 48 h</strong> · PDF A4, PDF A3 et image JPG</p>",
                     "icone_fichier": "lightning_bolt",
                     "padding-block-start": 0,
-                    "padding-block-end": 0
+                    "padding-block-end": 0,
+                    "jours_min": 5,
+                    "jours_max": 10,
+                    "jours_apercu": 2
                   },
                   "blocks": {}
                 },
@@ -768,6 +772,7 @@
               "type": "accord-client",
               "settings": {
                 "relu_affiche": "J'ai relu mes informations. Cette affiche est personnalisée : je ne pourrai pas la retourner pour un simple changement d'avis.",
+                "garde_affiche": "J'ai relu. Affiche personnalisée : pas de retour pour un simple changement d'avis.",
                 "relu_fichier": "J'ai relu mes informations : mon fichier sera fait exactement comme ça.",
                 "accord_fichier": "Je demande que mon fichier soit préparé tout de suite, avant la fin du délai de rétractation de 14 jours, et je reconnais que je perdrai ce droit.",
                 "padding-block-start": 0,
@@ -826,10 +831,20 @@
             "text_aEtTtq",
             "infos_produit"
           ]
+        },
+        "bouton_suivi": {
+          "type": "bouton-suivi",
+          "settings": {
+            "debut": "Créer mon affiche",
+            "suite": "Continuer",
+            "fin": "Ajouter au panier",
+            "video_auto": true
+          }
         }
       },
       "block_order": [
-        "disclosures_g9mWze"
+        "disclosures_g9mWze",
+        "bouton_suivi"
       ],
       "custom_css": [
         ".__character-label { clip-path: inset(50%); }",

@@ -1,0 +1,294 @@
+{%- doc -%}
+  Trouvaille : la barre d'achat qui suit le client.
+  Elle montre son affiche (ou la photo de son animal), une étoile par case déjà remplie et le prix de la version choisie.
+  Tant qu'il manque une case, son bouton mène à la suivante ; quand tout est rempli, il ajoute au panier (bouton-suivi.js).
+  Les étoiles comptent les cases : ce ne sont pas des notes. Jamais d'étoiles d'avis ici sans de vrais avis.
+  Se place au bout de la page du produit, hors des colonnes. Sans JavaScript, rien ne s'affiche et la commande marche quand même.
+{%- enddoc -%}
+
+{%- liquid
+  assign produit = closest.product
+  assign reglages = block.settings
+  assign variante = produit.selected_or_first_available_variant
+  assign image = variante.featured_media.preview_image | default: produit.featured_media.preview_image
+-%}
+
+{%- if produit != blank and variante.available -%}
+  <bouton-suivi
+    class="bouton-suivi"
+    role="region"
+    aria-label="Commander"
+    data-debut="{{ reglages.debut | escape }}"
+    data-suite="{{ reglages.suite | escape }}"
+    data-fin="{{ reglages.fin | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    <span class="bouton-suivi__image">
+      {%- if image != blank -%}
+        <img
+          src="{{ image | image_url: width: 180 }}"
+          alt=""
+          width="52"
+          height="52"
+          data-image
+        >
+      {%- endif -%}
+    </span>
+    <span class="bouton-suivi__milieu">
+      <span class="bouton-suivi__etoiles" data-etoiles aria-hidden="true"></span>
+      <span class="bouton-suivi__texte" data-texte role="status"></span>
+    </span>
+    <button class="button bouton-suivi__bouton" type="button">
+      <span data-action>{{ reglages.debut | escape }}</span>
+      <span class="bouton-suivi__prix" data-prix>{{ variante.price | money | strip_html }}</span>
+    </button>
+    <script type="application/json" data-versions>
+      [
+        {%- for v in produit.variants -%}
+          {%- assign photo = v.featured_media.preview_image | default: produit.featured_media.preview_image -%}
+          {%- assign prix = v.price | money | strip_html -%}
+          {%- assign adresse = photo | image_url: width: 180 -%}
+          { "choix": {{ v.options | json }}, "prix": {{ prix | json }}, "image": {{ adresse | json }} }
+          {%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    </script>
+  </bouton-suivi>
+  <script src="{{ 'bouton-suivi.js' | asset_url }}" type="module"></script>
+  {%- if reglages.video_auto -%}
+    <script src="{{ 'video-auto.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .bouton-suivi {
+    position: fixed;
+    z-index: calc(var(--layer-sticky, 8) - 1);
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    border-radius: 18px 18px 0 0;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    box-shadow: 0 -6px 24px rgb(59 36 24 / 22%);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.3, 0.9, 0.4, 1), visibility 0s 0.35s;
+  }
+
+  .bouton-suivi[data-visible] {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  bouton-suivi:not(:defined),
+  .page-wrapper--drawer-open .bouton-suivi {
+    display: none;
+  }
+
+  .bouton-suivi__image {
+    flex: none;
+    display: block;
+    height: 52px;
+  }
+
+  .bouton-suivi__image:empty {
+    display: none;
+  }
+
+  .bouton-suivi__image img {
+    display: block;
+    width: auto;
+    height: 52px;
+    aspect-ratio: var(--forme, 1);
+    object-fit: cover;
+    border-radius: 4px;
+    outline: 1px solid rgb(246 238 227 / 55%);
+  }
+
+  .bouton-suivi__milieu {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .bouton-suivi__etoiles,
+  .bouton-suivi__etoiles svg {
+    display: block;
+    height: 26px;
+    overflow: visible;
+  }
+
+  .bouton-suivi__texte {
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .bouton-suivi__etoiles :is(circle, path) {
+    fill: currentcolor;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .bouton-suivi__etoiles line {
+    stroke: #9cc4e8;
+    stroke-width: 1.2;
+    opacity: 0;
+    transition: opacity 0.5s 0.2s;
+  }
+
+  .bouton-suivi__etoiles line[data-allumee] {
+    opacity: 0.9;
+  }
+
+  .bouton-suivi__etoiles circle {
+    opacity: 0.45;
+    transition: opacity 0.2s;
+  }
+
+  .bouton-suivi__etoiles path {
+    scale: 0;
+    transition: scale 0.25s ease-in;
+  }
+
+  .bouton-suivi__etoiles [data-allumee] path {
+    scale: 1;
+    transition: scale 0.5s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+
+  .bouton-suivi__etoiles [data-allumee] circle {
+    opacity: 0;
+  }
+
+  .bouton-suivi__bouton {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 52px;
+    padding-inline: 18px;
+    white-space: nowrap;
+  }
+
+  .bouton-suivi__bouton:focus-visible {
+    outline: 2px solid #f6eee3;
+    outline-offset: 3px;
+  }
+
+  .bouton-suivi__prix::before {
+    content: '·';
+    margin-inline-end: 6px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .bouton-suivi:not([data-etape='suite']) .bouton-suivi__milieu,
+    .bouton-suivi[data-etape='suite'] .bouton-suivi__prix {
+      display: none;
+    }
+
+    .bouton-suivi[data-etape='suite'] .bouton-suivi__bouton {
+      flex-grow: 0;
+      padding-inline: 24px;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .bouton-suivi__bouton {
+      flex-grow: 0;
+    }
+  }
+
+  /* Ordinateur : la barre flotte sous les photos, pour ne jamais cacher les cases à remplir (colonne de droite) */
+  @media screen and (min-width: 990px) {
+    .bouton-suivi {
+      left: max(20px, 32vw - 300px);
+      right: auto;
+      bottom: 20px;
+      width: min(600px, 52vw);
+      padding-block-end: 10px;
+      border-radius: 18px;
+      box-shadow: 0 10px 34px rgb(59 36 24 / 32%);
+      transform: translateY(calc(100% + 30px));
+    }
+  }
+
+  /* La case où le client est amené : elle n'est cachée ni par l'en-tête, ni par la barre, et elle s'éclaire un instant */
+  product-custom-property-component,
+  photo-client,
+  .accord-client {
+    scroll-margin-block: 120px;
+  }
+
+  @keyframes bouton-suivi-ici {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(156 196 232 / 0%);
+      background-color: rgb(156 196 232 / 0%);
+    }
+
+    25%,
+    60% {
+      box-shadow: 0 0 0 10px rgb(156 196 232 / 38%);
+      background-color: rgb(156 196 232 / 38%);
+    }
+  }
+
+  .bouton-suivi-ici {
+    border-radius: 6px;
+    animation: bouton-suivi-ici 1.6s ease-in-out;
+  }
+
+  /* Le prix dans le vrai bouton « Ajouter au panier ». La variable est posée par bouton-suivi.js : sans elle, rien ne s'ajoute. */
+  .product-form-buttons .add-to-cart-button::after {
+    content: var(--prix-bouton);
+    white-space: pre;
+  }
+
+  /* L'image qui vole vers le panier garde la forme de l'affiche */
+  fly-to-cart.fly-to-cart--main {
+    --width: var(--vol-largeur, 60px);
+    --height: var(--vol-hauteur, 60px);
+  }
+
+  fly-to-cart.fly-to-cart--main,
+  fly-to-cart.fly-to-cart--sticky {
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bouton-suivi,
+    .bouton-suivi :is(line, circle, path) {
+      transition: none;
+    }
+
+    .bouton-suivi-ici {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bouton qui suit le client",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Se place au bout de la page du produit. Les étoiles comptent les cases remplies, ce ne sont pas des avis."
+    },
+    { "type": "text", "id": "debut", "label": "Bouton, au début", "default": "Créer mon affiche" },
+    { "type": "text", "id": "suite", "label": "Bouton, tant qu'il manque une case", "default": "Continuer" },
+    { "type": "text", "id": "fin", "label": "Bouton, quand tout est rempli", "default": "Ajouter au panier" },
+    { "type": "checkbox", "id": "video_auto", "label": "La vidéo de la galerie se lance toute seule", "default": true }
+  ],
+  "presets": [{ "name": "Bouton qui suit le client" }]
+}
+{% endschema %}

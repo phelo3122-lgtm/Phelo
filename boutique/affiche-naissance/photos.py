@@ -44,7 +44,7 @@ def main(affiches, sortie):
               scene.seule(creme, s / "3-lune-de-naissance-creme.jpg"),
               scene.seule(bleu, s / "4-lune-de-naissance-bleu.jpg"),
               scene.trio(brun, creme, bleu, s / "5-lune-de-naissance-3-couleurs.jpg"),
-              scene.tailles(creme, s / "6-lune-de-naissance-tailles.jpg", FORMATS),
+              scene.tailles(creme, s / "6-lune-de-naissance-tailles-2.jpg", FORMATS),
               scene.detail(str(a / "detail.png"), s / "8-lune-de-naissance-relief.jpg", .50, .335,
                            ("Les vrais cratères,", "*sous la vraie lumière*"), .34)]
     for image, chemin in faites:

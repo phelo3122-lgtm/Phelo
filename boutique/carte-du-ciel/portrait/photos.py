@@ -107,7 +107,7 @@ def main(affiches, photos, sortie):
               scene.seule(bleu, s / "5-portrait-animal-bleu.jpg"),
               scene.trio(violet, bleu, brun, s / "6-portrait-animal-3-ciels.jpg"),
               scene.detail(brun, s / "7-portrait-animal-details.jpg", .52, .405, ("Son regard,", "*façon aquarelle*"), .46),
-              scene.tailles(violet, s / "8-portrait-animal-tailles.jpg", FORMATS),
+              scene.tailles(violet, s / "8-portrait-animal-tailles-2.jpg", FORMATS),
               quelle_photo([(berger, True, "Toute la tête, bien nette"), (chaton, True, "De jour, à sa hauteur"),
                             (coupe, False, "Oreilles coupées"), (ratee, False, "Floue ou trop sombre")], s / "10-portrait-animal-quelle-photo.jpg"),
               scene.fichier(violet, s / "11-portrait-animal-fichier.jpg", ("Votre portrait", "est prêt"), "portrait", "après votre oui")]

@@ -35,6 +35,9 @@ Il faut d'abord plus de visiteurs (vidéos).
       contenu, avertissements de sécurité.
 - [ ] Blocs repliables (« Contenu réductible » dans le thème) : Livraison,
       Retours, Contenu de la boîte, Entretien.
+- [ ] Détails en place dans la copie du thème depuis le 01/01/2027 (barre qui suit, prix dans le bouton, vraie date de
+      livraison, vidéo qui se lance seule) : `boutique/details-boutique/README.md`.
+- [ ] Aucun prix qui semble barré sur les photos, une fois la page réduite à la taille d'un téléphone.
 - [ ] Vérifiée sur iPhone (**⋯** → **Aperçu**) : tout se lit sans zoomer, le
       bouton d'achat se voit sans descendre trop bas.
 
@@ -47,6 +50,8 @@ presque gagnée : le client a déjà choisi.
 - [ ] Boutons de paiement express : Apple Pay, Google Pay, Shop Pay (avec Shopify
       Payments, après le SIRET) et PayPal. Dans le thème, active les boutons de
       paiement accéléré dans le panier et sur la page produit.
+- [ ] « Payer » visible sans descendre dès le premier ajout, sur un petit téléphone (corrigé le 01/01/2027).
+- [ ] Pas de champ « code de réduction » tant qu'aucun code n'existe : le client part en chercher un.
 - [ ] 3 phrases rassurantes et vraies sous le bouton : livraison (offerte si
       c'est vrai), retours sous 14 jours, paiement sécurisé avec les icônes.
 - [ ] L'économie réelle affichée, par exemple pour un lot : « 3 pour 44,99 € au

@@ -269,7 +269,8 @@
                     "border_width": 1,
                     "border_radius": 0
                   },
-                  "blocks": {}
+                  "blocks": {},
+                  "disabled": true
                 },
                 "add-to-cart": {
                   "type": "add-to-cart",
@@ -450,12 +451,15 @@
                 "ligne_accord": {
                   "type": "selon-format",
                   "settings": {
-                    "texte_affiche": "<p><strong>Rien n'est imprimé sans votre oui</strong> · portrait envoyé par e-mail sous 2 jours ouvrés</p>",
+                    "texte_affiche": "<p><strong>Rien n'est imprimé sans votre oui</strong> · votre portrait par e-mail [date]</p>",
                     "icone_affiche": "eye",
                     "texte_fichier": "<p><strong>Vous voyez le portrait d'abord</strong> · envoyé par e-mail sous 2 jours ouvrés</p>",
                     "icone_fichier": "eye",
                     "padding-block-start": 0,
-                    "padding-block-end": 0
+                    "padding-block-end": 0,
+                    "jours_min": 5,
+                    "jours_max": 10,
+                    "jours_apercu": 2
                   },
                   "blocks": {}
                 }
@@ -897,6 +901,7 @@
               "type": "accord-client",
               "settings": {
                 "relu_affiche": "J'ai relu mes informations et j'ai le droit d'utiliser cette photo. Une fois validé, ce portrait est imprimé pour moi : je ne pourrai pas le retourner pour un simple changement d'avis.",
+                "garde_affiche": "J'ai relu et j'ai le droit d'utiliser la photo. Portrait personnalisé : pas de retour pour un simple changement d'avis.",
                 "relu_fichier": "J'ai relu mes informations et j'ai le droit d'utiliser cette photo.",
                 "accord_fichier": "Je demande que mon portrait soit préparé tout de suite, avant la fin du délai de rétractation de 14 jours, et je reconnais que je perdrai ce droit.",
                 "padding-block-start": 0,
@@ -947,10 +952,20 @@
             "text_aEtTtq",
             "infos_produit"
           ]
+        },
+        "bouton_suivi": {
+          "type": "bouton-suivi",
+          "settings": {
+            "debut": "Créer son portrait",
+            "suite": "Continuer",
+            "fin": "Ajouter au panier",
+            "video_auto": true
+          }
         }
       },
       "block_order": [
-        "disclosures_g9mWze"
+        "disclosures_g9mWze",
+        "bouton_suivi"
       ],
       "custom_css": [
         ".__character-label { clip-path: inset(50%); }",

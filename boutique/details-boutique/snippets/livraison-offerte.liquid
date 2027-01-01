@@ -1,0 +1,74 @@
+{%- doc -%}
+  Trouvaille : la livraison offerte, écrite en clair en haut du panier, avec une jauge déjà pleine.
+  Elle est offerte dès le premier article : jamais de faux « plus que … € avant la livraison offerte ».
+  Les styles gardent aussi « Payer » à l'écran dès le premier ajout : Horizon 4.5.1 mesure le panier avant de l'avoir rempli.
+  Si la livraison devient payante un jour, retirer l'appel de ce fichier dans snippets/cart-drawer.liquid.
+
+  @example
+  {% render 'livraison-offerte' %}
+{%- enddoc -%}
+
+<div class="livraison-offerte">
+  <p class="livraison-offerte__texte">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 10.5 3.7 3.7 7.3-8"/></svg>
+    <strong>Livraison suivie offerte</strong>
+  </p>
+  <span class="livraison-offerte__jauge" aria-hidden="true"></span>
+</div>
+
+{% stylesheet %}
+  .livraison-offerte {
+    flex-shrink: 0;
+    margin: 0 var(--theme-drawer-padding, 20px) 16px;
+    color: var(--color-foreground);
+  }
+
+  .livraison-offerte__texte {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    line-height: 1.3;
+  }
+
+  .livraison-offerte__jauge {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #eaddcb;
+    overflow: hidden;
+  }
+
+  .livraison-offerte__jauge::before {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #9cc4e8;
+    transform-origin: left;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .livraison-offerte__jauge::before {
+      animation: livraison-offerte 0.9s 0.3s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+    }
+  }
+
+  @keyframes livraison-offerte {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @media screen and (min-height: 500px) {
+    #cart-drawer .cart-drawer__summary {
+      position: sticky;
+      /* stylelint-disable-next-line color-named */
+      mask-image: linear-gradient(to bottom, transparent, black var(--cart-drawer-summary-padding));
+    }
+
+    #cart-drawer .cart-drawer__content:has(> .cart-drawer__summary) > .cart-drawer__items {
+      overflow-y: auto;
+    }
+  }
+{% endstylesheet %}

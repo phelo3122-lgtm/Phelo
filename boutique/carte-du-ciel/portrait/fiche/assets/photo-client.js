@@ -55,13 +55,20 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('photo-client')) {
           e.promise?.then(({ detail }) => {
             const cle = this.case.name.slice(11, -1), produit = String(detail?.productId || '');
             const ligne = detail?.didError ? null : detail?.items?.find((x) => String(x.product_id) === produit);
-            if (ligne && !/^(https?:)?\/\//.test(ligne.properties?.[cle] || '')) this.dire('Votre article est dans le panier, mais la photo n’est pas passée. Vous pouvez commander : nous vous la demanderons par e-mail. Ou retirez l’article du panier et recommencez.', true);
+            if (ligne && !/^(https?:)?\/\//.test(ligne.properties?.[cle] || '')) this.dire('Votre article est dans le panier, mais la photo n’est pas passée. Vous pouvez commander : nous vous la demanderons par e-mail. Ou retirez l’article du panier et recommencez.', true, true);
           }).catch(() => {});
         }, { signal });
       } catch { /* autre thème : la commande marche sans cette vérification */ }
     }
 
-    dire(texte, alerte = false) { this.etat.textContent = texte; this.etat.toggleAttribute('data-alerte', alerte); }
+    dire(texte, alerte = false, panier = false) {
+      this.etat.textContent = texte; this.etat.toggleAttribute('data-alerte', alerte);
+      if (panier) setTimeout(() => {                                         // le panier s'ouvre par-dessus la page : le message y est écrit aussi
+        const copie = this.etat.cloneNode(true); copie.classList.add('photo-client__etat--panier'); copie.setAttribute('role', 'alert');
+        document.querySelector('.photo-client__etat--panier')?.remove();
+        document.querySelector('#cart-drawer .theme-drawer__header')?.after(copie);
+      }, 400);
+    }
 
     mettre(fichier) {
       const liste = new DataTransfer();
@@ -100,6 +107,7 @@ if (typeof HTMLElement !== 'undefined' && !customElements.get('photo-client')) {
       this.case.setCustomValidity('');
       if (prete) this.garde = prete; else if (this.garde) texte += ' La photo d’avant est toujours là.';
       this.mettre(this.garde || null); this.montrer(this.garde || null); this.dire(texte, alerte);
+      this.dispatchEvent(new CustomEvent('photo:prete', { bubbles: true, detail: { adresse: this.apercu } }));   // la barre d'achat montre la photo (bouton-suivi.js)
     }
   });
 }
