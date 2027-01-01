@@ -46,7 +46,8 @@ l'A3 et l'A2 elle est agrandie, et les textes sont redessinés nets. A2 essayé 
 - `photo-client` : la case pour envoyer la photo. Elle la remet droite, la réduit à 3000 points et enlève la position GPS
   avant l'envoi ; elle refuse une photo trop petite ou illisible, et prévient si la photo n'est pas arrivée au panier.
 - `lien-produit` : une petite carte vers un autre produit, utilisée sur la carte du ciel. Elle reste invisible tant que
-  le portrait est en brouillon.
+  le portrait est en brouillon : Shopify le dit « disponible », mais ne donne ni sa photo ni son prix. Sans photo ou sans
+  prix, rien ne s'affiche (jusqu'au 01/01/2027, la page montrait « Liquid error » et « Dès » tout seul).
 
 ## Ce qui marche, ce qui ne marche pas encore
 - **Chiens et chats : très bon rendu** (poil roux, tigré, noir et feu, noir et blanc), aussi à plusieurs sur la même photo

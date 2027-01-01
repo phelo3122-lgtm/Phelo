@@ -1,25 +1,29 @@
 {%- doc -%}
   Trouvaille : petite carte vers un autre produit de la boutique.
   Elle n'apparaît que si ce produit est en vente : tant qu'il est en brouillon, rien ne s'affiche.
+  Un brouillon a bien un numéro et se dit « disponible », mais Shopify ne donne ni sa photo ni son prix :
+  on vérifie donc les deux, sinon la page montre « Liquid error » et un « Dès » sans prix.
 {%- enddoc -%}
 
 {%- liquid
   assign reglages = block.settings
   assign autre = all_products[reglages.adresse]
+  assign photo = autre.featured_image
+  assign prix = autre.price_min | default: 0
 -%}
 
-{%- if autre.id and autre.available -%}
+{%- if autre.available and photo != blank and prix > 0 -%}
   <a
     class="lien-produit spacing-style"
     href="{{ autre.url }}"
     style="{% render 'spacing-style', settings: reglages %}"
     {{ block.shopify_attributes }}
   >
-    {{ autre.featured_image | image_url: width: 288 | image_tag: loading: 'lazy', width: 96, height: 96, alt: '', class: 'lien-produit__image' }}
+    {{ photo | image_url: width: 288 | image_tag: loading: 'lazy', width: 96, height: 96, alt: '', class: 'lien-produit__image' }}
     <span class="lien-produit__texte">
       <strong>{{ reglages.titre | escape }}</strong>
       <span>{{ reglages.texte | escape }}</span>
-      <span class="lien-produit__prix">Dès {{ autre.price_min | money }}</span>
+      <span class="lien-produit__prix">Dès {{ prix | money }}</span>
     </span>
   </a>
 {%- endif -%}

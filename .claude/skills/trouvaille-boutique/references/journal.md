@@ -285,10 +285,19 @@ L'utilisateur, avec une capture de l'aperçu : « y'a pas ma vidéo, je vois jus
 - **Fait dans le thème**, essayé sur la copie puis **mis en ligne à 15 h 24** avec l'accord de l'utilisateur : ▶ toujours visible tant que le
   film ne bouge pas, anneau pendant l'attente, un appui ne l'annule plus, petit ▶ dans le coin à la fin. 5 fichiers ; la copie et le thème en
   ligne sont de nouveau identiques. Contrôle Shopify : 0 erreur.
-- **Mesuré ensuite sur les deux vraies pages**, dans le moteur de Safari : la vidéo bouge 0,5 s après le glissement, et le film n'est plus
-  téléchargé avant d'être vu. Sur un vrai iPhone, seul l'utilisateur peut le dire.
+- **Pas suffisant** : nouvelle capture à 15 h 31, toujours une photo, cette fois dans la vue agrandie. Pourtant la vidéo joue dans le moteur de
+  Safari, et sur un iPhone virtuel (iOS 26.2) dans les deux versions du thème. L'indice était dans la capture : la 2e case y est agrandie
+  1,5 fois, ce qu'Horizon ne fait qu'aux **photos**. La page reçue par le téléphone contenait donc la vidéo comme une simple photo, sans
+  lecteur ; en servant une page pareille, on retrouve ses deux captures au pixel près. Pourquoi Shopify l'a livrée ainsi : **pas trouvé**
+  (mes propres visites, même avec l'identité d'un iPhone, reçoivent toujours la vraie vidéo).
+- **Deuxième réparation, sur la copie** (à mettre en ligne après accord, 6 fichiers) : un lecteur de secours remplace cette photo ; la vidéo
+  redémarre après un changement de couleur ; sur téléphone elle ne figure plus dans la vue agrandie ; la case « Vous avez un chien ou un
+  chat ? » n'affiche plus « Liquid error » ni « Dès » sans prix (elle se cache tant que l'autre produit est en brouillon).
+- **Pour comprendre un téléphone à distance** : ajouter `essai-video=1` à l'adresse de l'aperçu, un petit cadre bleu dit ce que la page a reçu et
+  ce que répond le téléphone. Une seule capture suffit. À retirer du thème (`essai-video.js`) une fois la cause connue.
 - **Leçons** : chercher d'abord dans nos propres réglages (le ▶ caché, c'était nous) ; essayer dans Safari, pas seulement dans Chrome ; une
-  vidéo de fiche pèse 3 Mbit/s au plus. Les trois films de l'accueil sont encore lourds (environ 8,5 Mo) : à alléger un jour.
+  vidéo de fiche pèse 3 Mbit/s au plus ; mesurer la capture de l'utilisateur avant de chercher ailleurs ; ne jamais annoncer « ça marche sur
+  ton iPhone » avant qu'il le confirme ; chercher « Liquid error » dans toute la page, pas seulement là où on travaille. Les trois films de l'accueil sont encore lourds (environ 8,5 Mo) : à alléger un jour.
 - **Idée à préparer sur la copie** : à la première visite, le bandeau des cookies cache la moitié basse de l'écran du téléphone, donc la barre de
   commande. Le rendre plus compact, en gardant « Refuser » aussi visible que « Accepter ».
 - **Vu en passant** : un visiteur compté aux États-Unis voit « Épuisé », sans doute parce que la boutique ne vend qu'en France. À vérifier pour

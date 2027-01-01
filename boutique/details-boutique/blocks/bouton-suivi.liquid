@@ -58,7 +58,13 @@
   </bouton-suivi>
   <script src="{{ 'bouton-suivi.js' | asset_url }}" type="module"></script>
   {%- if reglages.video_auto -%}
+    {%- if reglages.film != blank -%}
+      <template data-film>{%- render 'video', video: reglages.film, loading: 'lazy', disable_controls: true -%}</template>
+    {%- endif -%}
     <script src="{{ 'video-auto.js' | asset_url }}" type="module"></script>
+    <script type="module">
+      if (location.href.includes('essai-video')) import({{ 'essai-video.js' | asset_url | json }});
+    </script>
   {%- endif -%}
 {%- endif -%}
 
@@ -357,6 +363,12 @@
     opacity: 1;
   }
 
+  @media screen and (max-width: 749px) {
+    .dialog-zoomed-gallery__dialog [data-case-video] {
+      display: none; /* la vue agrandie d'un téléphone montre les photos, pas la vidéo (voir video-auto.js) */
+    }
+  }
+
   deferred-media[data-film='charge'] .video-interaction-hint .icon-play::after {
     content: '';
     position: absolute;
@@ -400,7 +412,13 @@
     { "type": "text", "id": "debut", "label": "Bouton, au début", "default": "Créer mon affiche" },
     { "type": "text", "id": "suite", "label": "Bouton, tant qu'il manque une case", "default": "Continuer" },
     { "type": "text", "id": "fin", "label": "Bouton, quand tout est rempli", "default": "Ajouter au panier" },
-    { "type": "checkbox", "id": "video_auto", "label": "La vidéo de la galerie se lance toute seule", "default": true }
+    { "type": "checkbox", "id": "video_auto", "label": "La vidéo de la galerie se lance toute seule", "default": true },
+    {
+      "type": "video",
+      "id": "film",
+      "label": "La même vidéo, en secours",
+      "info": "Sert seulement si un téléphone reçoit la vidéo de la galerie comme une simple photo."
+    }
   ],
   "presets": [{ "name": "Bouton qui suit le client" }]
 }

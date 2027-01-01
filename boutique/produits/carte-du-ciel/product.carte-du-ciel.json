@@ -838,7 +838,8 @@
             "debut": "Créer mon affiche",
             "suite": "Continuer",
             "fin": "Ajouter au panier",
-            "video_auto": true
+            "video_auto": true,
+            "film": "shopify://files/videos/carte-du-ciel-video-legere.mp4"
           }
         }
       },

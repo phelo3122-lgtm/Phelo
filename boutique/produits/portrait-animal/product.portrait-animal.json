@@ -959,7 +959,8 @@
             "debut": "Créer son portrait",
             "suite": "Continuer",
             "fin": "Ajouter au panier",
-            "video_auto": true
+            "video_auto": true,
+            "film": "shopify://files/videos/portrait-animal-film.mp4"
           }
         }
       },
