@@ -850,7 +850,6 @@
         ".__character-label { clip-path: inset(50%); }",
         ".__input-wrapper input { padding-bottom: var(--input-padding-y); }",
         ".checkbox__label-text { white-space: normal; }",
-        "@media (hover: none) { .video-interaction-hint { opacity: 0; } }",
         "h1 {text-wrap: wrap;}"
       ],
       "settings": {

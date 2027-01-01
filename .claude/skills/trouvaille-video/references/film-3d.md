@@ -65,8 +65,11 @@ objets/DiffuseTransmissionTeacup/      tasse CC0, dépôt KhronosGroup/glTF-Samp
 - `--carre` fait en même temps un film carré, sans titres, avec seulement « Affiche vendue
   sans cadre » à la fin. Carré comme les photos : sur téléphone, la galerie prend la hauteur
   du média le plus haut, donc une vidéo verticale repousserait le titre et le prix.
-- Le thème Horizon lit la vidéo d'un produit sans le son, après un appui sur « lecture » :
-  choisir une belle image d'attente (les étoiles autour de l'affiche).
+- **Environ 3 Mbit/s, pas plus** : `ffmpeg -i carre.mp4 -c:v libx264 -preset slow -crf 24 -an -movflags +faststart leger.mp4`.
+  Shopify suit le débit du fichier envoyé : à 16 Mbit/s il servait 9,2 Mo aux téléphones, à 3 Mbit/s il sert 4,4 Mo, sans
+  différence visible à 100 % (SSIM 0,972 contre 0,981). Avec le gros fichier, un iPhone ne montrait qu'une photo.
+- La vidéo se lance seule et sans le son quand on la voit (`boutique/details-boutique/`) ; en attendant, le client voit
+  l'image d'attente : en choisir une belle (les étoiles autour de l'affiche).
 - Envoi avec `fiche.py` (skill trouvaille-boutique) : `{"source": "film.mp4", "alt": "…",
   "apercu": "film.jpg"}` dans `images`, avec `FICHE_MEDIAS` = dossier des vidéos, qui
   restent hors du dépôt.

@@ -271,7 +271,23 @@ pas bougé depuis le 26/12.
   prix, dates, affiche dessinée, photo choisie, format. L'accueil n'a pas pu être ouvert (429, contrôle anti-robot).
 - **Trouvé pendant ce contrôle** : avec un réseau lent, deux appuis mettent deux portraits au panier ; un ajout raté ne se voit pas.
   Corrigé dans `boutique/details-boutique/` (`bouton-suivi`), posé sur une **nouvelle copie non publiée**, « Trouvaille essai (ne pas
-  publier) » : 2 fichiers différents du thème en ligne. À mettre en ligne après un « oui ». Essais : deux appuis avec un serveur lent (1 seul
+  publier) » (2 fichiers), puis **mis en ligne à 14 h 52** après « Oui vas-y ». Essais : deux appuis avec un serveur lent (1 seul
   ajout au lieu de 2), refus 422, 429, connexion coupée puis nouvel essai, photo perdue, parcours complets ; téléphone, petit téléphone,
   ordinateur. Contrôle Shopify : 0 erreur.
 - **Reste à vérifier** : une vraie commande d'essai (photo, e-mail de confirmation), une fois un produit actif derrière le mot de passe.
+
+## 01/01/2027, 15 h : la vidéo restait en photo sur l'iPhone
+
+L'utilisateur, avec une capture de l'aperçu : « y'a pas ma vidéo, je vois juste ça en photo ». Causes et essais à refaire :
+`boutique/details-boutique/README.md`, « Vidéo figée sur un iPhone ».
+- **Fait dans la fiche** (brouillon, rien à publier) : film allégé, 4,4 Mo servis au lieu de 9,2. `fiche.py` sait maintenant retirer une
+  ancienne vidéo (`"remplace"`), il ne reconnaissait que les images. 9 médias, film en 2e place, même image d'attente.
+- **Fait sur la copie** « Trouvaille essai (ne pas publier) » : ▶ toujours visible tant que le film ne bouge pas, anneau pendant l'attente, un
+  appui ne l'annule plus, petit ▶ dans le coin à la fin. 5 fichiers différents du thème en ligne. Contrôle Shopify : 0 erreur.
+- **Mesuré sur les deux vraies pages**, dans le moteur de Safari, avec le thème en ligne et le film allégé : la vidéo bouge 0,2 s après le
+  glissement. Sur un vrai iPhone, seul l'utilisateur peut le dire.
+- **Leçons** : chercher d'abord dans nos propres réglages (le ▶ caché, c'était nous) ; essayer dans Safari, pas seulement dans Chrome ; une
+  vidéo de fiche pèse 3 Mbit/s au plus. Les trois films de l'accueil sont encore lourds (environ 8,5 Mo) : à alléger un jour.
+- **Vu en passant** : un visiteur compté aux États-Unis voit « Épuisé », sans doute parce que la boutique ne vend qu'en France. À vérifier pour
+  la Belgique et la Suisse si des gens en arrivent par TikTok. Adresse de la boutique à relire et compléter avant l'ouverture (**Paramètres** →
+  **Général**) : elle s'affiche dans « Fabricant et vendeur ».

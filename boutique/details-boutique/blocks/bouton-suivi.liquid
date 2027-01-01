@@ -313,6 +313,66 @@
     border-radius: 4px;
   }
 
+  /* la vidéo de la galerie : ▶ bien visible tant qu'elle ne bouge pas, puis plus rien dessus (voir video-auto.js) */
+  media-gallery .deferred-media__poster-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgb(246 238 227 / 0.94);
+    box-shadow: 0 2px 16px rgb(59 36 24 / 0.4);
+  }
+
+  media-gallery deferred-media .deferred-media__poster-icon :is(svg, svg:hover) {
+    width: 36px;
+    height: 36px;
+    color: #3b2418;
+    filter: none;
+  }
+
+  deferred-media:is([data-film='arret'], [data-film='charge'], [data-film='fin']) .video-interaction-hint {
+    opacity: 1;
+    transition-duration: 0s;
+  }
+
+  /* à la fin du film, il laisse voir l'affiche */
+  media-gallery deferred-media[data-film='fin'] .video-interaction-hint .deferred-media__poster-icon {
+    inset: auto 12px 12px auto;
+    width: 44px;
+    height: 44px;
+    transform: none;
+  }
+
+  media-gallery deferred-media[data-film='fin'] .video-interaction-hint :is(svg, svg:hover) {
+    width: 26px;
+    height: 26px;
+  }
+
+  @media (hover: none) {
+    deferred-media[data-film='joue'] .video-interaction-hint {
+      opacity: 0; /* après un appui, un téléphone croit encore le doigt dessus : « pause » resterait affiché */
+    }
+  }
+
+  .product-media-container:has(deferred-media:is([data-film='arret'], [data-film='charge'])) .product-media__image {
+    opacity: 1;
+  }
+
+  deferred-media[data-film='charge'] .video-interaction-hint .icon-play::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border: 3px solid rgb(59 36 24 / 0.35);
+    border-top-color: #9cc4e8;
+    border-radius: 50%;
+    animation: bouton-suivi-tourne 1s linear infinite;
+  }
+
+  @keyframes bouton-suivi-tourne {
+    to {
+      rotate: 1turn;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .bouton-suivi,
     .bouton-suivi :is(line, circle, path) {
@@ -321,7 +381,8 @@
 
     .bouton-suivi-ici,
     .bouton-suivi[data-attente] .bouton-suivi__bouton::before,
-    .buy-buttons-block[data-attente] .add-to-cart-icon {
+    .buy-buttons-block[data-attente] .add-to-cart-icon,
+    deferred-media[data-film='charge'] .video-interaction-hint .icon-play::after {
       animation: none;
     }
   }

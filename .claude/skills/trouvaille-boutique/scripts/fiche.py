@@ -264,7 +264,7 @@ def mettre_a_jour(p, fiche, dossier):
         if img.get("remplace"):
             neuf, vieux = prefixe_de(img["source"]), prefixe_de(img["remplace"])
             for m in medias:
-                nom = nom_fichier((m.get("image") or {}).get("url"))
+                nom = m.get("filename") or nom_fichier((m.get("image") or {}).get("url"))
                 if nom.startswith(vieux) and not nom.startswith(neuf) and m["id"] not in anciennes:
                     anciennes.append(m["id"])
     print("Anciennes versions à retirer du produit :", len(anciennes))

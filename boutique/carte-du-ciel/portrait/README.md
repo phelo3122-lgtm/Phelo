@@ -59,8 +59,8 @@ l'A3 et l'A2 elle est agrandie, et les textes sont redessinés nets. A2 essayé 
 
 ## Avant de le mettre en vente
 1. **La page avec la case photo est en ligne** depuis le 01/01/2027 (« oui » de l'utilisateur) ; le produit reste en brouillon.
-   Mettre aussi en ligne la correction de l'ajout lent (`../../details-boutique/README.md`), après un « oui » : une photo
-   met parfois plusieurs secondes à partir, et deux appuis faisaient deux portraits.
+   La correction de l'ajout lent aussi (`../../details-boutique/README.md`) : une photo met parfois plusieurs secondes à
+   partir, et deux appuis faisaient deux portraits.
 2. **Commande d'essai sur la boutique** : vérifier que la photo arrive bien dans la commande. L'envoi du fichier dépend de
    Shopify et n'a pu être essayé que sur une copie de la page.
 3. **Pas d'affiche d'essai** (décision du 30/12/2026). La première vraie commande dit ce que

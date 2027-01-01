@@ -34,7 +34,8 @@
       "alt": "Carte du ciel personnalisée brune, encadrée, avec les prénoms Léa et Tom"
     },
     {
-      "source": "carte-du-ciel-film.mp4",
+      "source": "carte-du-ciel-video-legere.mp4",
+      "remplace": "carte-du-ciel-film.mp4",
       "alt": "Vidéo en images de synthèse : les étoiles sortent de l'affiche, font le tour de la pièce, puis reviennent former la carte du ciel",
       "apercu": "carte-du-ciel-film-apercu.jpg"
     },
