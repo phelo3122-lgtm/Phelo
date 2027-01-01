@@ -57,6 +57,14 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 € ; refusé le 30/12/2026, ne p
     au guichet. Pages : [créer mon espace](https://www.impots.gouv.fr/particulier/questions/comment-creer-mon-espace-finances-publiques),
     [sans identifiant](https://www.impots.gouv.fr/international-particulier/questions/je-suis-non-resident-et-je-ne-dispose-pas-dun-identifiant),
     [maquette officielle](https://www.impots.gouv.fr/www2/fichiers/didacticiels/partenaires/services_en_ligne/part/acceder/creation/usager_pas/1_demande_creation_num_fiscal_pas.html).
+  - **Vérifier d'abord s'il existe déjà** (extraits relus le 01/01/2027) : à 20 ans ou plus, quand on était rattaché à ses parents l'année
+    d'avant, l'administration envoie **en avril** un courrier avec le numéro fiscal
+    ([Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F369?lang=en),
+    [economie.gouv.fr](https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mon-impot-sur-le-revenu/premiere-declaration-de-revenus-mode-demploi)).
+  - Page officielle du formulaire : [Contact et prise de rendez-vous](https://www.impots.gouv.fr/contacts/vos-services-en-ligne) (état civil,
+    adresse, téléphone ; le service compétent est trouvé grâce à l'adresse). **Délai officiel non trouvé** ; des guides non officiels disent
+    1 à 4 semaines en ligne, parfois le jour même au guichet (une seule source). Beaucoup de guichets ne reçoivent que sur rendez-vous : appeler
+    avant d'y aller. L'ouverture dépend de cette réponse ; la dernière commande sûre pour la Saint-Valentin est le 28 janvier.
 - **Jamais le numéro de quelqu'un d'autre**, même « pour l'instant », même celui d'un parent : l'identité ne correspondrait
   pas, et Shopify garde les versements tant qu'un compte est
   [suspendu](https://help.shopify.com/fr/manual/payments/shopify-payments/payouts/account-holds).
