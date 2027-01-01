@@ -14,14 +14,18 @@ on:
         description: "Pages à essayer, VERSION-NOM/CAS"
         required: false
         default: "neuf-carte/normal neuf-carte/erreur ancien-carte/normal"
+      scenarios:
+        description: "Ce qu'on fait sur chaque page : galerie, zoom, appui, direct ; ajouter « doigt » pour le pilote d'Apple (il se bloque après un glissement)"
+        required: false
+        default: "galerie zoom appui"
       modele:
         description: "Modèle d'iPhone"
         required: false
         default: "iPhone 16e"
       mac:
-        description: "Machine : macos-26 ou macos-15 (les deux ont iOS 26 ; prendre l'autre si la file est longue)"
+        description: "Machine : macos-26-intel ou macos-15-intel (toutes deux ont iOS 26 ; sans « -intel », la file peut durer plus d'un quart d'heure)"
         required: false
-        default: "macos-26"
+        default: "macos-26-intel"
       paquet:
         description: "Branche qui contient paquet.enc"
         required: false
@@ -44,6 +48,7 @@ jobs:
       SORTIE: ${{ inputs.sortie }}
       PAGES: ${{ inputs.pages }}
       MODELE: ${{ inputs.modele }}
+      SCENARIOS: ${{ inputs.scenarios }}
     steps:
       - uses: actions/checkout@v4
 
@@ -60,7 +65,7 @@ jobs:
           tar xzf "$RUNNER_TEMP/paquet.tgz" -C "$RUNNER_TEMP"
 
       - name: Essayer
-        run: bash .claude/skills/trouvaille-boutique/scripts/rendu/iphone/lancer.sh "$RUNNER_TEMP/paquet" "$RUNNER_TEMP/resultat" "$MODELE" "$PAGES" doigt
+        run: bash .claude/skills/trouvaille-boutique/scripts/rendu/iphone/lancer.sh "$RUNNER_TEMP/paquet" "$RUNNER_TEMP/resultat" "$MODELE" "$PAGES" "${SCENARIOS/doigt/}" $(case "$SCENARIOS" in *doigt*) echo doigt;; esac)
 
       - name: Ranger les captures
         if: always()
