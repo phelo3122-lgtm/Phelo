@@ -290,9 +290,12 @@ L'utilisateur, avec une capture de l'aperçu : « y'a pas ma vidéo, je vois jus
   1,5 fois, ce qu'Horizon ne fait qu'aux **photos** (vérifié sur l'iPhone virtuel : même ouverte directement, une vidéo y reste à sa taille). La page reçue par le téléphone contenait donc la vidéo comme une simple photo, sans
   lecteur ; en servant une page pareille, on retrouve ses deux captures au pixel près. Pourquoi Shopify l'a livrée ainsi : **pas trouvé**
   (mes propres visites, même avec l'identité d'un iPhone, reçoivent toujours la vraie vidéo).
-- **Deuxième réparation, sur la copie** (à mettre en ligne après accord, 6 fichiers) : un lecteur de secours remplace cette photo ; la vidéo
+- **Deuxième réparation, en ligne à 17 h 14** après « Oui » (6 fichiers, d'abord sur la copie) : un lecteur de secours remplace cette photo ; la vidéo
   redémarre après un changement de couleur ; sur téléphone elle ne figure plus dans la vue agrandie ; la case « Vous avez un chien ou un
   chat ? » n'affiche plus « Liquid error » ni « Dès » sans prix (elle se cache tant que l'autre produit est en brouillon).
+  Contrôlé aussitôt sur les deux vraies pages : plus aucun « Liquid error », lecteur de secours présent avec le bon film, et dans le moteur de
+  Safari la vidéo bouge 0,5 s après le glissement. Sur l'iPhone virtuel, la photo redevient une vidéo qui se lance seule et va au bout.
+  **Reste à confirmer par l'utilisateur** sur son téléphone.
 - **Pour comprendre un téléphone à distance** : ajouter `essai-video=1` à l'adresse de l'aperçu, un petit cadre bleu dit ce que la page a reçu et
   ce que répond le téléphone. Une seule capture suffit. À retirer du thème (`essai-video.js`) une fois la cause connue.
 - **Leçons** : chercher d'abord dans nos propres réglages (le ▶ caché, c'était nous) ; essayer dans Safari, pas seulement dans Chrome ; une
