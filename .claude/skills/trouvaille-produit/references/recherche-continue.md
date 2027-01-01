@@ -14,8 +14,8 @@ toujours son « oui ». À chaque passage, dans cet ordre :
    leur date sous les vidéos : c'est ce signal qui décide de l'ouverture, pas une date.
 2. Les vidéos TikTok de la carte du ciel (skill `trouvaille-video`) : le test n'a pas de budget pub. L'outil
    `film_dates.mjs` en fait une en une minute à partir d'un petit fichier JSON. Envoyées le 30/12 : le ciel du
-   31 décembre et « Donne-moi une date ». À faire ensuite : une naissance, la Saint-Valentin (dernière commande sûre :
-   28 janvier), puis des réponses en vidéo aux dates écrites en commentaire.
+   31 décembre et « Donne-moi une date ». Prêtes depuis le 01/01 : le Nouvel An au passé et la Saint-Valentin (à publier
+   entre mi-janvier et le 28, dernière commande sûre). À faire ensuite : une naissance, puis des réponses en vidéo aux dates écrites en commentaire.
 3. La recherche de produits, avec une règle en plus : **fabriqué et emballé en France d'abord**. Un produit
    qui part d'un autre pays, même d'Europe, ajoute 114 à 132 € par an pour les emballages : il reste en
    Brouillon, et ce coût est dit à l'utilisateur en même temps que le bénéfice.
@@ -65,6 +65,28 @@ git fetch origin resultats && git show origin/resultats:aliexpress-etude.json
 | Plaids avec sa photo | 12 328 | Printful (Lettonie) : environ 42 € livré |
 | Mugs avec sa photo | 2 246 | |
 | Cartes du ciel, affiches de naissance | presque 0 | vendues par des boutiques spécialisées, pas sur AliExpress |
+
+### Mesures du 01/01/2027 : cadeaux personnalisés (photo, couple, animal)
+Ventes en 30 jours des 50 premiers produits de chaque recherche, dans le monde. Une même annonce peut compter dans deux lignes.
+| Recherche | Ventes | Pourquoi pas de fiche |
+|---|---|---|
+| Cadeau de couple personnalisé | 55 231 | mini-coussin photo, puzzle photo, collier prénom, plaid photo : voir les lignes suivantes |
+| Coussin avec sa photo | 33 014 | TPOP le fait en France, 25,32 € livré. Un coussin photo se vend [15,99 €](https://www.groupon.fr/deals/printerpix-161-1), [19,95 €](https://optimalprint.com/fr-fr/products/coussin-personnalise) ou [29,95 €](https://www.marques-de-france.fr/produit/coussin-photo-naissance-personnalise-du-monde-des-fees/) en France : à ces prix, aucun gain. Il faudrait 39,90 € pour gagner 8 € (preuve 2 absente) |
+| Coussin avec son animal | 27 773 | les plus vendus sont **découpés à la forme de l'animal** : TPOP ne le fait pas |
+| Porte-clés avec son animal | 21 771 | 1 à 5 € l'objet : bénéfice trop petit, et TPOP n'en fait pas |
+| Coque de téléphone personnalisée | 19 313 | un modèle par téléphone, et TPOP n'en fait pas |
+| Housse de coussin photo | 6 996 | 16,49 € livrée : 8,50 € de gain à 29,90 €, mais le coussin entier se vend moins cher ailleurs |
+| Chaussettes photo | 4 133 | TPOP : 13,67 € livrées, soit 7,10 € de gain à 24,90 €, et l’image ne fait que 7 × 11 cm |
+| Mug de couple, sweat, sac ou mug avec son animal | 110, 508, 16 et 10 | presque aucune demande : ne plus les chercher |
+
+- **Puzzle photo** (5 031 et 3 711 ventes pour les deux premiers) : aucun imprimeur français ou européen à l'unité avec un
+  prix lisible n'a été trouvé, et les grandes marques le vendent dès
+  [10 à 25 €](https://touteslesbox.fr/puzzle-personnalisable/). À rouvrir seulement avec un prix lu sous 20 € livré.
+- **Coussin et éco-contribution** : un coussin relève de la filière ameublement (environ 0,30 € HT pièce). Vendu sous la seule
+  marque de la boutique, c'est la boutique qui doit s'inscrire : ne jamais mettre « Trouvaille » dessus, et faire confirmer
+  par TPOP qu'il paie, avant toute vente.
+- **Ce que cela confirme** : l'animal est le sujet personnalisé le plus demandé. Le portrait d'animal est donc le bon deuxième
+  produit, et le coussin pourra devenir une option à ajouter à une affiche (à calculer quand TPOP aura donné le port groupé).
 
 ### Où en est chaque brouillon (30/12/2026)
 | Brouillon | Ventes | Vendu en France | Bénéfice | Fiable |

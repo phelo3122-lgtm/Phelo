@@ -161,6 +161,8 @@ Réglages et légendes dans `boutique/produits/carte-du-ciel/videos/` :
 |---|---|
 | `donne-moi-une-date.json` | l'accroche générale : 3 dates, 3 couleurs d'affiche, 14 s |
 | `ciel-du-31-decembre.json` | une date du calendrier : l'horloge avance avec le ciel, 10 s |
+| `nouvel-an.json` | la même, au passé (« Tu étais avec qui ? »), pour les premiers jours de janvier |
+| `saint-valentin.json` | un jeu à envoyer à son amour : une mauvaise date, « Raté… », puis la bonne, 14 s. À publier entre mi-janvier et le 28 |
 | `reponse-commentaire.json` | répondre en vidéo à une date écrite en commentaire, 9 s, sans voix |
 
 - **Une à trois étapes.** `frappe` : la date s'écrit ; `tourne` : le ciel file ; `textes` : l'affiche
@@ -174,5 +176,7 @@ Réglages et légendes dans `boutique/produits/carte-du-ciel/videos/` :
 - **Changement de couleur** : une onde part du ciel. Un simple fondu rendait le titre illisible au milieu.
 - **Voix** : une phrase de trois mots, seule, est mal articulée (« Donne-moi une date. » n'était pas
   comprise). La relier à la suivante par « ... », puis faire réécouter par Whisper, bruitages compris.
+- **Bruit des touches** : faire écrire la date après la fin du mot important. Posé sur « la date », il rendait la phrase
+  incompréhensible (Whisper entendait « l'adacte »).
 - **Encodage** : `-refs 4 -level 4.2`, lisible par tous les iPhone.
 - **Après l'ouverture** : remplacer le dernier titre par le prix (« Dès 24,90 € ») et l'appel par « Lien en bio ».

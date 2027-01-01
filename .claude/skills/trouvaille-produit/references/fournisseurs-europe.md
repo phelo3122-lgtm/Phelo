@@ -142,6 +142,9 @@ Lu dans des résultats de recherche, sauf AliExpress et Printful (accès officie
   vérifier au panier : si la remise porte aussi sur le port, et si elle vaut pour une commande destinée à un client.
 - **Emballage** : enveloppe cartonnée ou tube triangulaire selon la taille, papier de soie, carton recyclé, sans plastique
   ([page](https://www.tpop.com/blog/nouveau-produit-les-affiches-premium)). Reste à savoir quelle taille part dans quoi.
+- **Logo sur le colis** : la [page livraison](https://www.tpop.com/shipping) (relue le 01/01/2027) dit que le logo de la boutique est
+  visible sur l'emballage. Ne pas en mettre tant que TPOP n'a pas répondu à la question 1 du message ci-dessous : un emballage à
+  notre marque pourrait faire de nous celui qui doit cotiser.
 - Ne pas relier la boutique Shopify : chaque affiche a son propre fichier, donc les commandes se passent à la main.
 
 ### Message à envoyer à TPOP (l'utilisateur l'envoie, une fois son compte créé, avant l'ouverture)
@@ -155,7 +158,7 @@ Lu dans des résultats de recherche, sauf AliExpress et Printful (accès officie
 > directement à mes clients. J'ai cinq questions :
 >
 > 1. Emballages : est-ce vous qui déclarez et payez la contribution (Citeo ou Léko) pour l'emballage d'envoi ? Si oui,
->    quel est votre identifiant unique (IDU) ?
+>    quel est votre identifiant unique (IDU) ? Est-ce que cela change si mon logo est imprimé sur le colis ?
 > 2. Quelles tailles d'affiche partent en enveloppe cartonnée, et lesquelles en tube ?
 > 3. Le client voit-il vos prix, votre nom ou une facture dans le colis ?
 > 4. Peut-on ajouter un petit mot cadeau ?
@@ -176,6 +179,9 @@ et [la page du mug cœur](https://www.tpop.com/en/products/ceramic-heart-shaped-
 | Mug à anse cœur, seul | 8,30 € | 15,84 € | 29,90 € | 9,16 € |
 | Coussin complet 40×40 cm, seul | 16,20 € | 25,32 € | 39,90 € | 8,13 € |
 | Body bébé, seul | 11,80 € | 17,75 € | 29,90 € | 7,25 € |
+
+**Pas prioritaire** : le 01/01/2027, les mugs de couple personnalisés ne font que 110 ventes par mois sur AliExpress, et ceux avec
+un animal 10. Pour le coussin, voir les mesures du 01/01/2027 dans `recherche-continue.md`.
 
 Hypothèse à vérifier : le mug et l'affiche partent dans le même envoi, au port du plus cher (4,90 € HT) plus
 1,20 € HT. Avant une fiche, demander à TPOP : ce port groupé, la taille exacte d'impression (l'aide en ligne n'est

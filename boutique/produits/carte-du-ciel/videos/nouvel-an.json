@@ -1,0 +1,18 @@
+{
+  "duree": 9.6,
+  "premier_tour": 90.25,
+  "derive": 5,
+  "reste": 0,
+  "titres": [[0, "Le 31, à minuit"], [2.15, "Le ciel au-dessus de Paris"], [4.45, null], [5.3, "Tu étais avec qui ?"]],
+  "etapes": [
+    {"style": "brun", "horloge": "31 décembre · ", "date": "1er janvier 2027", "heure": "0 h 00", "ville": "Paris", "noms": "Bonne année", "phrase": "La première minute de 2027", "frappe": [0, 0], "tourne": [0.6, 2.2], "textes": 2.25}
+  ],
+  "recul": [4.7, 5.6],
+  "vide": 4.95,
+  "appel": 7.1,
+  "appel_texte": "Écris son prénom en commentaire",
+  "marque": 7.45,
+  "phrases": ["Le trente et un décembre, à minuit... voilà le ciel au-dessus de Paris.", "Et toi... tu étais avec qui ?", "Écris son prénom en commentaire !"],
+  "voix": [0.1, 5.35, 7.15],
+  "legende": "Le vrai ciel de Paris, le 31 décembre à minuit ✨ Et toi, tu étais avec qui ? Écris son prénom 👇\n#nouvelan #bonneannee #etoiles #carteduciel #trouvaille\nVoix IA : Kokoro, données SIWIS (CC BY 4.0)"
+}

@@ -1,0 +1,18 @@
+{
+  "duree": 13.7,
+  "premier_tour": 130,
+  "derive": 5,
+  "titres": [[0, "La date de votre rencontre ?"], [4.95, "Le vrai ciel de ce soir-là"], [9.15, null], [10.05, "Et toi, tu t’en souviens ?"]],
+  "etapes": [
+    {"style": "creme", "date": "14 février 2021", "heure": "20 h", "ville": "Lyon", "noms": "Raté…", "phrase": "Ça, c’est la Saint-Valentin", "frappe": [1.35, 1.95], "tourne": [1.85, 2.9], "textes": 2.85},
+    {"style": "brun", "date": "19 septembre 2021", "heure": "22 h", "ville": "Lyon", "noms": "Sarah & Adam", "phrase": "Le soir où tout a commencé", "efface": 4.75, "frappe": [5.05, 5.7], "tourne": [5.6, 6.9], "textes": 6.8}
+  ],
+  "recul": [9.45, 10.35],
+  "vide": 9.65,
+  "appel": 11.75,
+  "appel_texte": "Envoie-lui, sans l’aider",
+  "marque": 12.1,
+  "phrases": ["C'est quoi, la date de votre rencontre ?", "Raté... ça, c'est la Saint-Valentin !", "Le dix-neuf septembre... voilà le vrai ciel de ce soir-là.", "Et toi... tu t'en souviens ?", "Envoie-lui cette vidéo, sans l'aider !"],
+  "voix": [0.1, 2.85, 5.2, 10.15, 11.7],
+  "legende": "La date de votre rencontre… ton amour s’en souvient ? 👀 Envoie-lui cette vidéo, sans l’aider. Et écris votre date ici avec la ville : je te montre le vrai ciel de ce soir-là ✨\n#saintvalentin #couple #cadeaucouple #carteduciel #trouvaille\nVoix IA : Kokoro, données SIWIS (CC BY 4.0)"
+}
