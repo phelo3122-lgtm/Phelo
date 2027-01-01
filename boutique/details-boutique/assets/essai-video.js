@@ -34,6 +34,7 @@ setInterval(() => {
     dialogue ? `Agrandie : ${decrire(dialogue.querySelectorAll('ul > li')[1])}` : '',
     `Lecture : ${notes.slice(-3).map((n) => `${n.ou} à ${n.quand} s ${n.issue}`).join(' ; ') || 'jamais demandée'}`,
     `Animations réduites : ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'OUI' : 'non'} · écran ${innerWidth}×${innerHeight}`,
+    `Thème : ${window.Shopify?.theme?.name ?? '?'} (${window.Shopify?.theme?.role ?? '?'}) · secours : ${document.querySelector('template[data-film]') ? 'oui' : 'NON'}`,
   ].filter(Boolean).join('\n');
   if (dialogue && cadre.parentElement !== dialogue) dialogue.append(cadre);
   else if (!dialogue && cadre.parentElement !== document.body) document.body.append(cadre);

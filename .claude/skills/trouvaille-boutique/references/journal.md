@@ -287,7 +287,7 @@ L'utilisateur, avec une capture de l'aperçu : « y'a pas ma vidéo, je vois jus
   ligne sont de nouveau identiques. Contrôle Shopify : 0 erreur.
 - **Pas suffisant** : nouvelle capture à 15 h 31, toujours une photo, cette fois dans la vue agrandie. Pourtant la vidéo joue dans le moteur de
   Safari, et sur un iPhone virtuel (iOS 26.2) dans les deux versions du thème. L'indice était dans la capture : la 2e case y est agrandie
-  1,5 fois, ce qu'Horizon ne fait qu'aux **photos**. La page reçue par le téléphone contenait donc la vidéo comme une simple photo, sans
+  1,5 fois, ce qu'Horizon ne fait qu'aux **photos** (vérifié sur l'iPhone virtuel : même ouverte directement, une vidéo y reste à sa taille). La page reçue par le téléphone contenait donc la vidéo comme une simple photo, sans
   lecteur ; en servant une page pareille, on retrouve ses deux captures au pixel près. Pourquoi Shopify l'a livrée ainsi : **pas trouvé**
   (mes propres visites, même avec l'identité d'un iPhone, reçoivent toujours la vraie vidéo).
 - **Deuxième réparation, sur la copie** (à mettre en ligne après accord, 6 fichiers) : un lecteur de secours remplace cette photo ; la vidéo

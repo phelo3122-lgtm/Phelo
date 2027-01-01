@@ -14,7 +14,8 @@ Marche à suivre : préparer le dossier (`pages/`, `t/VERSION/`, `cache/`, `film
 (`openssl enc -aes-256-cbc -pbkdf2`), pousser `paquet.enc` sur une branche d'essai (`essai-iphone`), puis lancer le workflow depuis `main` avec le
 mot de passe, la branche du paquet et la branche où ranger les captures (elle est **remplacée entièrement**, et son nom commence par `essai-`).
 Prendre les machines **`macos-26-intel` ou `macos-15-intel`** (iOS 26.2, « iPhone 16e ») : elles démarrent tout de suite, alors que `macos-26` et
-`macos-15` peuvent attendre plus d'un quart d'heure puis être annulées. Compter environ 12 minutes pour 3 pages et 2 parcours. Le paquet est chiffré parce qu'il contient le film et
+`macos-15` peuvent attendre plus d'un quart d'heure puis être annulées. Compter environ 12 minutes pour 2 ou 3 pages et 2 parcours ; `macos-15-intel` n'avait pas fini au bout de 25 minutes (limite du workflow). Certains Mac sont si lents que la page
+met 20 secondes à s'ouvrir : lire d'abord les temps du rapport, une capture blanche ne prouve rien. Le paquet est chiffré parce qu'il contient le film et
 des fichiers du thème ; les captures, elles, sont publiques.
 
 ```
