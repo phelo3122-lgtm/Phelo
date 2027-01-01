@@ -42,6 +42,10 @@ le dire clairement sur la fiche, avant l'achat. La garantie de conformité reste
 - **Printful** (Lettonie, Espagne) : aucun abonnement, application Shopify, mais plus cher
   (affiche 30×40 : 19,36 € TTC livrée). Solution de secours si TPOP est en panne.
 
+- **Affiche avec cadre** (question de l'utilisateur, 01/01/2027) : TPOP n'en vend pas. Printful en fait en Lettonie : A4 21,25 $ (noir ou blanc) ou
+  22,75 $ (chêne), A3 environ 33 $, port France 7,79 $ ([tarifs de port](https://www.printful.com/shipping), prix lus sur leur API officielle),
+  hors TVA. Soit **environ 33 € livrée** en A4, contre 10,74 € sans cadre : à vendre 50 à 55 € pour garder 10 € de bénéfice. Décision proposée :
+  ouvrir sans cadre (un cadre A4 se trouve à 2-5 € chez Action, extraits de recherche), option « avec cadre » seulement si des clients la demandent.
 - **Hertwill** (Estonie, environ 200 marques européennes) : utilisable **sans entreprise ni numéro de TVA**
   ([FAQ](https://hertwill.com/resources/faq)). Offre gratuite : 5 produits, 10 commandes par mois, sans carte
   ([prix](https://hertwill.com/pricing)). Les produits arrivent dans Shopify en brouillon.
