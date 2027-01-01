@@ -21,6 +21,8 @@ python3 .claude/skills/trouvaille-boutique/scripts/details.py <dossier de la cop
 À savoir :
 - **« Payer » hors de l'écran** : Horizon 4.5.1 mesure le panier avant de l'avoir rempli. Au premier ajout, sur un petit téléphone, le bouton
   se retrouvait sous l'écran. Les styles de `livraison-offerte.liquid` le corrigent.
+- **Premier ajout** : le panier s'ouvrait avec « Votre panier est vide » en transparence, et l'en-tête du site par-dessus celui du panier
+  (animation d'Horizon prévue pour un panier déjà ouvert). Même fichier, dernière règle. Pour le revoir : filmer l'ouverture au ralenti.
 - **Quantité** : le choix est retiré des deux pages (une affiche = un texte), il reste dans le panier. Sans ça, le prix ne tient pas dans le bouton.
 - **Sans JavaScript**, la barre ne s'affiche pas, les dates restent « en 5 à 10 jours ouvrés » et la commande marche.
 - **Affiche de naissance** : ajouter le bloc « Bouton qui suit le client » au bout de sa page avant de la mettre en vente.

@@ -2,6 +2,8 @@
   Trouvaille : la livraison offerte, écrite en clair en haut du panier, avec une jauge déjà pleine.
   Elle est offerte dès le premier article : jamais de faux « plus que … € avant la livraison offerte ».
   Les styles gardent aussi « Payer » à l'écran dès le premier ajout : Horizon 4.5.1 mesure le panier avant de l'avoir rempli.
+  Ils suppriment enfin un défaut du premier ajout, quand le panier s'ouvre tout seul : « Votre panier est vide » apparaissait en
+  transparence et l'en-tête du site cachait celui du panier. Le panier glisse maintenant déjà rempli.
   Si la livraison devient payante un jour, retirer l'appel de ce fichier dans snippets/cart-drawer.liquid.
 
   @example
@@ -69,6 +71,13 @@
 
     #cart-drawer .cart-drawer__content:has(> .cart-drawer__summary) > .cart-drawer__items {
       overflow-y: auto;
+    }
+  }
+
+  html:active-view-transition-type(fill-cart-drawer) {
+    #cart-drawer .cart-items-component,
+    .header[data-sticky-state='active'] {
+      view-transition-name: none;
     }
   }
 {% endstylesheet %}

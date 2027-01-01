@@ -251,7 +251,8 @@ pas bougé depuis le 26/12.
 - **Ajouté** (`scripts/details.py`, `boutique/details-boutique/`) : barre qui suit le client avec son affiche, prix dans le bouton, vraies
   dates de livraison, vidéo qui se lance seule, panier qui s'ouvre, « livraison offerte » en haut du panier. Déjà là : photo qui vole, zoom,
   photo qui suit la couleur. Pas fait : avis et étoiles (aucun client encore), lot de 2 (remise à créer par l'utilisateur).
-- **Défauts trouvés en essayant, corrigés** : « Payer » hors de l'écran au premier ajout (défaut d'Horizon) ; « Droits de douane et taxes
+- **Défauts trouvés en essayant, corrigés** : « Payer » hors de l'écran au premier ajout (défaut d'Horizon) ; « Votre panier est vide »
+  en transparence pendant que le panier s'ouvre (vu au ralenti, autre défaut d'Horizon) ; « Droits de douane et taxes
   inclus » sous le total ; champ « Réduction » vide, qui envoie le client chercher un code ; longue phrase de la case cochée qui remplissait
   le panier (résumé dans `garde_affiche`, la case garde la phrase entière).
 - **Trois photos de brouillons refaites** (les tailles avec les prix) : le trait bleu passait derrière les chiffres et le prix semblait barré.

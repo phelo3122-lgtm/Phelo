@@ -50,6 +50,13 @@ Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 € ; refusé le 30/12/2026, ne p
   30/12/2026) : état civil, adresse et pièce d'identité, au guichet de son centre des Finances publiques ou par courrier.
   Un e-mail confirme ensuite que l'espace peut être créé avec ce numéro. Une personne de 20 ans ou plus, déclarée l'année
   d'avant avec ses parents, en a souvent déjà un : il est sur un courrier envoyé cette année-là. Demander d'abord s'il existe.
+  - **En ligne, sans compte** (extraits lus le 01/01/2027, pages officielles illisibles d'ici) : **Contact** → **Particulier** →
+    **L'accès à votre espace particulier** → **Je n'ai pas de numéro fiscal**
+    ([impots.gouv.fr](https://www.impots.gouv.fr/international-particulier/questions/je-suis-non-resident-et-je-ne-dispose-pas-dun-identifiant)).
+    Le formulaire demande l'état civil, une adresse en France et la copie d'une pièce d'identité
+    ([maquette officielle](https://www.impots.gouv.fr/www2/fichiers/didacticiels/partenaires/services_en_ligne/part/acceder/creation/usager_pas/1_demande_creation_num_fiscal_pas.html)).
+    Délai de réponse non trouvé. Une [autre page du site](https://www.impots.gouv.fr/particulier/questions/comment-creer-mon-espace-finances-publiques)
+    dit que le numéro arrive avec la première déclaration papier : en cas de refus, appeler le 0 809 401 401 ou aller au guichet.
 - **Jamais le numéro de quelqu'un d'autre**, même « pour l'instant », même celui d'un parent : l'identité ne correspondrait
   pas, et Shopify garde les versements tant qu'un compte est
   [suspendu](https://help.shopify.com/fr/manual/payments/shopify-payments/payouts/account-holds).
