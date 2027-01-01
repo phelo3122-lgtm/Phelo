@@ -282,12 +282,15 @@ L'utilisateur, avec une capture de l'aperçu : « y'a pas ma vidéo, je vois jus
 `boutique/details-boutique/README.md`, « Vidéo figée sur un iPhone ».
 - **Fait dans la fiche** (brouillon, rien à publier) : film allégé, 4,4 Mo servis au lieu de 9,2. `fiche.py` sait maintenant retirer une
   ancienne vidéo (`"remplace"`), il ne reconnaissait que les images. 9 médias, film en 2e place, même image d'attente.
-- **Fait sur la copie** « Trouvaille essai (ne pas publier) » : ▶ toujours visible tant que le film ne bouge pas, anneau pendant l'attente, un
-  appui ne l'annule plus, petit ▶ dans le coin à la fin. 5 fichiers différents du thème en ligne. Contrôle Shopify : 0 erreur.
-- **Mesuré sur les deux vraies pages**, dans le moteur de Safari, avec le thème en ligne et le film allégé : la vidéo bouge 0,2 s après le
-  glissement. Sur un vrai iPhone, seul l'utilisateur peut le dire.
+- **Fait dans le thème**, essayé sur la copie puis **mis en ligne à 15 h 24** avec l'accord de l'utilisateur : ▶ toujours visible tant que le
+  film ne bouge pas, anneau pendant l'attente, un appui ne l'annule plus, petit ▶ dans le coin à la fin. 5 fichiers ; la copie et le thème en
+  ligne sont de nouveau identiques. Contrôle Shopify : 0 erreur.
+- **Mesuré ensuite sur les deux vraies pages**, dans le moteur de Safari : la vidéo bouge 0,5 s après le glissement, et le film n'est plus
+  téléchargé avant d'être vu. Sur un vrai iPhone, seul l'utilisateur peut le dire.
 - **Leçons** : chercher d'abord dans nos propres réglages (le ▶ caché, c'était nous) ; essayer dans Safari, pas seulement dans Chrome ; une
   vidéo de fiche pèse 3 Mbit/s au plus. Les trois films de l'accueil sont encore lourds (environ 8,5 Mo) : à alléger un jour.
+- **Idée à préparer sur la copie** : à la première visite, le bandeau des cookies cache la moitié basse de l'écran du téléphone, donc la barre de
+  commande. Le rendre plus compact, en gardant « Refuser » aussi visible que « Accepter ».
 - **Vu en passant** : un visiteur compté aux États-Unis voit « Épuisé », sans doute parce que la boutique ne vend qu'en France. À vérifier pour
   la Belgique et la Suisse si des gens en arrivent par TikTok. Adresse de la boutique à relire et compléter avant l'ouverture (**Paramètres** →
   **Général**) : elle s'affiche dans « Fabricant et vendeur ».
