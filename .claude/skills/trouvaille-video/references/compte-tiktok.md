@@ -4,6 +4,10 @@ Vérifié le 30/12/2026 dans des extraits de recherche : les pages d'aide de Tik
 Les noms des boutons changent souvent : demander une capture d'écran dès que l'utilisateur ne trouve pas.
 C'est lui qui crée le compte et qui publie. Une étape par message.
 
+**Compte créé par l'utilisateur le 02/01/2027 : `trouvaille.cadeaux`** (page publique vérifiée, aucune vidéo). Le même jour, il demande que Claude
+publie lui-même les vidéos, avec les # : « pour tout automatiser c'est toi qui publieras les vidéos ». Règle : annoncer chaque vidéo avant
+l'heure prévue, l'envoyer dans la discussion si elle n'a pas encore été vue, et la retirer s'il dit non.
+
 ## Créer le compte (gratuit, sur iPhone)
 1. TikTok → **Profil** → toucher le nom en haut → **Ajouter un compte** → **S'inscrire**. Vraie date de naissance.
 2. **Modifier le profil** :
@@ -33,6 +37,11 @@ message :
 4. Claude programme la vidéo **après un « oui »** : légende, heure, case
    [« AI-generated »](https://support.buffer.com/articles/flagging-posts-as-ai-generated-in-buffer-V7jAnzYJ5n) cochée. Jamais de
    publication sans accord, ni de réponse automatique aux commentaires.
+
+Cases TikTok dans Buffer, d'après [sa documentation](https://developers.buffer.com/types/TiktokPostMetadata.html) (extrait du 02/01/2027) :
+`isAiGenerated` = « Contenu généré par l'IA » et `isBrandOrganic` = « Votre marque ». **Toujours les deux à oui** ; `isBrandedContent` (partenariat
+payé) à non. Légende : 2 200 caractères au plus. La vidéo se donne par une adresse publique (`upload_asset`) ou en pièce jointe.
+Attention au moment d'ajouter TikTok : Buffer prend le compte TikTok ouvert à ce moment-là, vérifier que c'est `trouvaille.cadeaux`.
 
 Forfait gratuit, d'après des extraits : 3 réseaux, 10 publications en attente par réseau. La vidéo peut être
 [envoyée directement](https://buffer.com/resources/api-media-uploads/) depuis le 15/12/2026. À vérifier au premier essai : la mention
