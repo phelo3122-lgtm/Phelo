@@ -1,0 +1,95 @@
+{
+ "date": "2027-01-02",
+ "demo": false,
+ "recherches": [
+  "CJ : tendances",
+  "CJ : gift",
+  "CJ : home decor",
+  "CJ : couple gift",
+  "CJ : valentines day gift",
+  "CJ : preserved rose",
+  "CJ : flower building blocks",
+  "CJ : vase",
+  "CJ : night light",
+  "CJ : sunset lamp",
+  "CJ : mushroom lamp",
+  "CJ : star projector",
+  "CJ : wooden puzzle",
+  "CJ : music box",
+  "CJ : book nook",
+  "CJ : scented candle",
+  "CJ : candle holder",
+  "CJ : aroma diffuser",
+  "CJ : throw blanket",
+  "CJ : jewelry box",
+  "CJ : couple bracelet",
+  "CJ : mug gift",
+  "CJ : tea set",
+  "CJ : wine gift",
+  "CJ : photo frame",
+  "CJ : desk decoration",
+  "CJ : newton cradle",
+  "CJ : wall clock",
+  "CJ : figurine",
+  "AliExpress : building blocks flowers",
+  "AliExpress : eternal flower gift",
+  "AliExpress : music box gift",
+  "AliExpress : 3d wooden puzzle",
+  "AliExpress : home decor gift",
+  "AliExpress : couple gift",
+  "AliExpress : desk decoration",
+  "AliExpress : night light gift",
+  "AliExpress : candle holder",
+  "AliExpress : throw blanket",
+  "AliExpress : jewelry box",
+  "AliExpress : mug gift"
+ ],
+ "bilan": {
+  "cj": {
+   "appels": 157,
+   "points": {
+    "total": 50000,
+    "usedToday": 6210,
+    "remaining": 50000
+   },
+   "resultats_par_pays": {
+    "FR": {
+     "entrepot": 3,
+     "fournisseurs": 59
+    },
+    "DE": {
+     "entrepot": 4,
+     "fournisseurs": 20828
+    },
+    "ES": {
+     "entrepot": 20,
+     "fournisseurs": 113
+    },
+    "IT": {
+     "fournisseurs": 12
+    },
+    "PL": {
+     "fournisseurs": 888
+    },
+    "RO": {
+     "fournisseurs": 173
+    }
+   },
+   "produits_differents": 2131,
+   "dans_la_niche": 524,
+   "verifies": 20,
+   "livrables": 2,
+   "trop_chers": 42,
+   "quota_atteint": false,
+   "usd_eur": 0.9447
+  },
+  "aliexpress": {
+   "appels": 25,
+   "advanced_api": false,
+   "produits_differents": 1121,
+   "dans_la_niche": 425,
+   "erreurs": {}
+  }
+ },
+ "produits": []
+}
