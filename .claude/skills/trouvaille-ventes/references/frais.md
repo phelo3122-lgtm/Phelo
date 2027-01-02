@@ -23,7 +23,17 @@ Prix lus dans des extraits de recherche : les relire sur le site au moment de pa
 - Client qui conteste son paiement à sa banque : 15 €, normalement rendus si la réponse est acceptée.
 - Colis perdu : TPOP ne rembourse que si le transporteur reconnaît la perte. Prévoir de renvoyer à ses frais.
 - Impôt sur le revenu : calculé sur 29 % des ventes.
-- CFE : 0 € l'année de création, puis 0 € jusqu'à 5 000 € de ventes par an.
+- CFE : 0 € l'année de création, puis 0 € jusqu'à 5 000 € de ventes par an ([règle](https://entreprendre.service-public.gouv.fr/vosdroits/F23999)).
+  Au-delà, le minimum dépend de la commune.
+- Assurance professionnelle : **pas obligatoire** pour vendre des objets en ligne, activité non réglementée
+  ([règle](https://entreprendre.service-public.gouv.fr/vosdroits/F23668)) ; l'Urssaf la conseille. À reparler si la boutique marche.
+
+## Jusqu'où on peut vendre en micro-entreprise (relu le 02/01/2027)
+- Vente d'objets : **203 100 € par an** de 2026 à 2028, soit environ 16 900 € par mois. Services : 83 600 €
+  ([Urssaf](https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/toutes-les-actualites/2026--modification-des-seuils-de.html)).
+- TVA à ajouter au-dessus de 85 000 € (objets) ou 37 500 € (services) par an, sans quitter la micro-entreprise.
+- « 3 000 € par mois au maximum », lu dans des commentaires TikTok, est faux : confusion probable avec les 37 500 € de la TVA sur les services.
+- Ces plafonds comptent les **ventes**, pas le bénéfice.
 
 ## Facultatif
 Exemplaire d'essai (A4 : 10,74 €, A3 : 14,34 € ; refusé le 30/12/2026, ne pas le reproposer), nom de domaine (10 à 15 € par an), publicité.
